@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Respira Fácil — Temporizador</title>
+  <meta name="description" content="Temporizador profesional para guiar ejercicios de respiración: biblioteca, editor, temporizador con animación y metrónomo (BPM)." />
+  <style>
+    :root{--bg:#fff5f8;--card:#ffffff;--muted:#5b5b6a;--accent:#be185d;--accent-2:#f472b6;--accent-3:#fda4af;--shadow:0 8px 30px rgba(190,24,93,0.08)}
+    [data-theme="dark"]{--bg:#1f0b12;--card:#0f0710;--muted:#e6d7de;--accent:#fda4af;--accent-2:#fb7185;--accent-3:#f472b6;--shadow:0 8px 30px rgba(0,0,0,0.6)}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,system-ui,-apple-system;background:var(--bg);color:var(--muted)}
+    .app{display:grid;grid-template-columns:260px 1fr 360px;gap:18px;padding:22px;max-width:1200px;margin:18px auto}
+    .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+    .left-top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
+    .list{height:74vh;overflow:auto;padding:8px}
+    .preset{padding:10px;border-radius:10px;margin-bottom:8px;cursor:pointer;background:transparent;border:1px solid rgba(190,24,93,0.06);transition:transform .12s ease,box-shadow .12s ease}
+    .preset:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(190,24,93,0.06)}
+    .preset.active{background:linear-gradient(90deg,rgba(245,114,182,0.08), rgba(190,24,93,0.03));border-color:rgba(190,24,93,0.12)}
+    .stage-area{display:flex;flex-direction:column;align-items:center;justify-content:center;height:78vh}
+    .visual{width:360px;height:360px;border-radius:50%;display:grid;place-items:center;position:relative;overflow:visible}
+    .pulse{width:220px;height:220px;border-radius:50%;display:grid;place-items:center;transition:transform 220ms cubic-bezier(.2,.9,.2,1), background 400ms linear, box-shadow 200ms;will-change:transform}
+    .pulse .label{font-size:16px;color:var(--muted);transition:opacity 220ms}
+    .pulse .time{font-size:40px;color:var(--accent);font-weight:700;transition:opacity 220ms}
+    canvas#anim{position:absolute;left:0;top:0}
+    .controls-center{display:flex;gap:10px;margin-top:12px}
+    .btn{padding:10px 14px;border-radius:12px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid rgba(0,0,0,0.06)}
+    .step-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+    .step{padding:6px 10px;border-radius:10px;background:rgba(0,0,0,0.03);font-size:13px}
+    form{display:flex;flex-direction:column;gap:10px}
+    input[type=number],input[type=text],select{padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)}
+    label{font-size:13px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+    .fade-in{animation:fadeIn .35s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .beat{animation:beatAnim 160ms ease both}
+    @keyframes beatAnim{0%{transform:scale(1);box-shadow:0 0 0 rgba(0,0,0,0)}50%{transform:scale(1.06);box-shadow:0 10px 30px rgba(190,24,93,0.08)}100%{transform:scale(1);box-shadow:0 0 0 rgba(0,0,0,0)}}
+    footer.author{margin-top:10px;text-align:center;color:var(--muted);font-size:12px}
+    @media(max-width:1000px){.app{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:12px}.visual{width:260px;height:260px}.pulse{width:160px;height:160px}.step-row{font-size:12px}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app" data-theme="light">
+    <div class="card">
+      <div class="left-top">
+        <button id="themeBtn" class="btn ghost">Tema</button>
+        <button id="interactiveToggle" class="btn ghost">Modo interactivo: Off</button>
+      </div>
+      <div class="list" id="presetList" aria-label="Lista de ejercicios"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="newBtn" class="btn ghost">Nuevo</button>
+        <button id="importBtn" class="btn ghost">Importar</button>
+        <input id="importFile" style="display:none" type="file" accept="application/json">
+        <button id="exportBtn" class="btn">Exportar</button>
+      </div>
+      <div class="author" style="margin-top:8px;text-align:center;font-size:12px;color:var(--muted)">Desarrollado por <strong>Matilde Pizarro Toro</strong></div>
+    </div>
+
+    <div class="card stage-area">
+      <div class="visual">
+        <canvas id="anim" width="360" height="360"></canvas>
+        <div class="pulse" id="pulse" aria-hidden="true">
+          <div style="text-align:center">
+            <div class="label" id="stageLabel">—</div>
+            <div class="time" id="timeLabel">00:00</div>
+            <div style="margin-top:8px" class="controls-center">
+              <button id="playBtn" class="btn">Iniciar</button>
+              <button id="pauseBtn" class="btn ghost">Pausar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-row" id="stepRow"></div>
+      <div style="margin-top:12px;text-align:center;color:var(--muted);font-size:13px">Mantén presionado el círculo en Modo interactivo para controlar inhalación; desliza para ajustar BPM.</div>
+    </div>
+
+    <div class="card">
+      <form id="editor">
+        <label>Nombre</label>
+        <input type="text" id="name" placeholder="Ej: Respiración 4-4-4" required />
+        <label>Inhalar (s)</label><input type="number" id="inhale" min="0" step="0.1" value="4" />
+        <label>Retener (s)</label><input type="number" id="hold" min="0" step="0.1" value="0" />
+        <label>Exhalar (s)</label><input type="number" id="exhale" min="0" step="0.1" value="4" />
+        <label>Pausa (s)</label><input type="number" id="wait" min="0" step="0.1" value="0" />
+        <label>Repeticiones (0 = sin fin)</label><input type="number" id="cycles" min="0" value="3" />
+        <label>Nota (opcional)</label><input type="text" id="desc" placeholder="ej: relajación" />
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="saveBtn" class="btn" type="button">Guardar</button>
+          <button id="startFromEditor" class="btn ghost" type="button">Iniciar</button>
+          <button id="deleteBtn" class="btn ghost" type="button">Borrar</button>
+        </div>
+
+        <hr />
+        <div style="margin-top:8px">
+          <label class="small">Volumen del metrónomo</label>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6">
+          <label class="small">BPM (metrónomo)</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="bpm" type="number" min="30" max="180" value="60" style="width:80px;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)">
+            <input id="bpmRange" type="range" min="30" max="180" value="60" style="flex:1">
+            <div id="bpmLabel" style="width:48px;text-align:center;font-weight:700">60</div>
+          </div>
+          <div class="small" style="margin-top:6px">Las duraciones del ejercicio se ajustan automáticamente según el BPM. A mayor BPM → respiración más rápida.</div>
+        </div>
+        <footer class="author">Desarrollado por <strong>Matilde Pizarro Toro</strong></footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ======= PRESETS vacíos por petición del usuario =======
+    const basePresets = [];
+    const defaultTemplate = {};
+
+    // Estado
+    let presets = [];
+    let current = null;
+    let intervalId = null; // main loop
+    let metronomeId = null; // metronome
+    let stepIndex = 0;
+    let remaining = 0;
+    let cyclesLeft = 0;
+    let isPlaying = false;
+    let interactive = false;
+    let bpm = 60; // beats per minute
+    function scaleFactor(){ return 60 / bpm; }
+
+    // DOM
+    const presetList = document.getElementById('presetList');
+    const nameIn = document.getElementById('name');
+    const inhaleIn = document.getElementById('inhale');
+    const holdIn = document.getElementById('hold');
+    const exhaleIn = document.getElementById('exhale');
+    const waitIn = document.getElementById('wait');
+    const cyclesIn = document.getElementById('cycles');
+    const descIn = document.getElementById('desc');
+    const saveBtn = document.getElementById('saveBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const startFromEditor = document.getElementById('startFromEditor');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFile = document.getElementById('importFile');
+    const newBtn = document.getElementById('newBtn');
+    const stepRow = document.getElementById('stepRow');
+    const stageLabel = document.getElementById('stageLabel');
+    const timeLabel = document.getElementById('timeLabel');
+    const interactiveToggle = document.getElementById('interactiveToggle');
+    const themeBtn = document.getElementById('themeBtn');
+    const bpmInput = document.getElementById('bpm');
+    const bpmRange = document.getElementById('bpmRange');
+    const bpmLabel = document.getElementById('bpmLabel');
+    const speedRange = document.getElementById('speed');
+    const volumeRange = document.getElementById('volume');
+    const animCanvas = document.getElementById('anim');
+    const animCtx = animCanvas.getContext('2d');
+    const pulse = document.getElementById('pulse');
+
+    // Audio: sonido amable con envolvente
+    const audio = new (window.AudioContext||window.webkitAudioContext)();
+    function gentleBeep({freq=720, dur=0.09, vol=0.06, strong=false} = {}){
+      try{
+        if(audio.state === 'suspended') audio.resume();
+        const now = audio.currentTime;
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        const f = audio.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.value = 6000;
+        o.type = strong? 'triangle' : 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(f); f.connect(g); g.connect(audio.destination);
+        o.start(now); o.stop(now + dur + 0.02);
+      }catch(e){/* fallbacks silenciosos */}
+    }
+
+    // metronomo: tick más amable (dos tonos: downbeat y regular)
+    function startMetronome(){ stopMetronome(); const interval = 60000 / bpm; metronomeId = setInterval(()=>{ metronomeTick(); }, Math.max(30, Math.round(interval))); }
+    function stopMetronome(){ if(metronomeId){ clearInterval(metronomeId); metronomeId=null; } }
+    function metronomeTick(){ const vol = Number(volumeRange.value) || 0.5; // si estamos al inicio de un paso, usar tono más cálido
+      // detectar si estamos justo al inicio del paso para downbeat
+      gentleBeep({freq:880, dur:0.08, vol:vol*0.6, strong:true}); pulse.classList.remove('beat'); void pulse.offsetWidth; pulse.classList.add('beat'); }
+
+    // utilidades de almacenamiento
+    function loadFromStorage(){ try{ const raw = localStorage.getItem('rf_presets'); if(raw) presets = JSON.parse(raw); else presets = basePresets.map(p=> defaultTemplate[p] ? defaultTemplate[p] : ({name:p, inhale:4, hold:0, exhale:4, wait:0, cycles:6})); }catch(e){ presets = [] }}
+    function saveToStorage(){ localStorage.setItem('rf_presets', JSON.stringify(presets)); }
+
+    function renderPresetList(){ presetList.innerHTML=''; if(presets.length===0){ const el=document.createElement('div'); el.className='preset fade-in'; el.style.opacity=0.6; el.textContent='No hay ejercicios guardados. Pulsa "Nuevo" para crear uno.'; presetList.appendChild(el); return; } presets.forEach((p,idx)=>{ const el=document.createElement('div'); el.className='preset fade-in'; el.tabIndex=0; el.innerHTML = `<strong style="color:var(--accent)">${p.name}</strong><div style="font-size:12px;color:var(--muted)">${p.inhale}/${p.hold}/${p.exhale}/${p.wait}s • rep:${p.cycles}</div><div style="font-size:12px;color:var(--muted);margin-top:6px">${p.desc||''}</div>`; el.addEventListener('click', ()=>selectPreset(idx)); el.addEventListener('keydown',(e)=>{ if(e.key==='Enter') selectPreset(idx)}); if(current && p.name===current.name) el.classList.add('active'); presetList.appendChild(el); }) }
+
+    function selectPreset(i){ current = JSON.parse(JSON.stringify(presets[i])); nameIn.value=current.name; inhaleIn.value=current.inhale; holdIn.value=current.hold; exhaleIn.value=current.exhale; waitIn.value=current.wait; cyclesIn.value=current.cycles; descIn.value=current.desc||''; renderPresetList(); }
+
+    const steps = ['Inhalar','Retener','Exhalar','Pausa'];
+    function computeStepDur(si,obj){ switch(si){ case 0: return obj.inhale||0; case 1: return obj.hold||0; case 2: return obj.exhale||0; case 3: return obj.wait||0; }}
+
+    function startSession(obj){ if(!obj) return alert('Selecciona o crea un ejercicio.'); stopAll(); isPlaying=true; stepIndex=0; cyclesLeft=obj.cycles||0; let dur = computeStepDur(stepIndex,obj)*scaleFactor(); let safety=0; while(dur<=0 && safety<10){ stepIndex=(stepIndex+1)%4; dur=computeStepDur(stepIndex,obj)*scaleFactor(); safety++; } if(dur<=0){ alert('Ajusta los tiempos, todos los pasos están en 0s.'); isPlaying=false; return;} remaining=dur; startLoop(); startMetronome(); updateUI(); }
+    function startLoop(){ if(intervalId) clearInterval(intervalId); intervalId=setInterval(loop,100); }
+    function stopLoop(){ if(intervalId) clearInterval(intervalId); intervalId=null; }
+    function stopAll(){ stopLoop(); stopMetronome(); isPlaying=false; }
+    function pauseSession(){ stopLoop(); stopMetronome(); isPlaying=false; }
+    function resumeSession(){ if(!current) return alert('No hay ejercicio seleccionado.'); if(intervalId) clearInterval(intervalId); isPlaying=true; intervalId=setInterval(loop,100); startMetronome(); }
+
+    function loop(){ if(!isPlaying) return; if(remaining<=0){ advanceStep(); return;} remaining = Math.max(0, remaining - 0.1); if(Math.abs(remaining - Math.round(remaining)) < 0.11){ gentleBeep({freq:1200, dur:0.02, vol:(Number(volumeRange.value)||0.5)*0.12}); } updateUI(); }
+
+    function advanceStep(){ stepIndex=(stepIndex+1)%4; if(stepIndex===0 && current && current.cycles>0){ cyclesLeft--; if(cyclesLeft<=0){ stopAll(); updateUI(); gentleBeep({freq:720, dur:0.09, vol:Number(volumeRange.value)||0.5, strong:true}); return; }} let dur = computeStepDur(stepIndex,current)*scaleFactor(); let safety=0; while(dur<=0 && safety<10){ stepIndex=(stepIndex+1)%4; dur=computeStepDur(stepIndex,current)*scaleFactor(); safety++; } if(dur<=0){ stopAll(); alert('El ejercicio no tiene pasos válidos.'); return;} remaining = dur; updateUI(); gentleBeep({freq:900, dur:0.06, vol:(Number(volumeRange.value)||0.5)*0.5, strong:false}); }
+
+    function updateUI(){ stageLabel.textContent = steps[stepIndex]||'—'; timeLabel.textContent = formatTime(remaining); stepRow.innerHTML=''; ['Inhalar','Retener','Exhalar','Pausa'].forEach((s,i)=>{ const d = computeStepDur(i,current)||0; const el=document.createElement('div'); el.className='step'; el.textContent = `${s}: ${d}s`; if(i===stepIndex) el.style.boxShadow='inset 0 0 0 2px rgba(0,0,0,0.04)'; stepRow.appendChild(el); }); drawProgress(); animatePulse(); renderPresetList(); }
+
+    function formatTime(s){ if(!s || s<=0) return '00:00'; const mm=Math.floor(s/60); const ss=Math.floor(s%60); return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}` }
+
+    function drawProgress(){ const w=animCanvas.width; const h=animCanvas.height; animCtx.clearRect(0,0,w,h); const cx=w/2, cy=h/2, r=Math.min(w,h)/2 - 14; animCtx.lineWidth=16; animCtx.strokeStyle='rgba(0,0,0,0.04)'; animCtx.beginPath(); animCtx.arc(cx,cy,r,0,Math.PI*2); animCtx.stroke(); const total = computeStepDur(stepIndex,current)||1; const scaled = total * scaleFactor(); const frac = Math.max(0,Math.min(1,(scaled - remaining)/scaled)); animCtx.lineWidth=16; const grad = animCtx.createLinearGradient(0,0,w,h); if(stepIndex===0){ grad.addColorStop(0,'#fda4af'); grad.addColorStop(1,'#fecdd3'); } else if(stepIndex===2){ grad.addColorStop(0,'#ffb4a2'); grad.addColorStop(1,'#ff9aa2'); } else { grad.addColorStop(0,'#f5d0fe'); grad.addColorStop(1,'#fbcfe8'); } animCtx.strokeStyle=grad; animCtx.beginPath(); animCtx.arc(cx,cy,r,-Math.PI/2, -Math.PI/2 + frac * Math.PI*2); animCtx.stroke(); }
+
+    function animatePulse(){ const total = computeStepDur(stepIndex,current)||1; const scaled = total * scaleFactor(); const frac = Math.max(0,Math.min(1,(scaled - remaining)/scaled)); let scale=1; let bg='linear-gradient(135deg,#fff5f8,#fff)'; let colorVar='var(--accent)'; if(stepIndex===0){ scale = 0.9 + 0.4 * frac; bg='linear-gradient(135deg,#ffe4ef,#ffdce6)'; colorVar='#be185d'; } else if(stepIndex===2){ scale = 1.3 - 0.4 * frac; bg='linear-gradient(135deg,#fff0f6,#ffdde6)'; colorVar='#c2416b'; } else { scale = stepIndex===1 ? 1.3 : 0.9; bg = stepIndex===1 ? 'linear-gradient(135deg,#fff0fb,#fbe7f3)' : 'linear-gradient(135deg,#fff5f7,#fffaf0)'; colorVar='#7c2540'; } pulse.style.transform = `scale(${scale})`; pulse.style.background = bg; pulse.querySelector('.time').style.color = colorVar; }
+
+    // editor actions
+    saveBtn.addEventListener('click', ()=>{ const obj=collectEditor(); const idx = presets.findIndex(p=>p.name===obj.name); if(idx>=0) presets[idx]=obj; else presets.unshift(obj); saveToStorage(); selectPreset(0); alert('Guardado.'); });
+    deleteBtn.addEventListener('click', ()=>{ if(!current) return; const idx = presets.findIndex(p=>p.name===current.name); if(idx>=0){ if(confirm('¿Borrar ejercicio?')){ presets.splice(idx,1); saveToStorage(); current=null; renderPresetList(); } } });
+    startFromEditor.addEventListener('click', ()=>{ current=collectEditor(); startSession(current); });
+    function collectEditor(){ return {name: nameIn.value || 'Ejercicio', inhale: Number(inhaleIn.value)||0, hold: Number(holdIn.value)||0, exhale: Number(exhaleIn.value)||0, wait: Number(waitIn.value)||0, cycles: Number(cyclesIn.value)||0, desc: descIn.value||'' } }
+
+    playBtn.addEventListener('click', ()=>{ if(!current) { alert('Selecciona o crea un ejercicio.'); return; } if(!isPlaying) resumeSession(); });
+    pauseBtn.addEventListener('click', ()=>{ pauseSession(); });
+
+    exportBtn.addEventListener('click', ()=>{ const data=JSON.stringify(presets,null,2); const blob=new Blob([data],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ejercicios.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+    importBtn.addEventListener('click', ()=>importFile.click()); importFile.addEventListener('change',(e)=>{ const f=e.target.files[0]; if(!f) return; const reader=new FileReader(); reader.onload=()=>{ try{ const parsed=JSON.parse(reader.result); if(Array.isArray(parsed)){ presets = parsed.concat(presets); saveToStorage(); renderPresetList(); alert('Importado.'); } else alert('Formato inválido.'); }catch(err){ alert('Error al leer archivo.'); } }; reader.readAsText(f); });
+    newBtn.addEventListener('click', ()=>{ current={name:'Mi ejercicio', inhale:4, hold:0, exhale:4, wait:0, cycles:3}; nameIn.value=current.name; inhaleIn.value=current.inhale; holdIn.value=current.hold; exhaleIn.value=current.exhale; waitIn.value=current.wait; cyclesIn.value=current.cycles; });
+
+    themeBtn.addEventListener('click', ()=>{ const a=document.getElementById('app'); const t=a.getAttribute('data-theme')==='light'?'dark':'light'; a.setAttribute('data-theme',t); themeBtn.textContent = t==='light'?'Tema':'Tema (oscuro)'; });
+    interactiveToggle.addEventListener('click', ()=>{ interactive=!interactive; interactiveToggle.textContent = `Modo interactivo: ${interactive? 'On':'Off'}`; });
+
+    // bpm controls
+    const bpmInputEl = document.getElementById('bpm'); const bpmRangeEl = document.getElementById('bpmRange'); const bpmLabelEl = document.getElementById('bpmLabel');
+    bpmInputEl.addEventListener('change',(e)=>{ const newBpm = Math.max(30, Math.min(180, Number(e.target.value)||60)); const old=bpm; bpm=newBpm; bpmRangeEl.value=bpm; bpmLabelEl.textContent=bpm; if(isPlaying){ const oldScale = 60/old; const newScale = 60/bpm; remaining = remaining * (newScale/oldScale); startMetronome(); } });
+    bpmRangeEl.addEventListener('input',(e)=>{ bpm=Number(e.target.value); bpmInputEl.value=bpm; bpmLabelEl.textContent=bpm; if(isPlaying) startMetronome(); });
+
+    // interactive gestures
+    let holdStart=0; let touchStartX=0; const centerDiv=pulse; centerDiv.addEventListener('pointerdown',(e)=>{ if(!interactive) return; e.preventDefault(); holdStart=performance.now(); touchStartX=e.clientX; current=current||collectEditor(); stepIndex=0; remaining=30*scaleFactor(); isPlaying=true; startLoop(); startMetronome(); updateUI(); });
+    centerDiv.addEventListener('pointerup',(e)=>{ if(!interactive) return; const held=(performance.now()-holdStart)/1000; const inhale=Math.max(0.5, Math.min(20, held)); current.inhale=inhale; current.exhale=current.exhale||inhale; stepIndex=2; remaining=current.exhale*scaleFactor(); gentleBeep({freq:720,dur:0.08,vol:Number(volumeRange.value)||0.5, strong:false}); updateUI(); });
+    centerDiv.addEventListener('pointermove',(e)=>{ if(!interactive) return; if(e.buttons===1){ const dx=e.clientX-touchStartX; if(Math.abs(dx)>20){ const delta = dx>0? 1 : -1; bpm = Math.max(30, Math.min(180, bpm + delta)); bpmInputEl.value=bpm; bpmRangeEl.value=bpm; bpmLabelEl.textContent=bpm; startMetronome(); touchStartX=e.clientX; } } });
+
+    window.addEventListener('keydown',(e)=>{ if(e.code==='Space'){ e.preventDefault(); if(isPlaying) pauseSession(); else resumeSession(); } if(e.code==='ArrowRight'){ const idx = presets.findIndex(p=>p.name===(current?current.name:null)); const next=(idx+1)%presets.length; selectPreset(next); } if(e.code==='ArrowLeft'){ const idx = presets.findIndex(p=>p.name===(current?current.name:null)); const prev=(idx-1+presets.length)%presets.length; selectPreset(prev); } });
+
+    function init(){ loadFromStorage(); renderPresetList(); if(presets.length>0) selectPreset(0); bpm = Number(bpmInputEl.value)||60; bpmRangeEl.value=bpm; bpmLabelEl.textContent=bpm; drawProgress(); animatePulse(); }
+    init();
+  </script>
+</body>
+</html>
