@@ -4,22 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRAAT.WEB — Analizador acústico</title>
+<script>document.documentElement.setAttribute('data-pastel-theme', (function(){try{return localStorage.getItem('cv-pastel-theme')||'rosa';}catch(e){return 'rosa';}})());</script>
 <style>
   :root{
-    --bg:#14171a;
-    --panel:#1b1f23;
-    --panel-alt:#20252a;
-    --line:#31373d;
-    --text:#dcdfe2;
-    --text-dim:#868e96;
-    --accent:#e8a33d;
-    --accent-dim:#8a6528;
-    --accent-2:#5fb4b0;
-    --danger:#d1554a;
-    --ok:#7ee787;
+    --bg:#fff5fa;
+    --panel:#ffffff;
+    --panel-alt:#fff0f7;
+    --line:#f6d6e8;
+    --text:#4a2140;
+    --text-dim:#8a5b7a;
+    --accent:#e0559e;
+    --accent-dim:#c94a8c;
+    --accent-2:#4fb894;
+    --danger:#e2566b;
+    --ok:#4caf7d;
     --mono:ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
     --sans:-apple-system, 'Segoe UI', system-ui, sans-serif;
   }
+  :root[data-pastel-theme="rosa"]{ --bg:#fff5fa; --panel:#ffffff; --panel-alt:#fff0f7; --line:#f6d6e8; --text:#4a2140; --text-dim:#8a5b7a; --accent:#e0559e; --accent-dim:#c94a8c; --accent-2:#4fb894; }
+  :root[data-pastel-theme="lavanda"]{ --bg:#f6f3ff; --panel:#ffffff; --panel-alt:#efe9ff; --line:#ded1fb; --text:#3d2e5c; --text-dim:#7a6a99; --accent:#9b7bd9; --accent-dim:#7e5cc4; --accent-2:#e0559e; }
+  :root[data-pastel-theme="menta"]{ --bg:#f0fbf6; --panel:#ffffff; --panel-alt:#e6f7ef; --line:#c9ecdb; --text:#204a3a; --text-dim:#5a8a75; --accent:#4fb894; --accent-dim:#3a9a79; --accent-2:#e0559e; }
+  :root[data-pastel-theme="durazno"]{ --bg:#fff7f0; --panel:#ffffff; --panel-alt:#ffece0; --line:#ffd8bd; --text:#5c3520; --text-dim:#a3775a; --accent:#ff9d66; --accent-dim:#e87f45; --accent-2:#e0559e; }
+  :root[data-pastel-theme="cielo"]{ --bg:#f0f8ff; --panel:#ffffff; --panel-alt:#e3f2ff; --line:#c9e4fb; --text:#1e3a5c; --text-dim:#5a7fa3; --accent:#5bb3e0; --accent-dim:#3f96c4; --accent-2:#ff9d81; }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);}
   body{min-height:100vh;}
@@ -1301,5 +1307,6 @@
   draw();
 })();
 </script>
+<script src="../assets/theme-switcher.js" defer></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Consultorio Vocal — Matilde Pizarro Toro</title>
+<script>document.documentElement.setAttribute('data-pastel-theme', (function(){try{return localStorage.getItem('cv-pastel-theme')||'rosa';}catch(e){return 'rosa';}})());</script>
 <meta name="description" content="Plataforma integrada de herramientas para fonoaudiología vocal: entrenador de voz, analizador acústico, bitácora clínica, sesiones diarias, esfuerzo vocal y respiración." />
 <link rel="icon" href="vocalizador/icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,21 +12,51 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#150c1c;
-    --bg-grad: radial-gradient(1200px 700px at 15% -10%, #2c1740 0%, #150c1c 55%);
-    --surface: #1d1327;
-    --surface-2:#241a30;
-    --border: rgba(240,225,255,.10);
-    --text:#f3ece6;
-    --text-muted:#b9aec2;
-    --gold:#f0b429;
-    --coral:#ff6f61;
-    --rose:#e88ac0;
-    --teal:#5fc9b8;
+    --bg:#fff5fa;
+    --bg-grad: radial-gradient(1200px 700px at 15% -10%, #ffeaf4 0%, #fff5fa 55%);
+    --surface: #ffffff;
+    --surface-2:#fff0f7;
+    --border: #f6d6e8;
+    --text:#4a2140;
+    --text-muted:#8a5b7a;
+    --gold:#e0a640;
+    --coral:#ff9d81;
+    --rose:#e0559e;
+    --teal:#4fb894;
     --serif:'Fraunces', Georgia, serif;
     --sans:'Inter', system-ui, sans-serif;
     --mono:'IBM Plex Mono', monospace;
     --radius: 18px;
+  }
+  :root[data-pastel-theme="rosa"]{
+    --bg:#fff5fa; --bg-grad: radial-gradient(1200px 700px at 15% -10%, #ffeaf4 0%, #fff5fa 55%);
+    --surface:#ffffff; --surface-2:#fff0f7; --border:#f6d6e8;
+    --text:#4a2140; --text-muted:#8a5b7a;
+    --gold:#e0a640; --coral:#ff9d81; --rose:#e0559e; --teal:#4fb894;
+  }
+  :root[data-pastel-theme="lavanda"]{
+    --bg:#f6f3ff; --bg-grad: radial-gradient(1200px 700px at 15% -10%, #ece4ff 0%, #f6f3ff 55%);
+    --surface:#ffffff; --surface-2:#efe9ff; --border:#ded1fb;
+    --text:#3d2e5c; --text-muted:#7a6a99;
+    --gold:#e0a640; --coral:#ff9d81; --rose:#9b7bd9; --teal:#7ec8c2;
+  }
+  :root[data-pastel-theme="menta"]{
+    --bg:#f0fbf6; --bg-grad: radial-gradient(1200px 700px at 15% -10%, #e0f5ea 0%, #f0fbf6 55%);
+    --surface:#ffffff; --surface-2:#e6f7ef; --border:#c9ecdb;
+    --text:#204a3a; --text-muted:#5a8a75;
+    --gold:#e0a640; --coral:#ff9d81; --rose:#4fb894; --teal:#7ec8e3;
+  }
+  :root[data-pastel-theme="durazno"]{
+    --bg:#fff7f0; --bg-grad: radial-gradient(1200px 700px at 15% -10%, #ffece0 0%, #fff7f0 55%);
+    --surface:#ffffff; --surface-2:#ffece0; --border:#ffd8bd;
+    --text:#5c3520; --text-muted:#a3775a;
+    --gold:#e0a640; --coral:#ff9d66; --rose:#e0559e; --teal:#7ec8c2;
+  }
+  :root[data-pastel-theme="cielo"]{
+    --bg:#f0f8ff; --bg-grad: radial-gradient(1200px 700px at 15% -10%, #e3f2ff 0%, #f0f8ff 55%);
+    --surface:#ffffff; --surface-2:#e3f2ff; --border:#c9e4fb;
+    --text:#1e3a5c; --text-muted:#5a7fa3;
+    --gold:#e0a640; --coral:#ff9d81; --rose:#5bb3e0; --teal:#7ec8c2;
   }
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
@@ -76,7 +107,7 @@
   /* ---------- Nav rail ---------- */
   nav.rail{
     position:sticky; top:0; z-index:20; backdrop-filter:blur(10px);
-    background:rgba(21,12,28,.72); border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.78); border-bottom:1px solid var(--border);
   }
   nav.rail .wrap{display:flex; align-items:center; justify-content:space-between; padding:14px 24px; gap:16px;}
   .brand-mini{font-family:var(--serif); font-weight:600; font-size:1.05rem;}
@@ -87,6 +118,12 @@
     text-decoration:none; transition:.15s; white-space:nowrap;
   }
   .rail-links a:hover{color:var(--text); background:var(--surface-2);}
+  .rail-tour-btn{
+    font-family:var(--sans); font-size:.8rem; font-weight:600; padding:7px 14px; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--rose); cursor:pointer;
+    transition:.15s; white-space:nowrap;
+  }
+  .rail-tour-btn:hover{ background:var(--rose); color:#fff; border-color:var(--rose); }
 
   /* ---------- Section labels ---------- */
   section{padding:36px 0;}
@@ -101,9 +138,10 @@
     background:linear-gradient(180deg, var(--surface), var(--surface-2));
     border:1px solid var(--border); border-radius:var(--radius); padding:24px;
     display:flex; flex-direction:column; gap:14px; text-decoration:none; color:var(--text);
-    position:relative; overflow:hidden; transition:transform .18s ease, border-color .18s ease;
+    position:relative; overflow:hidden; transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    box-shadow:0 4px 18px rgba(200,110,170,.10);
   }
-  .card:hover{transform:translateY(-3px); border-color:var(--card-accent, var(--gold));}
+  .card:hover{transform:translateY(-3px); border-color:var(--card-accent, var(--gold)); box-shadow:0 14px 34px rgba(200,110,170,.18);}
   .card::before{
     content:''; position:absolute; inset:0 0 auto 0; height:3px;
     background:var(--card-accent, var(--gold));
@@ -129,8 +167,8 @@
 
   .badge-pwa{
     position:absolute; top:16px; right:16px; font-family:var(--mono); font-size:.6rem;
-    padding:3px 7px; border-radius:999px; background:rgba(95,201,184,.18); color:var(--teal);
-    border:1px solid rgba(95,201,184,.3);
+    padding:3px 7px; border-radius:999px; background:color-mix(in srgb, var(--teal) 18%, white); color:var(--teal);
+    border:1px solid color-mix(in srgb, var(--teal) 40%, white);
   }
 
   /* ---------- footer ---------- */
@@ -148,17 +186,15 @@
     <div class="rail-links">
       <a href="#entrenamiento">Entrenamiento</a>
       <a href="#clinico">Uso clínico</a>
-      <a href="#bienestar">Bienestar</a>
+      <button type="button" id="cv-tour-btn" class="rail-tour-btn">✨ Tour guiado</button>
     </div>
   </div>
 </nav>
 
-<header class="hero">
+<header class="hero" id="cv-tour-hero">
   <div class="wrap">
-    <div class="eyebrow">Fonoaudiología · seis herramientas, un mismo lugar</div>
-    <h1 class="title">La voz, medida, <em>entrenada</em> y acompañada.</h1>
-    <p class="lede">Una plataforma que reúne el entrenador vocal, el analizador acústico, la bitácora clínica y las rutinas de respiración que antes vivían en proyectos separados — ahora bajo un mismo techo, sin perder ni un solo botón.</p>
-    <div class="author-line">Herramientas originales de <b>Matilde Pizarro Toro</b>, Fonoaudióloga — integradas y reorganizadas para uso diario.</div>
+    <h1 class="title">Centro de herramientas para <em>Fonoaudiología</em></h1>
+    <p class="lede">Desde la evaluación hasta el seguimiento, todas las herramientas que necesitas reunidas en un único entorno, diseñadas para agilizar el trabajo diario del profesional.</p>
   </div>
   <svg class="breath-rig" viewBox="0 0 400 400" aria-hidden="true">
     <circle class="ring r3" cx="200" cy="200" r="170"/>
@@ -179,10 +215,10 @@
 <main class="wrap">
 
   <section id="entrenamiento">
-    <div class="section-head"><h2>Entrenamiento &amp; análisis</h2><span class="count">02 herramientas</span></div>
+    <div class="section-head"><h2>Entrenamiento &amp; análisis</h2><span class="count">03 herramientas</span></div>
     <div class="grid">
 
-      <a class="card" style="--card-accent:#f0b429" href="vocalizador/index.html">
+      <a class="card" style="--card-accent:var(--gold)" href="vocalizador/index.html">
         <span class="badge-pwa">instalable · offline</span>
         <div class="icon">🎤</div>
         <h3>Vocalizer 2026</h3>
@@ -193,7 +229,7 @@
         <div class="go">Abrir entrenador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:#5fc9b8" href="praat-web/index.html">
+      <a class="card" style="--card-accent:var(--teal)" href="praat-web/index.html">
         <div class="icon">📊</div>
         <h3>PRAAT.WEB</h3>
         <p>Analizador acústico en el navegador: inspecciona frecuencia fundamental, formantes y demás métricas de una grabación de voz, sin instalar nada.</p>
@@ -203,6 +239,16 @@
         <div class="go">Abrir analizador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
+      <a class="card" style="--card-accent:var(--teal)" href="respiracion-cuadrada/index.html">
+        <div class="icon">🫁</div>
+        <h3>Respira Cuadrada</h3>
+        <p>Temporizador de respiración cuadrada con biblioteca de patrones, editor propio, animación guía y metrónomo en BPM para marcar el ritmo.</p>
+        <div class="feats">
+          <span>Biblioteca de patrones</span><span>Editor</span><span>Animación</span><span>Metrónomo</span>
+        </div>
+        <div class="go">Abrir temporizador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
     </div>
   </section>
 
@@ -210,7 +256,7 @@
     <div class="section-head"><h2>Uso clínico diario</h2><span class="count">03 herramientas</span></div>
     <div class="grid">
 
-      <a class="card" style="--card-accent:#ff6f61" href="bitacora-sesiones/index.html">
+      <a class="card" style="--card-accent:var(--coral)" href="bitacora-sesiones/index.html">
         <div class="icon">📋</div>
         <h3>Bitácora de sesiones</h3>
         <p>Registro clínico sesión a sesión con cronómetros de ejercicios, piano en vivo con detector de nota, cola de sesiones y exportación a PDF.</p>
@@ -220,7 +266,7 @@
         <div class="go">Abrir bitácora <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:#e88ac0" href="sesion-diaria/index.html">
+      <a class="card" style="--card-accent:var(--rose)" href="sesion-diaria/index.html">
         <div class="icon">🗓️</div>
         <h3>Sesión diaria</h3>
         <p>Acompañamiento vocal afirmativo día a día: panel de seguimiento y estado del pitch persistente, con exportación de sesiones en PDF y ZIP.</p>
@@ -230,7 +276,7 @@
         <div class="go">Abrir sesión diaria <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:#f0b429" href="esfuerzo-vocal/index.html">
+      <a class="card" style="--card-accent:var(--gold)" href="esfuerzo-vocal/index.html">
         <div class="icon">📈</div>
         <h3>Esfuerzo vocal</h3>
         <p>Medición del esfuerzo vocal percibido durante la práctica o la sesión clínica, con referencia a la literatura especializada y exportación a PDF.</p>
@@ -243,31 +289,269 @@
     </div>
   </section>
 
-  <section id="bienestar">
-    <div class="section-head"><h2>Respiración &amp; bienestar</h2><span class="count">01 herramienta</span></div>
-    <div class="grid">
-
-      <a class="card" style="--card-accent:#5fc9b8" href="respiracion-cuadrada/index.html">
-        <div class="icon">🫁</div>
-        <h3>Respira Fácil</h3>
-        <p>Temporizador de respiración cuadrada con biblioteca de patrones, editor propio, animación guía y metrónomo en BPM para marcar el ritmo.</p>
-        <div class="feats">
-          <span>Biblioteca de patrones</span><span>Editor</span><span>Animación</span><span>Metrónomo</span>
-        </div>
-        <div class="go">Abrir temporizador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
-      </a>
-
-    </div>
-  </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="foot-note">Cada herramienta conserva su código, sus datos y su funcionamiento original tal cual fueron creados — esta página es solo la puerta de entrada. Todo funciona 100% en el navegador, sin servidores ni cuentas.</div>
+    <div class="foot-note">Todas las herramientas de entrenamiento y práctica vocal son autoría de <b>Matilde Pizarro Toro</b>, Fonoaudióloga. © 2026 Matilde Pizarro Toro — desarrollo e integración de esta plataforma. Todos los derechos reservados.<br>Atención profesional en <a href="https://matildepizarro.github.io/fonoaudiologia/" target="_blank" rel="noopener" style="color:var(--rose); text-decoration:underline;">matildepizarro.github.io/fonoaudiologia</a></div>
     <div><b>Consultorio Vocal</b><br>Matilde Pizarro Toro · Fonoaudióloga</div>
   </div>
 </footer>
+
+<script src="assets/theme-switcher.js" defer></script>
+
+<!-- Música de fondo -->
+<audio id="cv-bg-music" src="assets/audio/musica-fondo.opus" loop preload="none"></audio>
+<style>
+  #cv-music-fab{
+    position:fixed; bottom:18px; left:18px; z-index:9999;
+    width:50px; height:50px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg, var(--rose), var(--teal)); color:#fff; font-size:19px;
+    box-shadow:0 8px 24px rgba(120,50,100,.30); display:flex; align-items:center; justify-content:center;
+    transition:transform .18s ease;
+  }
+  #cv-music-fab:hover{ transform:scale(1.08) rotate(6deg); }
+  #cv-music-fab.playing{ animation:cv-music-pulse 1.8s ease-in-out infinite; }
+  @keyframes cv-music-pulse{
+    0%,100%{ box-shadow:0 8px 24px rgba(120,50,100,.30); }
+    50%{ box-shadow:0 8px 30px rgba(120,50,100,.55); }
+  }
+  #cv-music-hint{
+    position:fixed; bottom:22px; left:78px; z-index:9998;
+    background:var(--surface); color:var(--text); font-family:var(--sans, Inter, sans-serif);
+    font-size:.78rem; padding:8px 14px; border-radius:999px; border:1px solid var(--border);
+    box-shadow:0 6px 18px rgba(120,50,100,.14); opacity:0; pointer-events:none;
+    transition:opacity .25s ease;
+  }
+  #cv-music-hint.show{ opacity:1; }
+  @media (max-width:600px){ #cv-music-hint{ display:none; } }
+</style>
+<script>
+(function(){
+  var audio = document.getElementById('cv-bg-music');
+  var KEY = 'cv-bg-music-playing';
+
+  var fab = document.createElement('button');
+  fab.id = 'cv-music-fab';
+  fab.type = 'button';
+  fab.setAttribute('aria-label','Reproducir música de fondo');
+  fab.textContent = '🎵';
+
+  var hint = document.createElement('div');
+  hint.id = 'cv-music-hint';
+  hint.textContent = 'Música de fondo';
+  document.body.appendChild(hint);
+  document.body.appendChild(fab);
+
+  function setPlaying(isPlaying){
+    fab.classList.toggle('playing', isPlaying);
+    fab.textContent = isPlaying ? '🔊' : '🎵';
+    try { localStorage.setItem(KEY, isPlaying ? '1' : '0'); } catch(e){}
+  }
+
+  fab.addEventListener('click', function(){
+    if (audio.paused){
+      audio.volume = 0.35;
+      audio.play().then(function(){ setPlaying(true); }).catch(function(){});
+    } else {
+      audio.pause();
+      setPlaying(false);
+    }
+  });
+
+  // Intenta reanudar automáticamente si el navegador lo permite; si no,
+  // muestra una pista breve invitando a activarla manualmente.
+  var wantsAutoplay = true;
+  try { wantsAutoplay = localStorage.getItem(KEY) !== '0'; } catch(e){}
+  if (wantsAutoplay){
+    audio.volume = 0.35;
+    var p = audio.play();
+    if (p && p.then){
+      p.then(function(){ setPlaying(true); }).catch(function(){
+        setPlaying(false);
+        hint.classList.add('show');
+        setTimeout(function(){ hint.classList.remove('show'); }, 4500);
+      });
+    }
+  } else {
+    setPlaying(false);
+  }
+})();
+</script>
+<!-- Tour guiado / asistente de bienvenida -->
+<style>
+  #cv-tour-overlay{
+    position:fixed; inset:0; z-index:10000; background:rgba(74,33,64,.32);
+    display:none; align-items:center; justify-content:center; padding:20px;
+    font-family:var(--sans);
+  }
+  #cv-tour-overlay.show{ display:flex; }
+  #cv-tour-welcome{
+    background:var(--surface); border-radius:20px; max-width:420px; width:100%;
+    padding:30px 28px; box-shadow:0 24px 60px rgba(90,30,70,.28); text-align:center;
+    border:1px solid var(--border);
+  }
+  #cv-tour-welcome .emoji{font-size:2.4rem; margin-bottom:8px;}
+  #cv-tour-welcome h3{font-family:var(--serif); font-size:1.35rem; margin:0 0 10px; color:var(--text);}
+  #cv-tour-welcome p{font-size:.92rem; color:var(--text-muted); margin:0 0 22px; line-height:1.5;}
+  .cv-tour-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .cv-tour-btn{
+    font-family:var(--sans); font-size:.86rem; font-weight:600; padding:10px 18px; border-radius:999px;
+    border:none; cursor:pointer; transition:.15s;
+  }
+  .cv-tour-btn.primary{ background:var(--rose); color:#fff; }
+  .cv-tour-btn.primary:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+  .cv-tour-btn.ghost{ background:var(--surface-2); color:var(--text-muted); }
+  .cv-tour-btn.ghost:hover{ background:var(--border); }
+
+  #cv-tour-tooltip{
+    position:fixed; z-index:10001; max-width:300px; background:var(--surface);
+    border:1px solid var(--border); border-radius:16px; padding:18px 20px;
+    box-shadow:0 20px 50px rgba(90,30,70,.30); display:none; font-family:var(--sans);
+  }
+  #cv-tour-tooltip.show{ display:block; }
+  #cv-tour-tooltip .step-count{ font-family:var(--mono); font-size:.66rem; color:var(--teal); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+  #cv-tour-tooltip h4{ font-family:var(--serif); font-size:1.02rem; margin:0 0 6px; color:var(--text); }
+  #cv-tour-tooltip p{ font-size:.84rem; color:var(--text-muted); margin:0 0 14px; line-height:1.45; }
+  .cv-tour-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .cv-tour-nav .cv-tour-btn{ padding:7px 13px; font-size:.78rem; }
+  .cv-tour-skip{ background:none; border:none; color:var(--text-muted); font-size:.76rem; cursor:pointer; text-decoration:underline; padding:0; }
+
+  .cv-tour-highlight{
+    outline:3px solid var(--rose) !important; outline-offset:4px !important;
+    border-radius:14px !important; transition:outline-color .2s ease !important;
+    scroll-margin-top:100px;
+  }
+</style>
+
+<div id="cv-tour-overlay">
+  <div id="cv-tour-welcome">
+    <div class="emoji">👋</div>
+    <h3>¡Bienvenido/a a Consultorio Vocal!</h3>
+    <p>Soy tu asistente de bienvenida. ¿Quieres que te muestre en un minuto cómo está organizada la plataforma y qué herramienta usar en cada momento?</p>
+    <div class="cv-tour-actions">
+      <button type="button" class="cv-tour-btn primary" id="cv-tour-start">Sí, tomar el tour</button>
+      <button type="button" class="cv-tour-btn ghost" id="cv-tour-dismiss">Ahora no</button>
+    </div>
+  </div>
+</div>
+
+<div id="cv-tour-tooltip">
+  <div class="step-count"></div>
+  <h4></h4>
+  <p></p>
+  <div class="cv-tour-nav">
+    <button type="button" class="cv-tour-skip" id="cv-tour-skip-btn">Saltar tour</button>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="cv-tour-btn ghost" id="cv-tour-prev">Atrás</button>
+      <button type="button" class="cv-tour-btn primary" id="cv-tour-next">Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SEEN_KEY = 'cv-tour-seen';
+  var steps = [
+    { selector:'#cv-tour-hero', title:'La plataforma en un vistazo', text:'Aquí tienes el acceso a todas las herramientas de la práctica y el trabajo clínico vocal, reunidas en un mismo lugar.', placement:'bottom' },
+    { selector:'.rail-links', title:'Navegación rápida', text:'Usa estos enlaces para saltar directo a las herramientas de entrenamiento o a las de uso clínico diario.', placement:'bottom' },
+    { selector:'#entrenamiento', title:'Entrenamiento & análisis', text:'Vocalizer, PRAAT.WEB y Respira Cuadrada: para practicar, analizar la voz y trabajar la respiración.', placement:'top' },
+    { selector:'#clinico', title:'Uso clínico diario', text:'Bitácora de sesiones, Sesión diaria y Esfuerzo vocal: para registrar y acompañar el trabajo con cada paciente.', placement:'top' },
+    { selector:'#cv-theme-fab', title:'Personaliza los colores', text:'Con este botón puedes cambiar entre 5 temas pastel: Rosa, Lavanda, Menta, Durazno y Cielo. Tu elección se aplica en toda la plataforma.', placement:'left' },
+    { selector:'#cv-music-fab', title:'Música de fondo', text:'Aquí puedes activar o pausar una música suave de fondo mientras trabajas.', placement:'right' }
+  ];
+  var current = -1;
+  var highlighted = null;
+
+  var overlay = document.getElementById('cv-tour-overlay');
+  var welcome = document.getElementById('cv-tour-welcome');
+  var tooltip = document.getElementById('cv-tour-tooltip');
+  var stepCountEl = tooltip.querySelector('.step-count');
+  var titleEl = tooltip.querySelector('h4');
+  var textEl = tooltip.querySelector('p');
+  var prevBtn = document.getElementById('cv-tour-prev');
+  var nextBtn = document.getElementById('cv-tour-next');
+
+  function clearHighlight(){
+    if (highlighted){ highlighted.classList.remove('cv-tour-highlight'); highlighted = null; }
+  }
+
+  function positionTooltip(target, placement){
+    var r = target.getBoundingClientRect();
+    var tw = tooltip.offsetWidth || 300, th = tooltip.offsetHeight || 140;
+    var top, left;
+    if (placement === 'left'){ top = r.top - th/2 + r.height/2; left = r.left - tw - 16; }
+    else if (placement === 'right'){ top = r.top - th/2 + r.height/2; left = r.right + 16; }
+    else if (placement === 'top'){ top = r.top - th - 16; left = r.left; }
+    else { top = r.bottom + 16; left = r.left; }
+    left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+    top = Math.max(12, Math.min(top, window.innerHeight - th - 12));
+    tooltip.style.top = top + 'px';
+    tooltip.style.left = left + 'px';
+  }
+
+  function showStep(i){
+    clearHighlight();
+    if (i < 0 || i >= steps.length){ endTour(); return; }
+    current = i;
+    var s = steps[i];
+    var target = document.querySelector(s.selector);
+    if (!target){ endTour(); return; }
+    target.scrollIntoView({ behavior:'smooth', block:'center' });
+    target.classList.add('cv-tour-highlight');
+    highlighted = target;
+    stepCountEl.textContent = 'Paso ' + (i+1) + ' de ' + steps.length;
+    titleEl.textContent = s.title;
+    textEl.textContent = s.text;
+    prevBtn.style.visibility = i === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = i === steps.length - 1 ? 'Terminar' : 'Siguiente';
+    setTimeout(function(){
+      tooltip.classList.add('show');
+      positionTooltip(target, s.placement);
+    }, 280);
+  }
+
+  function startTour(){
+    overlay.classList.remove('show');
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch(e){}
+    showStep(0);
+  }
+
+  function endTour(){
+    tooltip.classList.remove('show');
+    clearHighlight();
+    current = -1;
+  }
+
+  function dismissWelcome(){
+    overlay.classList.remove('show');
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch(e){}
+  }
+
+  document.getElementById('cv-tour-start').addEventListener('click', startTour);
+  document.getElementById('cv-tour-dismiss').addEventListener('click', dismissWelcome);
+  document.getElementById('cv-tour-skip-btn').addEventListener('click', endTour);
+  nextBtn.addEventListener('click', function(){ showStep(current + 1); });
+  prevBtn.addEventListener('click', function(){ showStep(current - 1); });
+  document.getElementById('cv-tour-btn').addEventListener('click', function(){
+    tooltip.classList.remove('show');
+    overlay.classList.add('show');
+  });
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ endTour(); overlay.classList.remove('show'); }
+  });
+  window.addEventListener('resize', function(){
+    if (highlighted && current >= 0) positionTooltip(highlighted, steps[current].placement);
+  });
+
+  var alreadySeen = false;
+  try { alreadySeen = localStorage.getItem(SEEN_KEY) === '1'; } catch(e){}
+  if (!alreadySeen){
+    setTimeout(function(){ overlay.classList.add('show'); }, 900);
+  }
+})();
+</script>
 
 </body>
 </html>

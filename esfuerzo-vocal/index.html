@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Medición del esfuerzo vocal</title>
+<script>document.documentElement.setAttribute('data-pastel-theme', (function(){try{return localStorage.getItem('cv-pastel-theme')||'rosa';}catch(e){return 'rosa';}})());</script>
 
 <!-- jsPDF (UMD) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
@@ -13,12 +14,17 @@
 
 <style>
   :root{
-    --bg:#f3f7fb; --card:#ffffff; --accent:#0f62fe; --muted:#556175; --border:#e6eef8; --radius:14px;
-    --glass: rgba(255,255,255,0.6);
+    --bg:#fff5fa; --card:#ffffff; --accent:#e0559e; --muted:#8a5b7a; --border:#f6d6e8; --radius:14px;
+    --glass: rgba(255,255,255,0.6); --bg-top:#fffafd;
   }
+  :root[data-pastel-theme="rosa"]{ --bg:#fff5fa; --bg-top:#fffafd; --accent:#e0559e; --muted:#8a5b7a; --border:#f6d6e8; }
+  :root[data-pastel-theme="lavanda"]{ --bg:#f6f3ff; --bg-top:#faf8ff; --accent:#9b7bd9; --muted:#7a6a99; --border:#ded1fb; }
+  :root[data-pastel-theme="menta"]{ --bg:#f0fbf6; --bg-top:#f7fdfa; --accent:#4fb894; --muted:#5a8a75; --border:#c9ecdb; }
+  :root[data-pastel-theme="durazno"]{ --bg:#fff7f0; --bg-top:#fffbf6; --accent:#ff9d66; --muted:#a3775a; --border:#ffd8bd; }
+  :root[data-pastel-theme="cielo"]{ --bg:#f0f8ff; --bg-top:#f7fbff; --accent:#5bb3e0; --muted:#5a7fa3; --border:#c9e4fb; }
   *{box-sizing:border-box}
   html,body{height:100%}
-  body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:linear-gradient(180deg,#f8fbff 0%,var(--bg) 100%); margin:0; color:#102033; -webkit-font-smoothing:antialiased;}
+  body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg) 100%); margin:0; color:#3a2436; -webkit-font-smoothing:antialiased;}
 
   .container{max-width:1100px;margin:28px auto;padding:18px}
   .header{display:flex;gap:18px;align-items:center;background:linear-gradient(180deg,#fff,#fbfeff);padding:18px;border-radius:16px;box-shadow:0 10px 30px rgba(12,25,50,0.06)}
@@ -274,5 +280,6 @@ function getImageDimensions(dataUrl){ return new Promise((resolve,reject)=>{ con
 function detectImageType(dataUrl){ if(dataUrl.startsWith('data:image/png')) return 'PNG'; if(dataUrl.startsWith('data:image/jpeg')||dataUrl.startsWith('data:image/jpg')) return 'JPEG'; return 'JPEG'; }
 function escapeHtml(t){ if(t===null||t===undefined) return ''; return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
 </script>
+<script src="../assets/theme-switcher.js" defer></script>
 </body>
 </html>

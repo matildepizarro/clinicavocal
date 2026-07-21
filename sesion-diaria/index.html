@@ -5,22 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>SESIÓN DIARIA — Matilde Pizarro Toro - Acompañamiento Vocal Afimartivo</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script>document.documentElement.setAttribute('data-pastel-theme', (function(){try{return localStorage.getItem('cv-pastel-theme')||'rosa';}catch(e){return 'rosa';}})());</script>
 <style>
   :root{
     --bg:#071428;
     --card:#0b1220;
     --muted:#9aa4b2;
-    --trans-blue:#5BCEFA;
-    --trans-pink:#F5A9B8;
+    --trans-blue:#E0559E;
+    --trans-pink:#C9A0FF;
     --glass: rgba(255,255,255,0.03);
     --ok:#16a34a; --danger:#ef4444;
   }
+  :root[data-pastel-theme="rosa"]{ --trans-blue:#E0559E; --trans-pink:#C9A0FF; }
+  :root[data-pastel-theme="lavanda"]{ --trans-blue:#9b7bd9; --trans-pink:#E0559E; }
+  :root[data-pastel-theme="menta"]{ --trans-blue:#4fb894; --trans-pink:#E0559E; }
+  :root[data-pastel-theme="durazno"]{ --trans-blue:#ff9d66; --trans-pink:#E0559E; }
+  :root[data-pastel-theme="cielo"]{ --trans-blue:#5bb3e0; --trans-pink:#C9A0FF; }
 
   html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:#e6eef8;background:linear-gradient(180deg,#061424 0%, #071226 70%);}
   .wrap{max-width:1180px;margin:22px auto;padding:20px;transition:all .28s ease}
   header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
   .title{
-    background: linear-gradient(90deg, rgba(91,206,250,0.95), rgba(245,169,184,0.95));
+    background: linear-gradient(90deg, rgba(224,85,158,0.95), rgba(201,160,255,0.95));
     padding:16px;border-radius:14px;color:#021427;box-shadow:0 14px 40px rgba(4,10,20,0.55);
     transform:translateZ(0); transition:transform .22s ease;
   }
@@ -28,14 +34,14 @@
   .title h1{margin:0;font-size:18px;letter-spacing:0.2px}
   .title p{margin:6px 0 0;font-size:13px;color:rgba(2,42,47,0.85);font-weight:700}
 
-  .metaCard{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;color:#dbeafe;box-shadow:0 8px 28px rgba(2,6,23,0.45);min-width:320px;border:1px solid rgba(255,255,255,0.03)}
+  .metaCard{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;color:#f6e0f0;box-shadow:0 8px 28px rgba(2,6,23,0.45);min-width:320px;border:1px solid rgba(255,255,255,0.03)}
   .metaCard .muted{color:var(--muted);font-size:13px;margin-top:6px}
   .grid{display:grid;grid-template-columns:1fr 460px;gap:16px}
   @media (max-width:1020px){ .grid{grid-template-columns:1fr} .metaCard{order:2} }
 
-  .card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 28px rgba(2,6,23,0.35);color:#eaf6ff;transition:transform .18s ease,box-shadow .18s ease}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 10px 28px rgba(2,6,23,0.35);color:#fbe6f4;transition:transform .18s ease,box-shadow .18s ease}
   .card:hover{transform:translateY(-4px);box-shadow:0 18px 48px rgba(2,6,23,0.45)}
-  .sectionTitle{font-weight:800;font-size:14px;color:#e6f8ff;margin-bottom:10px}
+  .sectionTitle{font-weight:800;font-size:14px;color:#fbe6f4;margin-bottom:10px}
   .activity{margin-bottom:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.008), rgba(255,255,255,0.002));border:1px solid rgba(255,255,255,0.03)}
   .activityHeader{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .small{font-size:13px;color:var(--muted)}
@@ -45,31 +51,31 @@
   .rep-box{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);transition:background .12s ease,transform .12s ease}
   .rep-box:hover{transform:translateY(-3px)}
   .rep-box input[type="checkbox"]{width:18px;height:18px;margin:0;accent-color:var(--trans-blue);transform:scale(1.12)}
-  .rep-label{font-weight:700;color:#dff6ff;font-size:13px;min-width:120px}
+  .rep-label{font-weight:700;color:#fbe6f4;font-size:13px;min-width:120px}
   .goalTag{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);color:var(--muted);font-size:13px}
 
   .meterWrap{display:flex;gap:12px;align-items:center;margin-top:12px}
   .meter{flex:1;height:18px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
-  .meterBar{height:100%;width:0%;background:linear-gradient(90deg,#7CE0FF,#E8A7E0);transition:width 0.08s ease}
-  .meterValue{min-width:96px;text-align:right;font-weight:800;color:#dff6ff}
+  .meterBar{height:100%;width:0%;background:linear-gradient(90deg,#F7B6DC,#C9A0FF);transition:width 0.08s ease}
+  .meterValue{min-width:96px;text-align:right;font-weight:800;color:#fbe6f4}
 
   .controls{display:flex;gap:8px;flex-wrap:wrap}
-  button.primary{background:var(--trans-blue);background-image:linear-gradient(90deg,var(--trans-blue),var(--trans-pink));border:0;padding:10px 12px;border-radius:10px;color:#021427;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(91,206,250,0.08);transition:transform .12s ease,box-shadow .12s ease}
-  button.primary:hover{transform:translateY(-3px);box-shadow:0 22px 40px rgba(91,206,250,0.12)}
-  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#dff6ff;padding:8px 10px;border-radius:8px;cursor:pointer;transition:transform .12s ease}
+  button.primary{background:var(--trans-blue);background-image:linear-gradient(90deg,var(--trans-blue),var(--trans-pink));border:0;padding:10px 12px;border-radius:10px;color:#021427;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(224,85,158,0.18);transition:transform .12s ease,box-shadow .12s ease}
+  button.primary:hover{transform:translateY(-3px);box-shadow:0 22px 40px rgba(224,85,158,0.24)}
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#fbe6f4;padding:8px 10px;border-radius:8px;cursor:pointer;transition:transform .12s ease}
   button.ghost:hover{transform:translateY(-2px)}
   button.warn{background:var(--danger);color:#fff;padding:8px 10px;border-radius:8px;border:0;cursor:pointer}
 
-  .logArea{height:160px;overflow:auto;background:linear-gradient(180deg, rgba(255,255,255,0.007), rgba(255,255,255,0.00));border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.02);font-family:monospace;font-size:13px;color:#dff6ff}
+  .logArea{height:160px;overflow:auto;background:linear-gradient(180deg, rgba(255,255,255,0.007), rgba(255,255,255,0.00));border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.02);font-family:monospace;font-size:13px;color:#fbe6f4}
   .borgWrap{margin-top:12px;padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border:1px solid rgba(255,255,255,0.02)}
   .borg-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
   .borg-option-label{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.015);border:1px solid rgba(255,255,255,0.02);cursor:pointer}
   .descriptor-label{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);color:var(--muted)}
-  .savedBadge{margin-left:8px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.2);color:#bfeffd;font-weight:700}
+  .savedBadge{margin-left:8px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.2);color:#f3d6ec;font-weight:700}
 
   .pitchCard canvas{width:100%;height:160px;border-radius:8px;background:linear-gradient(180deg,#061426,#071022);display:block;box-shadow:inset 0 -8px 30px rgba(0,0,0,0.4)}
   .recording-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);margin-top:8px}
-  .analysisBadge{display:inline-block;background:linear-gradient(90deg,#0b2430,#072a35);padding:6px 8px;border-radius:8px;color:#bfeffd;font-weight:700;margin-left:8px;box-shadow:0 6px 16px rgba(7,15,20,0.4)}
+  .analysisBadge{display:inline-block;background:linear-gradient(90deg,#0b2430,#072a35);padding:6px 8px;border-radius:8px;color:#f3d6ec;font-weight:700;margin-left:8px;box-shadow:0 6px 16px rgba(7,15,20,0.4)}
   footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center; padding-bottom:8px}
 
 /* --- Floating / draggable panel styling --- */
@@ -101,7 +107,7 @@
   .dragHandle:active{cursor:grabbing}
   .dragTitle{font-weight:800}
   .panelActions{display:flex;gap:6px;align-items:center}
-  .iconBtn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px;border-radius:8px;color:#dff6ff;cursor:pointer}
+  .iconBtn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px;border-radius:8px;color:#fbe6f4;cursor:pointer}
   .iconBtn:hover{transform:translateY(-2px)}
   /* minimized */
   #floatingPanel.minimized .rightContent{display:none}
@@ -166,7 +172,7 @@
 
         <div class="muted" style="margin-top:10px">Fecha de sesión (ingrésela y presione guardar):</div>
         <div style="display:flex;gap:8px;margin-top:6px">
-          <input id="sessionDateInput" placeholder="DD-MM-YYYY o libre" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#dff6ff">
+          <input id="sessionDateInput" placeholder="DD-MM-YYYY o libre" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#fbe6f4">
           <button class="ghost" id="saveDateBtn">Guardar fecha</button>
         </div>
         <div id="savedDateBadge" class="subtle" style="margin-top:8px">Fecha guardada: <strong id="sessionDateDisplay">—</strong></div>
@@ -391,7 +397,7 @@ Desde entonces, el faro ya no se sintió solo, porque comprendió que su luz no 
                 <button class="primary" id="startAudio">Iniciar micrófono</button>
                 <button class="ghost" id="stopAudio" disabled>Detener</button>
                 <button class="ghost" id="setCalib">Calibrar</button>
-                <input id="calibKnown" placeholder="Valor dB (ej: 70)" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#dff6ff">
+                <input id="calibKnown" placeholder="Valor dB (ej: 70)" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#fbe6f4">
               </div>
 
               <div class="meterWrap">
@@ -428,7 +434,7 @@ Desde entonces, el faro ya no se sintió solo, porque comprendió que su luz no 
               <div style="margin-top:10px;display:flex;gap:8px">
                 <button class="primary" id="startRecBtn">Grabar</button>
                 <button class="ghost" id="stopRecBtn" disabled>Detener</button>
-                <input type="file" id="uploadAudio" accept="audio/*" multiple style="background:transparent;color:#dff6ff">
+                <input type="file" id="uploadAudio" accept="audio/*" multiple style="background:transparent;color:#fbe6f4">
               </div>
 
               <div id="recordingsList" style="margin-top:10px"></div>
@@ -518,7 +524,7 @@ document.querySelectorAll('.checkboxes').forEach(function(container){
     cb.dataset.index = i;
     cb.addEventListener('change', onCheckboxChange);
     box.appendChild(cb);
-    const txt = document.createElement('div'); txt.style.fontSize='13px'; txt.style.color='#dff6ff'; txt.textContent = i;
+    const txt = document.createElement('div'); txt.style.fontSize='13px'; txt.style.color='#fbe6f4'; txt.textContent = i;
     box.appendChild(txt);
     container.appendChild(box);
   }
@@ -756,7 +762,7 @@ function drawPitchCanvas(){
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   const y165 = yFromHz(165);
   ctx.fillRect(0,y250,W,y165 - y250);
-  ctx.fillStyle = 'rgba(91,206,250,0.08)';
+  ctx.fillStyle = 'rgba(224,85,158,0.18)';
   ctx.fillRect(0,y165,W,H - y165);
 
   ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth=1;
@@ -1743,5 +1749,6 @@ function updateSmallSummaryLabel(){
 })();
 
 </script>
+<script src="../assets/theme-switcher.js" defer></script>
 </body>
 </html>

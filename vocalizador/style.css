@@ -228,3 +228,45 @@ body.reduce-motion *{animation-duration:0.001s !important;transition-duration:0.
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:0.001s !important;transition-duration:0.001s !important}
 }
+
+/* ---------- Temas pastel compartidos de Consultorio Vocal ---------- */
+html[data-pastel-theme] body{
+  --shadow: 0 16px 40px rgba(120,60,110,0.12);
+  --focus: 0 0 0 4px rgba(224,85,158,0.30);
+  color-scheme: light;
+}
+html[data-pastel-theme="rosa"] body{
+  --bg:#fff5fa; --bg-grad: radial-gradient(1200px 600px at 20% -10%, #ffeaf4 0%, #fff5fa 55%);
+  --surface:#ffffff; --surface-2:#fff0f7; --surface-3:#ffe3f0; --border: #f6d6e8;
+  --text:#4a2140; --text-muted:#8a5b7a;
+  --accent-gold:#e0a640; --accent-coral:#ff9d81; --accent-rose:#e0559e;
+  --gauge-track: rgba(74,33,64,0.10);
+}
+html[data-pastel-theme="lavanda"] body{
+  --bg:#f6f3ff; --bg-grad: radial-gradient(1200px 600px at 20% -10%, #ece4ff 0%, #f6f3ff 55%);
+  --surface:#ffffff; --surface-2:#efe9ff; --surface-3:#e3d9fb; --border: #ded1fb;
+  --text:#3d2e5c; --text-muted:#7a6a99;
+  --accent-gold:#e0a640; --accent-coral:#e0559e; --accent-rose:#9b7bd9;
+  --gauge-track: rgba(61,46,92,0.10);
+}
+html[data-pastel-theme="menta"] body{
+  --bg:#f0fbf6; --bg-grad: radial-gradient(1200px 600px at 20% -10%, #e0f5ea 0%, #f0fbf6 55%);
+  --surface:#ffffff; --surface-2:#e6f7ef; --surface-3:#d5f0e2; --border: #c9ecdb;
+  --text:#204a3a; --text-muted:#5a8a75;
+  --accent-gold:#e0a640; --accent-coral:#e0559e; --accent-rose:#4fb894;
+  --gauge-track: rgba(32,74,58,0.10);
+}
+html[data-pastel-theme="durazno"] body{
+  --bg:#fff7f0; --bg-grad: radial-gradient(1200px 600px at 20% -10%, #ffece0 0%, #fff7f0 55%);
+  --surface:#ffffff; --surface-2:#ffece0; --surface-3:#ffdcc4; --border: #ffd8bd;
+  --text:#5c3520; --text-muted:#a3775a;
+  --accent-gold:#e0a640; --accent-coral:#ff9d66; --accent-rose:#e0559e;
+  --gauge-track: rgba(92,53,32,0.10);
+}
+html[data-pastel-theme="cielo"] body{
+  --bg:#f0f8ff; --bg-grad: radial-gradient(1200px 600px at 20% -10%, #e3f2ff 0%, #f0f8ff 55%);
+  --surface:#ffffff; --surface-2:#e3f2ff; --surface-3:#cfe9fc; --border: #c9e4fb;
+  --text:#1e3a5c; --text-muted:#5a7fa3;
+  --accent-gold:#e0a640; --accent-coral:#ff9d81; --accent-rose:#5bb3e0;
+  --gauge-track: rgba(30,58,92,0.10);
+}
