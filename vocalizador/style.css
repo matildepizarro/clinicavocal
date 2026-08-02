@@ -1,4 +1,4 @@
-/* Vocalizer 2026 — identidad "cabina de estudio":
+/* Ejercicios Vocales — identidad "cabina de estudio":
    fondo tinta violeta, acentos de luz de escenario (oro/coral), tipografía serif expresiva
    para el título y sans para el cuerpo. Sin dependencias externas: 100% offline. */
 
@@ -26,6 +26,7 @@ html{-webkit-text-size-adjust:100%}
   --radius: 16px;
   --serif: "Iowan Old Style","Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
   color-scheme: dark;
 }
 body.light{

@@ -3,10 +3,36 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Consultorio Vocal — Matilde Pizarro Toro</title>
-<script>document.documentElement.setAttribute('data-pastel-theme', (function(){try{return localStorage.getItem('cv-pastel-theme')||'rosa';}catch(e){return 'rosa';}})());</script>
-<meta name="description" content="Plataforma integrada de herramientas para fonoaudiología vocal: entrenador de voz, analizador acústico, bitácora clínica, sesiones diarias, esfuerzo vocal y respiración." />
+<title data-i18n="pageTitle">Consultorio Vocal — Matilde Pizarro Toro</title>
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  /* Evita el "flash" de idioma incorrecto en visitas recurrentes: aplica el
+     idioma guardado al <html lang> antes del primer pintado, en vez de
+     esperar a que cargue assets/i18n-engine.js (mismo criterio que ya se
+     usaba arriba para el tema pastel). */
+  try{
+    var l = localStorage.getItem('cv-lang');
+    if(l === 'pt') document.documentElement.setAttribute('lang','pt-BR');
+    else if(l === 'en') document.documentElement.setAttribute('lang','en');
+  }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="assets/i18n-engine.js?v=2"></script>
+<meta name="description" data-i18n-content="metaDescription" content="Plataforma integrada de herramientas para fonoaudiología vocal: entrenador de voz, analizador acústico, bitácora clínica, sesiones diarias, esfuerzo vocal y respiración." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Consultorio Vocal" />
+<meta property="og:locale" content="es_CL" />
+<meta property="og:title" content="Consultorio Vocal — Matilde Pizarro Toro" />
+<meta property="og:description" content="Plataforma integrada de herramientas para fonoaudiología vocal: entrenador de voz, analizador acústico, bitácora clínica, sesiones diarias, esfuerzo vocal y respiración." />
+<meta property="og:image" content="assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content="assets/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Consultorio Vocal — Matilde Pizarro Toro" />
+<meta name="twitter:description" content="Plataforma integrada de herramientas para fonoaudiología vocal: entrenador de voz, analizador acústico, bitácora clínica, sesiones diarias, esfuerzo vocal y respiración." />
 <link rel="icon" href="vocalizador/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="vocalizador/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -182,19 +208,19 @@
 
 <nav class="rail">
   <div class="wrap">
-    <div class="brand-mini">Consultorio <span>Vocal</span></div>
+    <div class="brand-mini">Consultorio <span data-i18n="brandVocal">Vocal</span></div>
     <div class="rail-links">
-      <a href="#entrenamiento">Entrenamiento</a>
-      <a href="#clinico">Uso clínico</a>
-      <button type="button" id="cv-tour-btn" class="rail-tour-btn">✨ Tour guiado</button>
+      <a href="#entrenamiento" data-i18n="navEntrenamiento">Entrenamiento</a>
+      <a href="#clinico" data-i18n="navClinico">Uso clínico</a>
+      <button type="button" id="cv-tour-btn" class="rail-tour-btn" data-i18n="tourBtn">✨ Tour guiado</button>
     </div>
   </div>
 </nav>
 
 <header class="hero" id="cv-tour-hero">
   <div class="wrap">
-    <h1 class="title">Centro de herramientas para <em>Fonoaudiología</em></h1>
-    <p class="lede">Desde la evaluación hasta el seguimiento, todas las herramientas que necesitas reunidas en un único entorno, diseñadas para agilizar el trabajo diario del profesional.</p>
+    <h1 class="title"><span data-i18n="heroTitlePre">Centro de herramientas para </span><em data-i18n="heroTitleEm">Fonoaudiología</em></h1>
+    <p class="lede" data-i18n="heroLede">Desde la evaluación hasta el seguimiento, todas las herramientas que necesitas reunidas en un único entorno, diseñadas para agilizar el trabajo diario del profesional.</p>
   </div>
   <svg class="breath-rig" viewBox="0 0 400 400" aria-hidden="true">
     <circle class="ring r3" cx="200" cy="200" r="170"/>
@@ -215,75 +241,145 @@
 <main class="wrap">
 
   <section id="entrenamiento">
-    <div class="section-head"><h2>Entrenamiento &amp; análisis</h2><span class="count">03 herramientas</span></div>
+    <div class="section-head"><h2 data-i18n="sectionEntrenamiento">Entrenamiento y análisis</h2><span class="count" data-i18n="countTools3">03 herramientas</span></div>
     <div class="grid">
 
-      <a class="card" style="--card-accent:var(--gold)" href="vocalizador/index.html">
-        <span class="badge-pwa">instalable · offline</span>
+      <a id="card-vocalizador" class="card" style="--card-accent:var(--gold)" href="vocalizador/index.html">
+        <span class="badge-pwa" data-i18n="badgePwa">instalable · offline</span>
         <div class="icon">🎤</div>
-        <h3>Vocalizer 2026</h3>
-        <p>Entrenador vocal completo: 34 ejercicios en 7 categorías, afinador en tiempo real, evaluación de grabaciones con curva de pitch, entrenamiento de vibrato, rutinas personalizadas y clasificación de tipo de voz.</p>
+        <h3 data-i18n="vocalizerTitle">Ejercicios Vocales</h3>
+        <p data-i18n="vocalizerDesc">Entrenador vocal completo: 34 ejercicios en 7 categorías, afinador en tiempo real, evaluación de grabaciones con curva de pitch, entrenamiento de vibrato, rutinas personalizadas y clasificación de tipo de voz.</p>
         <div class="feats">
-          <span>Afinador</span><span>Grabadora</span><span>Vibrato</span><span>IndexedDB</span><span>PWA</span>
+          <span data-i18n="vocalizerFeat1">Afinador</span><span data-i18n="vocalizerFeat2">Grabadora</span><span data-i18n="vocalizerFeat3">Vibrato</span><span data-i18n="vocalizerFeat4">IndexedDB</span><span data-i18n="vocalizerFeat5">PWA</span>
         </div>
-        <div class="go">Abrir entrenador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+        <div class="go"><span data-i18n="vocalizerGo">Abrir entrenador</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:var(--teal)" href="praat-web/index.html">
+      <a id="card-praat" class="card" style="--card-accent:var(--teal)" href="praat-web/index.html">
         <div class="icon">📊</div>
-        <h3>PRAAT.WEB</h3>
-        <p>Analizador acústico en el navegador: inspecciona frecuencia fundamental, formantes y demás métricas de una grabación de voz, sin instalar nada.</p>
+        <h3 data-i18n="praatTitle">Plataforma de Análisis Acústico de la Voz</h3>
+        <p data-i18n="praatDesc">Analizador acústico en el navegador: inspecciona frecuencia fundamental, formantes y demás métricas de una grabación de voz, sin instalar nada.</p>
         <div class="feats">
-          <span>Análisis acústico</span><span>F0 / formantes</span>
+          <span data-i18n="praatFeat1">Análisis acústico</span><span data-i18n="praatFeat2">F0 / formantes</span>
         </div>
-        <div class="go">Abrir analizador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+        <div class="go"><span data-i18n="praatGo">Abrir analizador</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:var(--teal)" href="respiracion-cuadrada/index.html">
+      <a id="card-respiracion" class="card" style="--card-accent:var(--teal)" href="respiracion-cuadrada/index.html">
         <div class="icon">🫁</div>
-        <h3>Respira Cuadrada</h3>
-        <p>Temporizador de respiración cuadrada con biblioteca de patrones, editor propio, animación guía y metrónomo en BPM para marcar el ritmo.</p>
+        <h3 data-i18n="respiracionTitle">Respiración Cuadrada</h3>
+        <p data-i18n="respiracionDesc">Temporizador de respiración cuadrada con biblioteca de patrones, editor propio, animación guía y metrónomo en BPM para marcar el ritmo.</p>
         <div class="feats">
-          <span>Biblioteca de patrones</span><span>Editor</span><span>Animación</span><span>Metrónomo</span>
+          <span data-i18n="respiracionFeat1">Biblioteca de patrones</span><span data-i18n="respiracionFeat2">Editor</span><span data-i18n="respiracionFeat3">Animación</span><span data-i18n="respiracionFeat4">Metrónomo</span>
         </div>
-        <div class="go">Abrir temporizador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+        <div class="go"><span data-i18n="respiracionGo">Abrir temporizador</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
     </div>
   </section>
 
   <section id="clinico">
-    <div class="section-head"><h2>Uso clínico diario</h2><span class="count">03 herramientas</span></div>
+    <div class="section-head"><h2 data-i18n="sectionClinico">Uso clínico diario</h2><span class="count" data-i18n="countTools7">10 herramientas</span></div>
     <div class="grid">
 
-      <a class="card" style="--card-accent:var(--coral)" href="bitacora-sesiones/index.html">
+      <a id="card-evaluacion" class="card" style="--card-accent:var(--teal)" href="evaluacion-vocal/index.html">
+        <div class="icon">🩺</div>
+        <h3 data-i18n="evalVocalTitle">Evaluación clínica de voz</h3>
+        <p data-i18n="evalVocalDesc">Batería de evaluación: IDV-Cl (adaptación chilena oficial del VHI), escala perceptual GRBAS, y tiempo máximo de fonación con relación s/z, con historial y exportación a PDF.</p>
+        <div class="feats">
+          <span data-i18n="evalVocalFeat1">IDV-Cl chileno</span><span data-i18n="evalVocalFeat2">GRBAS</span><span data-i18n="evalVocalFeat3">TMF / s-z</span><span data-i18n="evalVocalFeat4">PDF</span>
+        </div>
+        <div class="go"><span data-i18n="evalVocalGo">Abrir evaluación</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-anamnesis" class="card" style="--card-accent:var(--gold)" href="anamnesis-vocal/index.html">
+        <div class="icon">📝</div>
+        <h3 data-i18n="anamnesisTitle">Anamnesis vocal</h3>
+        <p data-i18n="anamnesisDesc">Ficha estructurada de ingreso para la primera consulta: motivo de consulta, antecedentes médicos, hábitos y factores de riesgo vocal, con exportación a PDF.</p>
+        <div class="feats">
+          <span data-i18n="anamnesisFeat1">Ficha de ingreso</span><span data-i18n="anamnesisFeat2">Antecedentes</span><span data-i18n="anamnesisFeat3">Factores de riesgo</span><span data-i18n="anamnesisFeat4">PDF</span>
+        </div>
+        <div class="go"><span data-i18n="anamnesisGo">Abrir anamnesis</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-bitacora" class="card" style="--card-accent:var(--coral)" href="bitacora-sesiones/index.html">
         <div class="icon">📋</div>
-        <h3>Bitácora de sesiones</h3>
-        <p>Registro clínico sesión a sesión con cronómetros de ejercicios, piano en vivo con detector de nota, cola de sesiones y exportación a PDF.</p>
+        <h3 data-i18n="bitacoraTitle">Bitácora de sesiones</h3>
+        <p data-i18n="bitacoraDesc">Registro clínico sesión a sesión con cronómetros de ejercicios, piano en vivo con detector de nota, cola de sesiones y exportación a PDF.</p>
         <div class="feats">
-          <span>Registro clínico</span><span>Cronómetro</span><span>Piano + detector</span><span>PDF</span>
+          <span data-i18n="bitacoraFeat1">Registro clínico</span><span data-i18n="bitacoraFeat2">Cronómetro</span><span data-i18n="bitacoraFeat3">Piano + detector</span><span data-i18n="bitacoraFeat4">PDF</span>
         </div>
-        <div class="go">Abrir bitácora <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+        <div class="go"><span data-i18n="bitacoraGo">Abrir bitácora</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:var(--rose)" href="sesion-diaria/index.html">
+      <a id="card-sesion-diaria" class="card" style="--card-accent:var(--rose)" href="sesion-diaria/index.html">
         <div class="icon">🗓️</div>
-        <h3>Sesión diaria</h3>
-        <p>Acompañamiento vocal afirmativo día a día: panel de seguimiento y estado del pitch persistente, con exportación de sesiones en PDF y ZIP.</p>
+        <h3 data-i18n="sesionTitle">Sesión diaria</h3>
+        <p data-i18n="sesionDesc">Acompañamiento vocal afirmativo día a día: panel de seguimiento y estado del pitch persistente, con exportación de sesiones en PDF y ZIP.</p>
         <div class="feats">
-          <span>Seguimiento diario</span><span>Estado persistente</span><span>PDF / ZIP</span>
+          <span data-i18n="sesionFeat1">Seguimiento diario</span><span data-i18n="sesionFeat2">Estado persistente</span><span data-i18n="sesionFeat3">PDF / ZIP</span>
         </div>
-        <div class="go">Abrir sesión diaria <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+        <div class="go"><span data-i18n="sesionGo">Abrir sesión diaria</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
-      <a class="card" style="--card-accent:var(--gold)" href="esfuerzo-vocal/index.html">
+      <a id="card-esfuerzo" class="card" style="--card-accent:var(--gold)" href="esfuerzo-vocal/index.html">
         <div class="icon">📈</div>
-        <h3>Esfuerzo vocal</h3>
-        <p>Medición del esfuerzo vocal percibido durante la práctica o la sesión clínica, con referencia a la literatura especializada y exportación a PDF.</p>
+        <h3 data-i18n="esfuerzoTitle">Esfuerzo vocal</h3>
+        <p data-i18n="esfuerzoDesc">Medición del esfuerzo vocal percibido durante la práctica o la sesión clínica, con referencia a la literatura especializada y exportación a PDF.</p>
         <div class="feats">
-          <span>Escala de esfuerzo</span><span>Referencia científica</span><span>PDF</span>
+          <span data-i18n="esfuerzoFeat1">Escala de esfuerzo</span><span data-i18n="esfuerzoFeat2">Referencia científica</span><span data-i18n="esfuerzoFeat3">PDF</span>
         </div>
-        <div class="go">Abrir medición <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+        <div class="go"><span data-i18n="esfuerzoGo">Abrir medición</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-higiene" class="card" style="--card-accent:var(--teal)" href="higiene-vocal/index.html">
+        <div class="icon">💧</div>
+        <h3 data-i18n="higieneTitle">Higiene vocal</h3>
+        <p data-i18n="higieneDesc">Checklist diario de hábitos que protegen la voz: hidratación, reflujo, descanso vocal y factores de riesgo, con calendario de racha y evolución de 28 días.</p>
+        <div class="feats">
+          <span data-i18n="higieneFeat1">Checklist diario</span><span data-i18n="higieneFeat2">Racha de hábitos</span><span data-i18n="higieneFeat3">Calendario 28 días</span>
+        </div>
+        <div class="go"><span data-i18n="higieneGo">Abrir higiene vocal</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-biblioteca" class="card" style="--card-accent:var(--coral)" href="biblioteca-educativa/index.html">
+        <div class="icon">📚</div>
+        <h3 data-i18n="bibliotecaTitle">Biblioteca educativa</h3>
+        <p data-i18n="bibliotecaDesc">Explicaciones en lenguaje simple sobre anatomía vocal, diagnósticos frecuentes (nódulos, pólipos, reflujo, tensión muscular) y cuándo consultar.</p>
+        <div class="feats">
+          <span data-i18n="bibliotecaFeat1">9 temas</span><span data-i18n="bibliotecaFeat2">Lenguaje simple</span><span data-i18n="bibliotecaFeat3">Buscador</span>
+        </div>
+        <div class="go"><span data-i18n="bibliotecaGo">Abrir biblioteca</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-rango-tonal" class="card" style="--card-accent:var(--rose)" href="rango-tonal-afirmativo/index.html">
+        <div class="icon">🎚️</div>
+        <h3 data-i18n="rangoTonalTitle">Rango tonal afirmativo</h3>
+        <p data-i18n="rangoTonalDesc">Entrenamiento de tono habitual y rango objetivo para voz afirmativa de género, con ejercicios de glide guiados y seguimiento de progreso.</p>
+        <div class="feats">
+          <span data-i18n="rangoTonalFeat1">Medición de F0</span><span data-i18n="rangoTonalFeat2">Glide guiado</span><span data-i18n="rangoTonalFeat3">Progreso</span>
+        </div>
+        <div class="go"><span data-i18n="rangoTonalGo">Abrir entrenamiento</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-biofeedback" class="card" style="--card-accent:var(--coral)" href="biofeedback-vocal/index.html">
+        <div class="icon">📶</div>
+        <h3 data-i18n="biofeedbackTitle">Biofeedback vocal en tiempo real</h3>
+        <p data-i18n="biofeedbackDesc">Visualización en vivo del tono frente a una banda objetivo (estilo "montaña rusa" de puntos) con 5 ejercicios guiados e indicador aproximado de brillo/resonancia. Inspirada en la misma idea que TruVox (U. of Cincinnati / BITS Lab), con referencias citadas.</p>
+        <div class="feats">
+          <span data-i18n="biofeedbackFeat1">Tono en vivo</span><span data-i18n="biofeedbackFeat2">5 ejercicios guiados</span><span data-i18n="biofeedbackFeat3">Brillo aproximado</span><span data-i18n="biofeedbackFeat4">Historial</span>
+        </div>
+        <div class="go"><span data-i18n="biofeedbackGo">Abrir biofeedback</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      </a>
+
+      <a id="card-dashboard" class="card" style="--card-accent:var(--teal)" href="dashboard-longitudinal/index.html">
+        <div class="icon">📊</div>
+        <h3 data-i18n="dashboardTitle">Evolución longitudinal</h3>
+        <p data-i18n="dashboardDesc">Cruza IDV-Cl/GRBAS/TMF de Evaluación vocal, la escala de Borg de Esfuerzo vocal y Anamnesis, por paciente y a lo largo del tiempo, a partir de los datos ya guardados en el navegador.</p>
+        <div class="feats">
+          <span data-i18n="dashboardFeat1">Línea de tiempo</span><span data-i18n="dashboardFeat2">Gráfico de puntajes</span><span data-i18n="dashboardFeat3">CSV</span>
+        </div>
+        <div class="go"><span data-i18n="dashboardGo">Abrir dashboard</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
       </a>
 
     </div>
@@ -294,12 +390,13 @@
 
 <footer>
   <div class="wrap">
-    <div class="foot-note">Todas las herramientas de entrenamiento y práctica vocal son autoría de <b>Matilde Pizarro Toro</b>, Fonoaudióloga. © 2026 Matilde Pizarro Toro — desarrollo e integración de esta plataforma. Todos los derechos reservados.<br>Atención profesional en <a href="https://matildepizarro.github.io/fonoaudiologia/" target="_blank" rel="noopener" style="color:var(--rose); text-decoration:underline;">matildepizarro.github.io/fonoaudiologia</a></div>
-    <div><b>Consultorio Vocal</b><br>Matilde Pizarro Toro · Fonoaudióloga</div>
+    <div class="foot-note" data-i18n-html="footNote">Todas las herramientas de entrenamiento y práctica vocal son autoría de <b>Matilde Pizarro Toro</b>, Fonoaudióloga. © 2026 Matilde Pizarro Toro — desarrollo e integración de esta plataforma. Todos los derechos reservados.<br>Atención profesional en <a href="https://matildepizarro.github.io/fonoaudiologia/" target="_blank" rel="noopener" style="color:var(--rose); text-decoration:underline;">matildepizarro.github.io/fonoaudiologia</a></div>
+    <div data-i18n-html="footBrand"><b>Consultorio Vocal</b><br>Matilde Pizarro Toro · Fonoaudióloga</div>
   </div>
 </footer>
 
 <script src="assets/theme-switcher.js" defer></script>
+<script src="assets/a11y-reader.js" defer></script>
 
 <!-- Música de fondo -->
 <audio id="cv-bg-music" src="assets/audio/musica-fondo.opus" loop preload="none"></audio>
@@ -335,14 +432,18 @@
   var fab = document.createElement('button');
   fab.id = 'cv-music-fab';
   fab.type = 'button';
-  fab.setAttribute('aria-label','Reproducir música de fondo');
   fab.textContent = '🎵';
 
   var hint = document.createElement('div');
   hint.id = 'cv-music-hint';
-  hint.textContent = 'Música de fondo';
+  hint.textContent = (window.CV_I18N ? window.CV_I18N.t('musicHint') : 'Música de fondo');
   document.body.appendChild(hint);
   document.body.appendChild(fab);
+  fab.setAttribute('aria-label', (window.CV_I18N ? window.CV_I18N.t('musicFabLabel') : 'Reproducir música de fondo'));
+  window.addEventListener('cv-lang-changed', function(){
+    hint.textContent = window.CV_I18N.t('musicHint');
+    fab.setAttribute('aria-label', window.CV_I18N.t('musicFabLabel'));
+  });
 
   function setPlaying(isPlaying){
     fab.classList.toggle('playing', isPlaying);
@@ -428,11 +529,11 @@
 <div id="cv-tour-overlay">
   <div id="cv-tour-welcome">
     <div class="emoji">👋</div>
-    <h3>¡Bienvenido/a a Consultorio Vocal!</h3>
-    <p>Soy tu asistente de bienvenida. ¿Quieres que te muestre en un minuto cómo está organizada la plataforma y qué herramienta usar en cada momento?</p>
+    <h3 data-i18n="tourWelcomeTitle">¡Bienvenido/a a Consultorio Vocal!</h3>
+    <p data-i18n="tourWelcomeText">Soy tu asistente de bienvenida. ¿Quieres que te muestre en un minuto cómo está organizada la plataforma y qué herramienta usar en cada momento?</p>
     <div class="cv-tour-actions">
-      <button type="button" class="cv-tour-btn primary" id="cv-tour-start">Sí, tomar el tour</button>
-      <button type="button" class="cv-tour-btn ghost" id="cv-tour-dismiss">Ahora no</button>
+      <button type="button" class="cv-tour-btn primary" id="cv-tour-start" data-i18n="tourStart">Sí, tomar el tour</button>
+      <button type="button" class="cv-tour-btn ghost" id="cv-tour-dismiss" data-i18n="tourDismiss">Ahora no</button>
     </div>
   </div>
 </div>
@@ -442,10 +543,10 @@
   <h4></h4>
   <p></p>
   <div class="cv-tour-nav">
-    <button type="button" class="cv-tour-skip" id="cv-tour-skip-btn">Saltar tour</button>
+    <button type="button" class="cv-tour-skip" id="cv-tour-skip-btn" data-i18n="tourSkip">Saltar tour</button>
     <div style="display:flex; gap:6px;">
-      <button type="button" class="cv-tour-btn ghost" id="cv-tour-prev">Atrás</button>
-      <button type="button" class="cv-tour-btn primary" id="cv-tour-next">Siguiente</button>
+      <button type="button" class="cv-tour-btn ghost" id="cv-tour-prev" data-i18n="tourPrev">Atrás</button>
+      <button type="button" class="cv-tour-btn primary" id="cv-tour-next" data-i18n="tourNext">Siguiente</button>
     </div>
   </div>
 </div>
@@ -453,13 +554,27 @@
 <script>
 (function(){
   var SEEN_KEY = 'cv-tour-seen';
+  var T = function(key){ return window.CV_I18N ? window.CV_I18N.t(key) : key; };
   var steps = [
-    { selector:'#cv-tour-hero', title:'La plataforma en un vistazo', text:'Aquí tienes el acceso a todas las herramientas de la práctica y el trabajo clínico vocal, reunidas en un mismo lugar.', placement:'bottom' },
-    { selector:'.rail-links', title:'Navegación rápida', text:'Usa estos enlaces para saltar directo a las herramientas de entrenamiento o a las de uso clínico diario.', placement:'bottom' },
-    { selector:'#entrenamiento', title:'Entrenamiento & análisis', text:'Vocalizer, PRAAT.WEB y Respira Cuadrada: para practicar, analizar la voz y trabajar la respiración.', placement:'top' },
-    { selector:'#clinico', title:'Uso clínico diario', text:'Bitácora de sesiones, Sesión diaria y Esfuerzo vocal: para registrar y acompañar el trabajo con cada paciente.', placement:'top' },
-    { selector:'#cv-theme-fab', title:'Personaliza los colores', text:'Con este botón puedes cambiar entre 5 temas pastel: Rosa, Lavanda, Menta, Durazno y Cielo. Tu elección se aplica en toda la plataforma.', placement:'left' },
-    { selector:'#cv-music-fab', title:'Música de fondo', text:'Aquí puedes activar o pausar una música suave de fondo mientras trabajas.', placement:'right' }
+    { selector:'#cv-tour-hero', titleKey:'tourStep1Title', textKey:'tourStep1Text', placement:'bottom' },
+    { selector:'.rail-links', titleKey:'tourStep2Title', textKey:'tourStep2Text', placement:'bottom' },
+    { selector:'#card-vocalizador', titleKey:'tourStep3Title', textKey:'tourStep3Text', placement:'top' },
+    { selector:'#card-praat', titleKey:'tourStep4Title', textKey:'tourStep4Text', placement:'top' },
+    { selector:'#card-respiracion', titleKey:'tourStep5Title', textKey:'tourStep5Text', placement:'top' },
+    { selector:'#card-evaluacion', titleKey:'tourStep6Title', textKey:'tourStep6Text', placement:'top' },
+    { selector:'#card-anamnesis', titleKey:'tourStep7Title', textKey:'tourStep7Text', placement:'top' },
+    { selector:'#card-bitacora', titleKey:'tourStep8Title', textKey:'tourStep8Text', placement:'top' },
+    { selector:'#card-sesion-diaria', titleKey:'tourStep9Title', textKey:'tourStep9Text', placement:'top' },
+    { selector:'#card-esfuerzo', titleKey:'tourStep10Title', textKey:'tourStep10Text', placement:'top' },
+    { selector:'#card-higiene', titleKey:'tourStep11Title', textKey:'tourStep11Text', placement:'top' },
+    { selector:'#card-biblioteca', titleKey:'tourStep12Title', textKey:'tourStep12Text', placement:'top' },
+    { selector:'#card-rango-tonal', titleKey:'tourStep13Title', textKey:'tourStep13Text', placement:'top' },
+    { selector:'#card-biofeedback', titleKey:'tourStep14Title', textKey:'tourStep14Text', placement:'top' },
+    { selector:'#card-dashboard', titleKey:'tourStep15Title', textKey:'tourStep15Text', placement:'top' },
+    { selector:'#cv-lang-fab', titleKey:'tourStep16Title', textKey:'tourStep16Text', placement:'left' },
+    { selector:'#cv-theme-fab', titleKey:'tourStep17Title', textKey:'tourStep17Text', placement:'left' },
+    { selector:'#cv-a11y-fab', titleKey:'tourStep18Title', textKey:'tourStep18Text', placement:'left' },
+    { selector:'#cv-music-fab', titleKey:'tourStep19Title', textKey:'tourStep19Text', placement:'right' }
   ];
   var current = -1;
   var highlighted = null;
@@ -497,15 +612,15 @@
     current = i;
     var s = steps[i];
     var target = document.querySelector(s.selector);
-    if (!target){ endTour(); return; }
+    if (!target){ showStep(i + 1); return; }
     target.scrollIntoView({ behavior:'smooth', block:'center' });
     target.classList.add('cv-tour-highlight');
     highlighted = target;
-    stepCountEl.textContent = 'Paso ' + (i+1) + ' de ' + steps.length;
-    titleEl.textContent = s.title;
-    textEl.textContent = s.text;
+    stepCountEl.textContent = T('tourStepOf').replace('{n}', i+1).replace('{total}', steps.length);
+    titleEl.textContent = T(s.titleKey);
+    textEl.textContent = T(s.textKey);
     prevBtn.style.visibility = i === 0 ? 'hidden' : 'visible';
-    nextBtn.textContent = i === steps.length - 1 ? 'Terminar' : 'Siguiente';
+    nextBtn.textContent = i === steps.length - 1 ? T('tourFinish') : T('tourNext');
     setTimeout(function(){
       tooltip.classList.add('show');
       positionTooltip(target, s.placement);
@@ -543,6 +658,9 @@
   });
   window.addEventListener('resize', function(){
     if (highlighted && current >= 0) positionTooltip(highlighted, steps[current].placement);
+  });
+  window.addEventListener('cv-lang-changed', function(){
+    if (current >= 0) showStep(current);
   });
 
   var alreadySeen = false;

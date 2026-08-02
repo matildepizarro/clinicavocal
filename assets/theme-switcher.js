@@ -6,23 +6,63 @@
 (function(){
   var KEY = 'cv-pastel-theme';
   var THEMES = [
-    { id:'rosa',    label:'Rosa',    emoji:'🌸', swatch:'#e0559e' },
-    { id:'lavanda', label:'Lavanda', emoji:'💜', swatch:'#9b7bd9' },
-    { id:'menta',   label:'Menta',   emoji:'🌿', swatch:'#4fb894' },
-    { id:'durazno', label:'Durazno', emoji:'🍑', swatch:'#ff9d66' },
-    { id:'cielo',   label:'Cielo',   emoji:'☁️', swatch:'#5bb3e0' }
+    { id:'rosa',    key:'themeRosa',    emoji:'🌸', swatch:'#e0559e' },
+    { id:'lavanda', key:'themeLavanda', emoji:'💜', swatch:'#9b7bd9' },
+    { id:'menta',   key:'themeMenta',   emoji:'🌿', swatch:'#4fb894' },
+    { id:'durazno', key:'themeDurazno', emoji:'🍑', swatch:'#ff9d66' },
+    { id:'cielo',   key:'themeCielo',   emoji:'☁️', swatch:'#5bb3e0' }
   ];
+
+  function tr(key, fallback){
+    if (window.CV_I18N && typeof window.CV_I18N.t === 'function'){
+      var v = window.CV_I18N.t(key);
+      if (v && v !== key) return v;
+    }
+    return fallback;
+  }
 
   function currentTheme(){
     try { return localStorage.getItem(KEY) || 'rosa'; } catch(e){ return 'rosa'; }
   }
+  function syncThemeColorMeta(id){
+    var theme = THEMES.filter(function(t){ return t.id === id; })[0] || THEMES[0];
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta){
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'theme-color');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', theme.swatch);
+  }
   function applyTheme(id){
     document.documentElement.setAttribute('data-pastel-theme', id);
+    syncThemeColorMeta(id);
     try { localStorage.setItem(KEY, id); } catch(e){}
   }
 
   // Apply immediately (in case this file loads after paint on slow connections)
   applyTheme(currentTheme());
+
+  var panelTitleEl, fabRef, panelRef;
+
+  function setPanelOpen(open, opts){
+    if (!panelRef || !fabRef) return;
+    panelRef.classList.toggle('open', open);
+    fabRef.setAttribute('aria-expanded', String(open));
+    if (!open && opts && opts.returnFocus) fabRef.focus();
+  }
+
+  function refreshLabels(){
+    if (fabRef) fabRef.setAttribute('aria-label', tr('changeTheme','Cambiar tema de color'));
+    if (panelTitleEl) panelTitleEl.textContent = tr('chooseTheme','Elige un tema');
+    if (panelTitleEl){
+      var opts = panelTitleEl.parentNode.querySelectorAll('.cv-theme-opt');
+      THEMES.forEach(function(t, i){
+        var label = opts[i] && opts[i].querySelector('.cv-theme-label');
+        if (label) label.textContent = tr(t.key, t.emoji);
+      });
+    }
+  }
 
   function buildWidget(){
     var css = document.createElement('style');
@@ -49,14 +89,20 @@
     var fab = document.createElement('button');
     fab.id = 'cv-theme-fab';
     fab.type = 'button';
-    fab.setAttribute('aria-label','Cambiar tema de color');
+    fab.setAttribute('aria-label', tr('changeTheme','Cambiar tema de color'));
+    fab.setAttribute('aria-haspopup', 'true');
+    fab.setAttribute('aria-expanded', 'false');
+    fab.setAttribute('aria-controls', 'cv-theme-panel');
     fab.textContent = '🎨';
+    fabRef = fab;
 
     var panel = document.createElement('div');
     panel.id = 'cv-theme-panel';
+    panelRef = panel;
     var title = document.createElement('h4');
-    title.textContent = 'Elige un tema';
+    title.textContent = tr('chooseTheme','Elige un tema');
     panel.appendChild(title);
+    panelTitleEl = title;
 
     var active = currentTheme();
     THEMES.forEach(function(t){
@@ -68,7 +114,11 @@
       dot.className = 'cv-theme-dot';
       dot.style.background = t.swatch;
       btn.appendChild(dot);
-      btn.appendChild(document.createTextNode(t.emoji + ' ' + t.label));
+      var label = document.createElement('span');
+      label.className = 'cv-theme-label';
+      label.textContent = tr(t.key, t.emoji + ' ' + t.id);
+      btn.appendChild(document.createTextNode(t.emoji + ' '));
+      btn.appendChild(label);
       btn.addEventListener('click', function(){
         applyTheme(t.id);
         panel.querySelectorAll('.cv-theme-opt').forEach(function(b){ b.classList.remove('active'); });
@@ -78,12 +128,15 @@
     });
 
     fab.addEventListener('click', function(){
-      panel.classList.toggle('open');
+      setPanelOpen(!panel.classList.contains('open'));
     });
     document.addEventListener('click', function(e){
       if (!panel.contains(e.target) && e.target !== fab && panel.classList.contains('open')){
-        panel.classList.remove('open');
+        setPanelOpen(false);
       }
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && panel.classList.contains('open')) setPanelOpen(false, { returnFocus: true });
     });
 
     document.body.appendChild(fab);
@@ -95,4 +148,5 @@
   } else {
     buildWidget();
   }
+  window.addEventListener('cv-lang-changed', refreshLabels);
 })();
