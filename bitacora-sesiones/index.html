@@ -278,7 +278,7 @@ textarea{resize:vertical;min-height:84px}
 .ex-actions-row{display:flex;gap:6px}
 
 /* ---------- Ejercicios v2: catálogo + sesión en curso ---------- */
-.ex-layout{display:grid;grid-template-columns:1.05fr 0.95fr;gap:18px;align-items:start}
+.ex-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
 @media (max-width:940px){.ex-layout{grid-template-columns:1fr}}
 .ex-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .ex-col-head h3{font-size:14.5px;color:var(--ink-soft);display:flex;align-items:center;gap:7px}
@@ -288,7 +288,7 @@ textarea{resize:vertical;min-height:84px}
   display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:13px;
   border:1px solid var(--border);background:var(--surface-sunken);transition:all .15s ease;
 }
-.catalog-card:hover{border-color:var(--primary);box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+.catalog-card:hover{border-color:var(--primary);box-shadow:var(--shadow-sm)}
 .catalog-card.in-queue{border-color:var(--ok);background:linear-gradient(0deg,#eafaf1,#eafaf1),var(--surface-sunken)}
 .catalog-card .cc-info{flex:1;min-width:0}
 .catalog-card .cc-name{font-weight:700;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -298,7 +298,9 @@ textarea{resize:vertical;min-height:84px}
   background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;
   transition:transform .15s ease, background .15s ease, box-shadow .15s ease;box-shadow:0 4px 10px rgba(224,85,158,.28);
 }
-.cc-add-btn:hover{transform:scale(1.08) rotate(90deg);background:var(--primary-dark)}
+.cc-add-btn:hover{transform:scale(1.08);background:var(--primary-dark)}
+.cc-add-btn:active{transform:scale(.94)}
+.cc-count{background:var(--ok);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:6px;font-family:'IBM Plex Mono',monospace}
 .cc-add-btn.added{background:var(--ok);box-shadow:0 4px 10px rgba(76,175,125,.3)}
 .cc-add-btn.added:hover{transform:scale(1.08) rotate(0deg)}
 .cc-add-btn svg{width:16px;height:16px}
@@ -315,7 +317,11 @@ textarea{resize:vertical;min-height:84px}
 .session-panel{
   position:sticky;top:64px;background:linear-gradient(165deg,#fff,var(--surface-sunken));
   border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow-md);
+  display:flex;flex-direction:column;max-height:calc(100vh - 84px);min-height:0;min-width:0;
 }
+.session-panel>*{flex:0 0 auto}
+.session-panel>.session-queue{flex:1 1 auto}
+@media (max-width:940px){.session-panel{position:static;max-height:none}.session-queue{max-height:60vh}}
 .session-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .session-panel-head h3{font-size:15px;display:flex;align-items:center;gap:7px}
 .session-total-strip{
@@ -329,7 +335,7 @@ textarea{resize:vertical;min-height:84px}
 .session-total-txt{flex:1;min-width:0}
 .session-total-txt .big{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:20px;color:var(--ink);line-height:1.1}
 .session-total-txt .lbl{font-size:11.5px;color:var(--muted);margin-top:2px}
-.session-queue{display:flex;flex-direction:column;gap:10px;max-height:620px;overflow-y:auto;padding-right:4px;padding-bottom:4px;scroll-behavior:smooth}
+.session-queue{display:flex;flex-direction:column;gap:10px;min-height:96px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 4px 2px}
 .session-queue::-webkit-scrollbar{width:6px}
 .session-queue::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
 .q-empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:13px;background:#fff;border:1px dashed var(--border);border-radius:14px}
@@ -351,6 +357,13 @@ textarea{resize:vertical;min-height:84px}
 .q-meta{font-size:11px;color:var(--muted);margin-top:1px}
 .q-detail{width:100%;margin-top:6px;font-size:12px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-sunken)}
 .q-actions{display:flex;gap:5px;flex:0 0 auto}
+.q-time-row{display:flex;align-items:center;gap:3px;margin-top:5px;flex-wrap:wrap}
+.q-time-row .q-step{flex:0 0 auto;white-space:nowrap;font-size:10.5px;line-height:1;padding:5px 6px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink-soft);cursor:pointer;font-weight:700}
+.q-time-row .q-step:hover{border-color:var(--primary);color:var(--primary-darker)}
+.q-time-input{width:58px !important;flex:0 0 58px;min-width:0;margin:0;text-align:center;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:12px;padding:4px 2px !important;border-radius:8px;border:1px solid var(--border);background:var(--surface-sunken);color:var(--primary-darker)}
+.q-time-input:focus{outline:2px solid var(--primary);background:#fff}
+.q-time-lbl{font-size:10.5px;color:var(--muted);margin-right:2px}
+.q-time-sep{width:1px;height:16px;background:var(--border);margin:0 3px}
 .q-icon-btn{
   width:29px;height:29px;border-radius:9px;border:1px solid var(--border);background:#fff;
   display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);transition:all .15s;
@@ -429,8 +442,8 @@ input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#f0
 
 /* ---------- Piano v2: más grande, pulido y sin bugs de alineación ---------- */
 .piano-wrap{
-  flex:1;min-width:320px;background:linear-gradient(180deg,#fff8fb,#fdeef6);border-radius:18px;
-  padding:18px 16px 22px;border:1px solid var(--border);overflow-x:auto;box-shadow:inset 0 2px 10px rgba(157,54,112,.06);
+  flex:1;min-width:0;background:linear-gradient(180deg,#fff8fb,#fdeef6);border-radius:18px;
+  padding:26px 16px 22px;border:1px solid var(--border);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;box-shadow:inset 0 2px 10px rgba(157,54,112,.06);
 }
 .piano-keys{position:relative;display:flex;align-items:flex-end;height:190px;user-select:none;padding-bottom:4px}
 .white-key{
@@ -438,7 +451,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#f0
   background:linear-gradient(180deg,#ffffff 0%,#fff9fc 82%,#fef0f7 100%);
   display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:700;color:#c98cae;
   border:1px solid #ecc9dc;border-top:none;flex:0 0 auto;
-  transition:background .08s, transform .07s, box-shadow .08s;
+  transition:background .08s, box-shadow .08s;
   box-shadow:inset 0 -18px 20px rgba(224,85,158,.05), 0 3px 0 rgba(157,54,112,.05);
 }
 .white-key:last-child{border-radius:0 0 10px 10px}
@@ -447,15 +460,15 @@ input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#f0
   box-sizing:border-box;position:absolute;width:28px;height:118px;background:linear-gradient(180deg,#6a3c5e 0%,#3c1830 70%,#2c1023 100%);
   border-radius:0 0 8px 8px;top:0;z-index:3;color:#ffe3f2;display:flex;align-items:flex-end;justify-content:center;
   font-size:9.5px;font-weight:700;padding-bottom:9px;box-shadow:0 12px 20px rgba(74,33,64,.4), inset 0 -6px 10px rgba(0,0,0,.35);
-  transition:background .08s, transform .07s, box-shadow .08s;border:1px solid #1e0c19;
+  transition:background .08s, box-shadow .08s;border:1px solid #1e0c19;
 }
 .white-key:hover{background:linear-gradient(180deg,#fff,var(--primary-tint) 90%)}
 .black-key:hover{background:linear-gradient(180deg,#7c4a70,#4a1e3c)}
 .white-key:focus-visible,.black-key:focus-visible{outline:2px solid var(--primary-darker);outline-offset:2px}
 .key-active.white-key{background:linear-gradient(180deg,var(--primary-tint),#fbd6ea);border-color:var(--primary);transform:translateY(5px);box-shadow:inset 0 6px 10px rgba(157,54,112,.15)}
 .key-active.black-key{background:linear-gradient(180deg,var(--peach),#c4502f);transform:translateY(5px);box-shadow:inset 0 6px 10px rgba(0,0,0,.3)}
-.key-live.white-key{box-shadow:0 0 0 3px var(--primary-tint), inset 0 -18px 20px rgba(224,85,158,.05)}
-.key-live.black-key{box-shadow:0 0 0 3px rgba(255,157,129,.6)}
+.key-live.white-key{background:linear-gradient(180deg,var(--primary-tint),#fbd6ea);border-color:var(--primary);box-shadow:inset 0 -18px 20px rgba(224,85,158,.12)}
+.key-live.black-key{background:linear-gradient(180deg,var(--peach),#c4502f)}
 .piano-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
 .piano-hint{font-size:11.5px;color:var(--muted);margin:0 2px 12px;display:block}
 .kbd-hint{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 12px}
@@ -466,7 +479,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#f0
 .octave-row{display:flex;align-items:center;gap:8px;margin:0 2px 12px}
 .octave-row .oct-label{font-size:12px;color:var(--muted);font-weight:700}
 .heart-pulse{
-  position:absolute;top:-22px;font-size:15px;transform:translateX(-50%);
+  position:absolute;top:-4px;left:50%;font-size:15px;transform:translateX(-50%);will-change:transform,opacity;
   animation:heartPop .5s ease;pointer-events:none;
 }
 @keyframes heartPop{0%{opacity:0;transform:translate(-50%,4px) scale(.7)}30%{opacity:1;transform:translate(-50%,-2px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-10px) scale(1)}}
@@ -509,7 +522,8 @@ tbody tr:hover{background:var(--surface-sunken)}
 .footer-note strong{color:var(--ink-soft)}
 
 /* ---------- Toasts ---------- */
-#toastHost{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:9999}
+#toastHost{position:fixed;bottom:96px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:9999;pointer-events:none;max-width:calc(100vw - 32px)}
+#toastHost .toast{pointer-events:auto}
 .toast{
   background:var(--ink);color:#fff;padding:12px 16px;border-radius:13px;font-size:13.5px;
   box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;min-width:220px;max-width:340px;
@@ -952,8 +966,12 @@ function toast(msg, type='info'){
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
   el.innerHTML = icon + '<span>' + escapeHtml(msg) + '</span>';
+  // Evita el amontonamiento: si ya hay un aviso igual lo reemplaza, y máximo 3 a la vez.
+  Array.from(host.children).forEach(c=>{ if(c.dataset.msg === msg){ clearTimeout(c._t); c.remove(); } });
+  el.dataset.msg = msg;
   host.appendChild(el);
-  setTimeout(()=>{ el.classList.add('hide'); setTimeout(()=>el.remove(), 220); }, 3400);
+  while(host.children.length > 3) host.firstElementChild.remove();
+  el._t = setTimeout(()=>{ el.classList.add('hide'); setTimeout(()=>el.remove(), 220); }, 2600);
 }
 
 /* ================= Confirm modal ================= */
@@ -1246,7 +1264,8 @@ function groupByCategory(list){
   return [...known, ...extra].map(cat=>({ cat, items: groups[cat] }));
 }
 
-function isInQueue(exId){ return sessionQueue.some(q=>String(q.exId)===String(exId)); }
+function queueCount(exId){ return sessionQueue.filter(q=>String(q.exId)===String(exId)).length; }
+function isInQueue(exId){ return queueCount(exId) > 0; }
 
 function renderExercises(){
   const list = document.getElementById('exList');
@@ -1265,8 +1284,8 @@ function renderExercises(){
 
   let html = '';
   groups.forEach(({cat, items})=>{
-    const inQueueCount = items.filter(({ex})=>isInQueue(ex.id)).length;
-    const isOpen = q ? true : (openExCategories.has(cat) || inQueueCount > 0);
+    const inQueueCount = items.reduce((a,{ex})=>a+queueCount(ex.id),0);
+    const isOpen = q ? true : openExCategories.has(cat);
     html += `<details class="ex-category" data-cat="${escapeHtml(cat)}" ${isOpen ? 'open' : ''}>
       <summary>
         <span class="ex-cat-name">${escapeHtml(cat)}</span>
@@ -1274,14 +1293,14 @@ function renderExercises(){
       </summary>
       <div class="ex-list-inner">`;
     items.forEach(({ex})=>{
-      const added = isInQueue(ex.id);
+      const n = queueCount(ex.id), added = n > 0;
       html += `<div class="catalog-card ${added?'in-queue':''}" data-id="${ex.id}">
         <div class="cc-info">
           <div class="cc-name">${escapeHtml(ex.name)}</div>
-          <div class="cc-meta">${formatMMSS(ex.duration)} · ${escapeHtml(ex.category||'Otros')}</div>
+          <div class="cc-meta">${formatMMSS(ex.duration)} · ${escapeHtml(ex.category||'Otros')}${n?'<span class="cc-count">×'+n+'</span>':''}</div>
         </div>
-        <button class="cc-add-btn ${added?'added':''}" title="${added?'Ya está en la sesión de hoy':'Añadir a la sesión de hoy'}" onclick="addToQueue('${ex.id}')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${added?'<path d="M20 6 9 17l-5-5"/>':'<path d="M12 5v14M5 12h14"/>'}</svg>
+        <button class="cc-add-btn" title="Añadir a la sesión de hoy (puedes repetirlo las veces que quieras)" aria-label="Añadir ${escapeHtml(ex.name)} a la sesión de hoy" onclick="addToQueue('${ex.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>`;
     });
@@ -1330,8 +1349,9 @@ function findExercise(id){ return exercises.find(e=>String(e.id)===String(id)); 
 function deleteExercise(id){
   const idx = exercises.findIndex(e=>String(e.id)===String(id));
   if(idx>=0){ exercises.splice(idx,1); persistExercises(); }
-  const qIdx = sessionQueue.findIndex(q=>String(q.exId)===String(id));
-  if(qIdx>=0){ sessionQueue.splice(qIdx,1); persistQueue(); }
+  const before = sessionQueue.length;
+  sessionQueue = sessionQueue.filter(q=>String(q.exId)!==String(id));
+  if(sessionQueue.length !== before){ persistQueue(); }
 }
 
 /* ---------- Sesión de hoy: cola de ejercicios con cronómetros ---------- */
@@ -1344,11 +1364,55 @@ function formatMMSS(totalSeconds){
 
 function addToQueue(exId){
   const ex = findExercise(exId); if(!ex) return;
-  if(isInQueue(exId)){ toast(tt('toastYaEnSesion','Ese ejercicio ya está en la sesión de hoy'), 'info'); return; }
-  sessionQueue.push({ qid: Date.now()+Math.random(), exId: ex.id, name: ex.name, duration: ex.duration, remaining: ex.duration, running:false, done:false, detail:'' });
+  // Se puede agregar el mismo ejercicio las veces que se necesite: cada copia es independiente.
+  sessionQueue.push({ qid: newQid(), exId: ex.id, name: ex.name, duration: ex.duration, remaining: ex.duration, running:false, done:false, detail:'' });
   persistQueue();
   renderExercises();
   toast(window.CV_I18N ? window.CV_I18N.t('toastAnadidoASesion')(ex.name) : `"${ex.name}" añadido a la sesión de hoy`, 'ok');
+}
+let _qidSeq = 0;
+function newQid(){ return 'q' + Date.now().toString(36) + '_' + (++_qidSeq); }
+function parseTimeInput(str){
+  str = String(str||'').trim().replace(',', '.');
+  if(!str) return null;
+  let m = str.match(/^(\d{1,3}):(\d{1,2})$/);          // mm:ss
+  if(m){ const sec = parseInt(m[1],10)*60 + Math.min(59, parseInt(m[2],10)); return sec>0 ? sec : null; }
+  m = str.match(/^(\d+(?:\.\d+)?)\s*s$/i);               // 90s
+  if(m){ const sec = Math.round(parseFloat(m[1])); return sec>0 ? sec : null; }
+  m = str.match(/^(\d+(?:\.\d+)?)\s*(?:m|min)?$/i);      // 2 / 2m / 1.5 = minutos
+  if(m){ const sec = Math.round(parseFloat(m[1])*60); return sec>0 ? sec : null; }
+  return null;
+}
+function setQueueDuration(qid, secs){
+  const q = sessionQueue.find(x=>String(x.qid)===String(qid)); if(!q) return;
+  secs = Math.max(5, Math.min(180*60, Math.round(secs)));
+  const delta = secs - q.duration;
+  q.duration = secs;
+  if(q.done || q.remaining <= 0){ q.remaining = secs; q.done = false; }
+  else { q.remaining = Math.max(1, Math.min(secs, q.remaining + delta)); }
+  persistQueue();
+}
+function adjQueueDur(qid, delta){
+  const q = sessionQueue.find(x=>String(x.qid)===String(qid)); if(!q) return;
+  setQueueDuration(qid, q.duration + delta);
+}
+function onQueueTimeChange(inp){
+  const sec = parseTimeInput(inp.value);
+  const q = sessionQueue.find(x=>String(x.qid)===String(inp.dataset.qid));
+  if(sec === null){ if(q) inp.value = formatMMSS(q.duration); toast('Escribe el tiempo como mm:ss (ej. 1:30) o solo minutos (ej. 2)', 'info'); return; }
+  setQueueDuration(inp.dataset.qid, sec);
+}
+function duplicateQueueItem(qid){
+  const i = sessionQueue.findIndex(x=>String(x.qid)===String(qid)); if(i<0) return;
+  const q = sessionQueue[i];
+  sessionQueue.splice(i+1, 0, Object.assign({}, q, { qid:newQid(), remaining:q.duration, running:false, done:false }));
+  persistQueue(); renderExercises();
+}
+function moveQueueItem(qid, dir){
+  const i = sessionQueue.findIndex(x=>String(x.qid)===String(qid)); const j = i + dir;
+  if(i<0 || j<0 || j>=sessionQueue.length) return;
+  const t = sessionQueue[i]; sessionQueue[i] = sessionQueue[j]; sessionQueue[j] = t;
+  persistQueue();
 }
 function removeFromQueue(qid){
   const idx = sessionQueue.findIndex(q=>String(q.qid)===String(qid));
@@ -1541,6 +1605,7 @@ function renderQueue(){
   if(!sessionQueue.length){
     wrap.innerHTML = `<div class="q-empty">${tt('queueVacio','Agrega ejercicios del catálogo con el botón ➕ para armar la sesión de hoy 💗')}</div>`;
   } else {
+    const prevScroll = wrap.scrollTop;
     const focusValues = {};
     wrap.querySelectorAll('.q-detail').forEach(inp=>{ focusValues[inp.dataset.qid] = { value: inp.value, focused: document.activeElement===inp, selStart: inp.selectionStart }; });
 
@@ -1560,6 +1625,14 @@ function renderQueue(){
         <div class="q-info">
           <div class="q-name">${escapeHtml(q.name)}</div>
           <div class="q-meta">${formatMMSS(q.duration)} ${tt('qCardTotal','total')} ${q.running?tt('qCardEnCurso','· ⏳ en curso'):q.done?tt('qCardCompletado','· completado'):''}</div>
+          <div class="q-time-row">
+            <button class="q-step" onclick="adjQueueDur('${q.qid}',-15)" title="Restar 15 segundos" aria-label="Restar 15 segundos">−15</button>
+            <input class="q-time-input" data-qid="${q.qid}" type="text" inputmode="numeric" value="${formatMMSS(q.duration)}" title="Duración: escribe mm:ss (ej. 1:30) o solo minutos (ej. 2)" aria-label="Duración de ${escapeHtml(q.name)}" onchange="onQueueTimeChange(this)" onkeydown="if(event.key==='Enter'){this.blur();}">
+            <button class="q-step" onclick="adjQueueDur('${q.qid}',15)" title="Sumar 15 segundos" aria-label="Sumar 15 segundos">+15</button>
+            <button class="q-step" onclick="duplicateQueueItem('${q.qid}')" title="Duplicar este ejercicio" aria-label="Duplicar">⧉</button>
+            <button class="q-step" onclick="moveQueueItem('${q.qid}',-1)" title="Subir" aria-label="Subir">▲</button>
+            <button class="q-step" onclick="moveQueueItem('${q.qid}',1)" title="Bajar" aria-label="Bajar">▼</button>
+          </div>
           <input class="q-detail" data-qid="${q.qid}" type="text" placeholder="${tt('qDetailPlaceholder','Nota rápida: series, dificultad…')}" value="${escapeHtml(q.detail||'')}">
         </div>
         <div class="q-actions">
@@ -1578,6 +1651,7 @@ function renderQueue(){
       </div>`;
     });
     wrap.innerHTML = html;
+    wrap.scrollTop = prevScroll;
 
     wrap.querySelectorAll('.q-detail').forEach(inp=>{
       inp.addEventListener('input', e=>{
@@ -1629,6 +1703,8 @@ function updateQueueTicks(){
     const ringNum = card.querySelector('.q-ring-num');
     if(ringNum) ringNum.textContent = q.done ? '✓' : formatMMSS(q.remaining);
 
+    const tin = card.querySelector('.q-time-input');
+    if(tin && document.activeElement !== tin && tin.value !== formatMMSS(q.duration)) tin.value = formatMMSS(q.duration);
     const meta = card.querySelector('.q-meta');
     if(meta) meta.textContent = `${formatMMSS(q.duration)} ${tt('qCardTotal','total')} ${q.running?tt('qCardEnCurso','· ⏳ en curso'):q.done?tt('qCardCompletado','· completado'):''}`;
 
@@ -1663,6 +1739,7 @@ setInterval(()=>{
   let changed = false;
   let structural = false;
   const chain = document.getElementById('chainMode')?.checked;
+  let tickedThisSecond = false;
   sessionQueue.forEach((q, idx)=>{
     if(!q.running) return;
     changed = true;
@@ -1677,8 +1754,8 @@ setInterval(()=>{
         const next = sessionQueue[idx+1];
         if(next && !next.done){ next.running = true; if(next.remaining<=0) next.remaining = next.duration; playChime('start'); structural = true; }
       }
-    } else if(soundSettings.tickEnabled !== false){
-      playChime('tick');
+    } else if(soundSettings.tickEnabled !== false && !tickedThisSecond){
+      tickedThisSecond = true; playChime('tick');
     }
   });
   if(changed){
@@ -1755,36 +1832,57 @@ async function startMic(){
     source.connect(analyser);
 
     const buffer = new Float32Array(analyser.fftSize);
-    function update(){
+    // Estado de estabilización: evita que el piano "baile" con cada cuadro de audio.
+    const freqHist = [];            // últimas frecuencias válidas (mediana)
+    let shownMidi = null;           // nota actualmente mostrada
+    let candMidi = null, candCount = 0;
+    let lastVoicedAt = 0;
+    let lastTick = 0;
+    const setTxt = (id, v)=>{ const el = document.getElementById(id); if(el && el.textContent !== v) el.textContent = v; };
+    function update(ts){
+      if(!window.audioContext) return;
+      requestAnimationFrame(update);
+      if(ts - lastTick < 50) return;       // ~20 lecturas por segundo: suficiente y mucho más liviano
+      lastTick = ts;
       analyser.getFloatTimeDomainData(buffer);
       let rms = 0; for(let i=0;i<buffer.length;i++) rms += buffer[i]*buffer[i];
       rms = Math.sqrt(rms / buffer.length);
       const db = (rms > 0) ? (20 * Math.log10(rms) + 100) : -Infinity;
       const clamped = isFinite(db) ? Math.max(0, Math.min(110, Math.round(db))) : null;
-      document.getElementById('dbDisplay').textContent = clamped !== null ? clamped : '--';
+      setTxt('dbDisplay', clamped !== null ? String(clamped) : '--');
       const frac = clamped !== null ? Math.min(1, clamped/110) : 0;
       document.getElementById('gaugeFill').style.strokeDashoffset = String(GAUGE_CIRC * (1-frac));
-      lastDbValue = clamped; document.getElementById('lastDb').textContent = clamped !== null ? clamped : '--';
+      lastDbValue = clamped; setTxt('lastDb', clamped !== null ? String(clamped) : '--');
 
       const pitch = autoCorrelate(buffer, audioCtx.sampleRate);
+      const now = performance.now();
       if(pitch && pitch !== -1){
-        const note = freqToNote(pitch);
-        highlightMidi(note.midi, true);
-        document.getElementById('noteName').textContent = `${note.name} (${note.cents.toFixed(1)}¢)`;
-        document.getElementById('freqDisplay').textContent = pitch.toFixed(1) + ' Hz';
-        lastNoteDetected = note.name + ' @' + pitch.toFixed(1) + 'Hz';
-        document.getElementById('lastNote').textContent = note.name;
-        centerPianoOnKey(note.midi);
-      } else {
+        lastVoicedAt = now;
+        freqHist.push(pitch); if(freqHist.length > 5) freqHist.shift();
+        const med = freqHist.slice().sort((a,b)=>a-b)[freqHist.length>>1];
+        const note = freqToNote(med);
+        // Histéresis: una nota nueva debe sostenerse 3 lecturas seguidas antes de cambiar.
+        if(shownMidi === null){ shownMidi = note.midi; candMidi = null; candCount = 0; highlightMidi(shownMidi, true); centerPianoOnKey(shownMidi); }
+        else if(note.midi !== shownMidi){
+          if(candMidi === note.midi) candCount++; else { candMidi = note.midi; candCount = 1; }
+          if(candCount >= 3){ shownMidi = note.midi; candMidi = null; candCount = 0; highlightMidi(shownMidi, true); centerPianoOnKey(shownMidi); }
+        } else { candMidi = null; candCount = 0; }
+        const shown = freqToNote(med);
+        const centsRef = (shownMidi === shown.midi) ? shown.cents : 1200*Math.log2(med/(440*Math.pow(2,(shownMidi-69)/12)));
+        const nm = (NOTE_NAMES_LATIN[shownMidi % 12] || '?') + (Math.floor(shownMidi/12)-1);
+        setTxt('noteName', `${nm} (${centsRef.toFixed(0)}¢)`);
+        setTxt('freqDisplay', med.toFixed(0) + ' Hz');
+        lastNoteDetected = nm + ' @' + med.toFixed(1) + 'Hz';
+        setTxt('lastNote', nm);
+      } else if(now - lastVoicedAt > 350){
+        // Silencio sostenido: recién ahí se apaga la nota (evita parpadeos entre sílabas).
+        freqHist.length = 0; shownMidi = null; candMidi = null; candCount = 0;
         highlightMidi(null, true);
-        document.getElementById('noteName').textContent = '--';
-        document.getElementById('freqDisplay').textContent = '-- Hz';
-        lastNoteDetected = null;
-        document.getElementById('lastNote').textContent = '--';
+        setTxt('noteName', '--'); setTxt('freqDisplay', '-- Hz');
+        lastNoteDetected = null; setTxt('lastNote', '--');
       }
-      if(window.audioContext) requestAnimationFrame(update);
     }
-    update();
+    requestAnimationFrame(update);
     document.getElementById('micBtn').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg> Mic activo';
     document.getElementById('statusDot').classList.add('live');
     document.getElementById('statusText').textContent = 'Escuchando…';
@@ -1806,32 +1904,50 @@ function stopMic(){
   document.getElementById('statusText').textContent = 'Micrófono inactivo';
 }
 
-/* autocorrelation robust */
+/* Detección de tono: autocorrelación normalizada (tipo McLeod/NSDF), acotada al rango
+   de voz humana (65–1000 Hz). Es ~10x más liviana que la versión anterior (O(n²) completa)
+   y elige el primer pico fuerte, lo que reduce los saltos de octava que hacían "bailar" el piano. */
 function autoCorrelate(buf, sampleRate){
-  const SIZE = buf.length;
+  const N = buf.length;
   let rms = 0;
-  for(let i=0;i<SIZE;i++) rms += buf[i]*buf[i];
-  rms = Math.sqrt(rms / SIZE);
+  for(let i=0;i<N;i++) rms += buf[i]*buf[i];
+  rms = Math.sqrt(rms / N);
   if(rms < 0.01) return -1;
-  let r1 = 0, r2 = SIZE - 1;
-  for(let i=0;i<SIZE/2;i++){ if(Math.abs(buf[i]) < 0.2){ r1 = i; break; } }
-  for(let i=1;i<SIZE/2;i++){ if(Math.abs(buf[SIZE - i]) < 0.2){ r2 = SIZE - i; break; } }
-  const trimmed = buf.slice(r1, r2);
-  const newSize = trimmed.length;
-  const c = new Array(newSize).fill(0);
-  for(let i=0;i<newSize;i++){ for(let j=0;j<newSize - i;j++){ c[i] += trimmed[j] * trimmed[j + i]; } }
-  let d = 0;
-  while(c[d] > c[d+1]) d++;
-  let maxPos = d;
-  for(let i=d;i<newSize;i++) if(c[i] > c[maxPos]) maxPos = i;
-  let T0 = maxPos;
-  if(!T0) return -1;
-  const x1 = c[T0-1], x2 = c[T0], x3 = c[T0+1];
-  const a = (x1 + x3 - 2 * x2) / 2;
-  const b = (x3 - x1) / 2;
-  if(a) T0 = T0 - b / (2 * a);
+  const W = N >> 1;
+  const minLag = Math.max(2, Math.floor(sampleRate / 1000));
+  const maxLag = Math.min(W - 2, Math.floor(sampleRate / 65));
+  if(maxLag <= minLag + 2) return -1;
+  const nsdf = new Float32Array(maxLag + 2);
+  let e0 = 0; for(let i=0;i<W;i++) e0 += buf[i]*buf[i];
+  let eLag = 0; for(let i=0;i<W;i++) eLag += buf[i]*buf[i];   // energía de buf[lag..lag+W)
+  for(let lag=0; lag<=maxLag+1; lag++){
+    if(lag>0){ const out = buf[lag-1], inn = buf[lag+W-1]; eLag += inn*inn - out*out; }
+    if(lag < 1){ continue; }
+    let ac = 0;
+    for(let i=0;i<W;i++) ac += buf[i]*buf[i+lag];
+    const den = e0 + eLag;
+    nsdf[lag] = den > 1e-9 ? 2*ac/den : 0;
+  }
+  // Picos clave: máximo de cada región positiva que sigue a un cruce negativo
+  const peaks = [];
+  let lag = 1;
+  while(lag < maxLag && nsdf[lag] > 0) lag++;            // saltar la región positiva inicial
+  while(lag < maxLag){
+    while(lag < maxLag && nsdf[lag] <= 0) lag++;
+    let best = -1;
+    while(lag < maxLag && nsdf[lag] > 0){ if(best<0 || nsdf[lag] > nsdf[best]) best = lag; lag++; }
+    if(best >= minLag) peaks.push(best);
+  }
+  if(!peaks.length) return -1;
+  let maxVal = 0; peaks.forEach(p=>{ if(nsdf[p] > maxVal) maxVal = nsdf[p]; });
+  if(maxVal < 0.6) return -1;                           // señal poco periódica (ruido / voz soplada)
+  const chosen = peaks.find(p=>nsdf[p] >= 0.9*maxVal);
+  let T0 = chosen;
+  const x1 = nsdf[T0-1], x2 = nsdf[T0], x3 = nsdf[T0+1];
+  const a = (x1 + x3 - 2 * x2) / 2, bb = (x3 - x1) / 2;
+  if(a) T0 = T0 - bb / (2 * a);
   const frequency = sampleRate / T0;
-  if(frequency < 50 || frequency > 2000) return -1;
+  if(!isFinite(frequency) || frequency < 65 || frequency > 1000) return -1;
   return frequency;
 }
 
@@ -1845,15 +1961,18 @@ function freqToNote(freq){
   return { midi, name, freq: exactFreq, cents };
 }
 
+const _hlState = { live:null, active:null };
 function highlightMidi(midi, isLive){
   const cls = isLive ? 'key-live' : 'key-active';
-  Object.values(midiToKeyEl).forEach(el => { if(el && el.classList) el.classList.remove(cls); });
-  if(!midi) return;
-  const el = midiToKeyEl[midi];
-  if(el){
-    el.classList.add(cls);
-    if(isLive) spawnHeartPulse(el);
-  }
+  const slot = isLive ? 'live' : 'active';
+  const prev = _hlState[slot];
+  const el = midi ? midiToKeyEl[midi] : null;
+  if(prev === el) return;                       // misma tecla: no tocar el DOM
+  if(prev) prev.classList.remove(cls);
+  _hlState[slot] = el || null;
+  if(!el) return;
+  el.classList.add(cls);
+  if(isLive) spawnHeartPulse(el);               // solo al empezar una nota nueva
 }
 
 function spawnHeartPulse(keyEl){
@@ -1873,14 +1992,22 @@ function spawnHeartPulse(keyEl){
   setTimeout(()=> heart.remove(), 520);
 }
 
+let _lastPianoScroll = 0;
 function centerPianoOnKey(midi){
   const el = midiToKeyEl[midi];
   const pianoWrap = document.getElementById('pianoWrap');
   if(!el || !pianoWrap) return;
-  const rect = el.getBoundingClientRect();
-  const wrapRect = pianoWrap.getBoundingClientRect();
-  const offset = (rect.left + rect.width/2) - (wrapRect.left + wrapRect.width/2);
-  pianoWrap.scrollLeft += offset;
+  const now = performance.now();
+  if(now - _lastPianoScroll < 700) return;       // máximo un desplazamiento cada 0,7 s
+  if(pianoWrap.matches(':hover') || pianoWrap.contains(document.activeElement)) return; // no pelear con el usuario
+  const padL = parseFloat(getComputedStyle(pianoWrap).paddingLeft) || 0;
+  const center = el.offsetLeft + el.offsetWidth/2 + padL;
+  const view = pianoWrap.clientWidth, left = pianoWrap.scrollLeft;
+  const margin = view * 0.2;
+  // Solo se desplaza si la tecla se sale de la zona visible (antes recentraba en cada lectura).
+  if(center > left + margin && center < left + view - margin) return;
+  _lastPianoScroll = now;
+  pianoWrap.scrollTo({ left: Math.max(0, center - view/2), behavior: 'smooth' });
 }
 
 /* ---------- Recording WAV ---------- */
