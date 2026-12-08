@@ -29,6 +29,7 @@
 })();</script>
 <script src="i18n-dict.js"></script>
 <script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -312,12 +313,19 @@
   });
 
   // ---------------- Detección de tono (YIN) ----------------
+  /* YIN con salida temprana: la diferencia normalizada de cada tau solo
+     depende de los taus anteriores, así que se calcula en orden y se corta
+     al encontrar el primer mínimo bajo el umbral (mismo resultado que
+     calcular los 1024 taus, pero ~3-10x menos CPU por frame en voz con tono).
+     El buffer de trabajo se reutiliza (antes se creaba uno nuevo por frame). */
+  var yinScratch = null;
   function yinDetect(buffer, sampleRate){
     var threshold = 0.15;
     var halfSize = Math.floor(buffer.length / 2);
-    var yinBuffer = new Float32Array(halfSize);
+    if(!yinScratch || yinScratch.length !== halfSize) yinScratch = new Float32Array(halfSize);
+    var yinBuffer = yinScratch;
     yinBuffer[0] = 1;
-    var runningSum = 0;
+    var runningSum = 0, tauEstimate = -1;
     for(var tau = 1; tau < halfSize; tau++){
       var sum = 0;
       for(var i = 0; i < halfSize; i++){
@@ -326,14 +334,11 @@
       }
       runningSum += sum;
       yinBuffer[tau] = runningSum === 0 ? 1 : sum * tau / runningSum;
-    }
-    var tauEstimate = -1;
-    for(tau = 2; tau < halfSize; tau++){
-      if(yinBuffer[tau] < threshold){
-        while(tau + 1 < halfSize && yinBuffer[tau + 1] < yinBuffer[tau]) tau++;
+      if(tauEstimate === -1){
+        if(tau >= 2 && yinBuffer[tau] < threshold) tauEstimate = tau;
+      } else if(yinBuffer[tau] < yinBuffer[tauEstimate]){
         tauEstimate = tau;
-        break;
-      }
+      } else break;
     }
     if(tauEstimate === -1) return -1;
     var betterTau = tauEstimate;
@@ -401,6 +406,7 @@
   // Buffer de puntos para el trazo desplazable (ventana de WINDOW_S segundos)
   var trace = []; // {t, f} — t en segundos relativos a runStart
   var runSamples = []; // todos los F0 válidos de la corrida actual
+  var runSum = 0, runIn = 0, runInMin = null, runInMax = null; // acumulados incrementales (evita reduce/filter O(n) por frame)
   var runStart = 0;
   var running = false;
 
@@ -428,7 +434,7 @@
         populateMicSelect();
         runStart = performance.now();
         trace = [];
-        runSamples = [];
+        runSamples = []; runSum = 0; runIn = 0; runInMin = null; runInMax = null;
         loop();
       });
     });
@@ -469,7 +475,7 @@
     var validF0 = f0 > 0 ? f0 : null;
     trace.push({ t: now, f: validF0 });
     while(trace.length && trace[0].t < now - WINDOW_S) trace.shift();
-    if(validF0){ runSamples.push(validF0); }
+    if(validF0){ runSamples.push(validF0); runSum += validF0; if(runInMin !== null && validF0 >= runInMin && validF0 <= runInMax) runIn++; }
 
     var brightness = (validF0 && audioCtx) ? spectralBrightness() : null;
 
@@ -487,6 +493,7 @@
     var pct = (lf - lmin) / (lmax - lmin);
     return h - pct * h;
   }
+  var lastReso = null;
   function drawCanvas(now, brightness){
     var w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
@@ -535,7 +542,8 @@
     }
 
     if(brightness !== null){
-      $('resoBar').style.width = brightness.toFixed(0) + '%';
+      var rw = brightness.toFixed(0) + '%';
+      if(rw !== lastReso){ lastReso = rw; $('resoBar').style.width = rw; }
     }
   }
 
@@ -544,17 +552,23 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  // escribe en el DOM solo si el texto cambió
+  var _txt = {};
+  function setText(id, v){ if(_txt[id] !== v){ _txt[id] = v; $(id).textContent = v; } }
   function updateLiveStats(now, f0){
-    $('statCurrent').textContent = f0 ? f0.toFixed(0) + ' Hz' : '—';
+    setText('statCurrent', f0 ? f0.toFixed(0) + ' Hz' : '—');
     if(runSamples.length){
-      var avg = runSamples.reduce(function(a,b){return a+b;},0) / runSamples.length;
-      $('statAvg').textContent = avg.toFixed(0) + ' Hz';
-      var inTarget = runSamples.filter(function(v){ return v >= state.target.min && v <= state.target.max; }).length;
-      $('statPct').textContent = Math.round(inTarget / runSamples.length * 100) + '%';
+      if(runInMin !== state.target.min || runInMax !== state.target.max){
+        // la banda objetivo cambió durante la corrida: recalcula una vez
+        runInMin = state.target.min; runInMax = state.target.max;
+        runIn = runSamples.filter(function(v){ return v >= runInMin && v <= runInMax; }).length;
+      }
+      setText('statAvg', (runSum / runSamples.length).toFixed(0) + ' Hz');
+      setText('statPct', Math.round(runIn / runSamples.length * 100) + '%');
     } else {
-      $('statAvg').textContent = '—'; $('statPct').textContent = '—';
+      setText('statAvg', '—'); setText('statPct', '—');
     }
-    $('statTime').textContent = fmtTime(now);
+    setText('statTime', fmtTime(now));
   }
 
   // ---------------- Iniciar / detener ----------------
@@ -596,8 +610,8 @@
       try{ localStorage.setItem(LS_HISTORY, JSON.stringify(history)); }catch(e){}
       renderHistory();
     }
-    $('statCurrent').textContent = '—'; $('statAvg').textContent = '—'; $('statPct').textContent = '—'; $('statTime').textContent = '0:00';
-    $('resoBar').style.width = '0%';
+    setText('statCurrent', '—'); setText('statAvg', '—'); setText('statPct', '—'); setText('statTime', '0:00');
+    $('resoBar').style.width = '0%'; lastReso = '0%';
   });
 
   // ---------------- Historial ----------------

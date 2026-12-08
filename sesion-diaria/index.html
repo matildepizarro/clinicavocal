@@ -33,6 +33,7 @@
 })();</script>
 <script src="i18n-dict.js"></script>
 <script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/shared.css?v=2">
@@ -783,8 +784,10 @@ function computeDB(buffer){
   const dbfs = 20 * Math.log10(rms);
   return Math.round((dbfs + calibrationOffset) * 10) / 10;
 }
+let loopBuf = null; // buffer reutilizado (antes se creaba uno nuevo en cada frame)
 function loopAudio(){
-  const buffer = new Float32Array(analyser.fftSize);
+  if(!loopBuf || loopBuf.length !== analyser.fftSize) loopBuf = new Float32Array(analyser.fftSize);
+  const buffer = loopBuf;
   analyser.getFloatTimeDomainData(buffer);
   const spl = computeDB(buffer);
   window._lastSpl = spl;

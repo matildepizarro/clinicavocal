@@ -6,7 +6,7 @@ const pages = [
   '/biofeedback-vocal/index.html', '/bitacora-sesiones/index.html',
   '/dashboard-longitudinal/index.html', '/esfuerzo-vocal/index.html',
   '/evaluacion-vocal/index.html', '/higiene-vocal/index.html', '/praat-web/index.html',
-  '/rango-tonal-afirmativo/index.html', '/respiracion-cuadrada/index.html',
+  '/lectura-afirmativa/index.html', '/rango-tonal-afirmativo/index.html', '/respiracion-cuadrada/index.html',
   '/sesion-diaria/index.html', '/vocalizador/index.html'
 ];
 
