@@ -10,7 +10,7 @@
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4fb894?style=flat-square)](#-licencia--license--licença)
 [![Sin backend](https://img.shields.io/badge/backend-cero%20servidores-5bb3e0?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
-[![13 herramientas](https://img.shields.io/badge/herramientas-13-e0a5c8?style=flat-square)](#-las-13-herramientas)
+[![14 herramientas](https://img.shields.io/badge/herramientas-14-e0a5c8?style=flat-square)](#-las-14-herramientas)
 [![3 idiomas](https://img.shields.io/badge/idiomas-ES%20%C2%B7%20PT%20%C2%B7%20EN-e0a5c8?style=flat-square)](#-idioma--language--idioma)
 [![Accesible](https://img.shields.io/badge/accesibilidad-lector%20por%20voz-9b8bd4?style=flat-square)](#-accesibilidad--accessibility--acessibilidade)
 [![PWA offline](https://img.shields.io/badge/PWA-funciona%20sin%20internet-f5b98a?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
@@ -28,7 +28,7 @@
 ¿Cuántas veces armaste una rutina de ejercicios vocales a mano, cronómetro en una
 ventana y planilla en otra? ¿Cuántas veces quisiste **medir** el rango vocal de tu
 paciente, su vibrato, su esfuerzo fonatorio o su afinación, y terminaste haciendo
-cálculos a ojo? **Consultorio Vocal** es una plataforma clínica completa —trece
+cálculos a ojo? **Consultorio Vocal** es una plataforma clínica completa —catorce
 herramientas profesionales bajo un mismo portal— pensada por una fonoaudióloga,
 para fonoaudiólogos, para que tu tiempo de sesión sea para tu paciente y no para
 pelear con planillas.
@@ -41,7 +41,7 @@ en menos de cinco minutos con GitHub Pages.
 > en su propio consultorio, ahora disponible para toda la comunidad
 > fonoaudiológica hispanohablante, lusófona y anglófona.*
 
-### 🧰 Las 13 herramientas
+### 🧰 Las 14 herramientas
 
 | Herramienta | Qué resuelve en tu día a día clínico |
 |---|---|
@@ -56,6 +56,7 @@ en menos de cinco minutos con GitHub Pages.
 | 📝 **Anamnesis Vocal** | Ficha estructurada de ingreso: antecedentes, hábitos y factores de riesgo vocal, con exportación a PDF lista para la ficha clínica. |
 | 📚 **Biblioteca Educativa** | Referencia clínica ampliada en 23 temas con acordeón expandible y buscador de texto completo, en lenguaje cálido y sin jerga diagnóstica ("qué suele ayudar" en vez de "tratamiento"): desde fisiología de la producción vocal, nódulos, pólipos, reflujo laringofaríngeo, DTM, edema de Reinke, parálisis/paresia de pliegue vocal y presbifonía, hasta voz y comunicación afirmativa de género, masculinización vocal conductual, cirugía de modificación vocal, parámetros acústicos, técnicas de tracto vocal semiocluido, lesiones estructurales mínimas, higiene vocal profesional, videoestroboscopia, disfonía infantil, trastornos neurológicos de la voz, lesiones premalignas, fonomicrocirugía laríngea, tratamiento farmacológico, voz cantada y criterios de derivación. Cada tema con disclaimer de que no reemplaza una evaluación profesional. |
 | 🏳️‍⚧️ **Rango Tonal Afirmativo** | Entrenamiento de tono habitual y rango objetivo para voz afirmativa de género, con glides guiados y seguimiento de progreso. |
+| 🗣️ **Lectura Afirmativa** | Lectura guiada en voz alta con nota de piano de referencia y rango propio: el cursor sigue cada palabra y sílaba en vivo y las marca dentro del rango, más graves o más agudas. Motor avanzado opcional (SwiftF0 + Silero VAD) y Whisper local, ambos en Web Workers para no congelar la pantalla. Exporta CSV y funciona sin conexión (PWA). |
 | 📶 **Biofeedback Vocal en Tiempo Real** | Visualiza tu tono en vivo (como una "montaña rusa" de puntos que se desplaza) contra una banda objetivo, con 5 ejercicios guiados (vocal sostenida, lectura de frase, glide ascendente, glide descendente, habla espontánea), indicador aproximado de brillo/resonancia e historial de sesiones. Inspirada en la misma idea que [TruVox](https://ceas5.uc.edu/transvoice) (Universidad de Cincinnati / BITS Lab) — cita incluida dentro de la herramienta. |
 | 📈 **Dashboard de Evolución Longitudinal** | Cruza automáticamente los datos de Evaluación Vocal, Esfuerzo Vocal y Anamnesis por paciente a lo largo del tiempo (leídos desde el localStorage de esas herramientas), con línea de tiempo, gráfico y exportación a CSV. |
 
@@ -70,6 +71,7 @@ casa— y también integrada en el portal principal.
   idioma. Pensada desde el día uno para fonoaudiólogos de toda Latinoamérica,
   Brasil, España y el mundo angloparlante — cambiás de idioma con un clic y toda
   la interfaz, incluidos los mensajes dinámicos, responde al instante.
+- 🎧 **Audio directo de Meet, Zoom o Teams**: un botón 🎧 en las herramientas que analizan voz permite tomar el audio de la videollamada (pestaña del navegador o audio del sistema) en lugar del micrófono, para analizar en vivo la voz del paciente sin eco ni ruido de sala. Todo se procesa en el navegador.
 - ♿ **Accesibilidad real**: lector de pantalla por voz integrado — cualquier
   persona puede activar un modo en el que, con solo pasar el mouse o moverse con
   Tab por la pantalla, escucha en voz alta cada botón, campo y texto. Pensado
@@ -109,6 +111,8 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ```
 /
 ├── index.html                  ← portal principal (elige herramienta)
+├── docs/                       ← historial técnico, convenciones y roadmap (no se despliega nada de aquí)
+├── _qa-scripts/                ← pruebas Playwright de desarrollo
 ├── assets/                     ← motor compartido: idiomas, temas, accesibilidad
 │   ├── i18n-engine.js
 │   ├── theme-switcher.js
@@ -125,6 +129,7 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ├── anamnesis-vocal/                     ← Anamnesis Vocal (ficha de ingreso)
 ├── biblioteca-educativa/                 ← Biblioteca Educativa para pacientes
 ├── rango-tonal-afirmativo/                ← Rango tonal afirmativo (voz afirmativa de género)
+├── lectura-afirmativa/                    ← Lectura afirmativa (lectura guiada con seguimiento por sílaba)
 ├── biofeedback-vocal/                      ← Biofeedback Vocal en Tiempo Real (inspirado en TruVox, ref. citada)
 └── dashboard-longitudinal/                 ← Dashboard de evolución longitudinal
 ```
@@ -148,7 +153,7 @@ Cada carpeta funciona también de forma independiente si se abre directamente
   sin build step).
 - **Sin colisión de datos entre apps**: cada herramienta usa `localStorage`
   con claves con prefijo propio (`chain_mode_v1`, `afimart_panel_state`,
-  `rf_presets`, etc.) y Ejercicios Vocales usa su propia base IndexedDB
+  `rf_presets`, `va2` / `va2c` en Lectura afirmativa, etc.) y Ejercicios Vocales usa su propia base IndexedDB
   (`vocalizer2026`). Todas viven bajo el mismo dominio de GitHub Pages pero
   no comparten claves entre sí.
 - **Rutas 100% relativas**: el sitio funciona igual en local, en una
@@ -194,7 +199,7 @@ Quantas vezes você montou uma rotina de exercícios vocais na mão, cronômetro
 em uma janela e planilha em outra? Quantas vezes quis **medir** a extensão
 vocal do seu paciente, o vibrato, o esforço fonatório ou a afinação, e acabou
 fazendo cálculos no olho? **Consultorio Vocal** é uma plataforma clínica
-completa — treze ferramentas profissionais em um único portal — pensada por
+completa — catorze ferramentas profissionais em um único portal — pensada por
 uma fonoaudióloga, para fonoaudiólogos, para que seu tempo de sessão seja
 para o seu paciente, e não para brigar com planilhas.
 
@@ -206,7 +211,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 > usa no próprio consultório, agora disponível para toda a comunidade
 > fonoaudiológica de língua portuguesa, espanhola e inglesa.*
 
-### 🧰 As 13 ferramentas
+### 🧰 As 14 ferramentas
 
 | Ferramenta | O que resolve no seu dia a dia clínico |
 |---|---|
@@ -221,6 +226,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 | 📝 **Anamnese Vocal** | Ficha estruturada de admissão: antecedentes, hábitos e fatores de risco vocal, com exportação em PDF pronta para o prontuário. |
 | 📚 **Biblioteca Educativa** | Referência clínica ampliada em 23 temas com acordeão expansível e busca por texto completo, em linguagem acolhedora e sem jargão diagnóstico ("o que costuma ajudar" em vez de "tratamento"): da fisiologia da produção vocal, nódulos, pólipos, refluxo laringofaríngeo, DTM, edema de Reinke, paralisia/paresia de prega vocal e presbifonia, até voz e comunicação afirmativa de gênero, masculinização vocal comportamental, cirurgia de modificação vocal, parâmetros acústicos, técnicas de trato vocal semiocluído, lesões estruturais mínimas, higiene vocal profissional, videoestroboscopia, disfonia infantil, transtornos neurológicos da voz, lesões pré-malignas, fonomicrocirurgia laríngea, tratamento farmacológico, voz cantada e critérios de encaminhamento. Cada tema com aviso de que não substitui uma avaliação profissional. |
 | 🏳️‍⚧️ **Faixa Tonal Afirmativa** | Treinamento de tom habitual e faixa-alvo para voz afirmativa de gênero, com glides guiados e acompanhamento de progresso. |
+| 🗣️ **Leitura Afirmativa** | Leitura guiada em voz alta com nota de piano de referência e faixa própria: o cursor acompanha cada palavra e sílaba ao vivo e as marca dentro da faixa, mais graves ou mais agudas. Motor avançado opcional (SwiftF0 + Silero VAD) e Whisper local, ambos em Web Workers para não travar a tela. Exporta CSV e funciona sem conexão (PWA). |
 | 📶 **Biofeedback Vocal em Tempo Real** | Visualize seu tom ao vivo (como uma "montanha-russa" de pontos deslizando) em relação a uma faixa-alvo, com 5 exercícios guiados (vogal sustentada, leitura de frase, glide ascendente, glide descendente, fala espontânea), indicador aproximado de brilho/ressonância e histórico de sessões. Inspirada na mesma ideia do [TruVox](https://ceas5.uc.edu/transvoice) (Universidade de Cincinnati / BITS Lab) — citação incluída dentro da ferramenta. |
 | 📈 **Painel de Evolução Longitudinal** | Cruza automaticamente os dados de Avaliação Vocal, Esforço Vocal e Anamnese por paciente ao longo do tempo (lidos do localStorage dessas ferramentas), com linha do tempo, gráfico e exportação em CSV. |
 
@@ -290,6 +296,7 @@ HTML, CSS e JavaScript estático, funciona em qualquer hospedagem estática
 ├── anamnesis-vocal/                      ← Anamnese Vocal (ficha de admissão)
 ├── biblioteca-educativa/                  ← Biblioteca Educativa para pacientes
 ├── rango-tonal-afirmativo/                 ← Faixa tonal afirmativa (voz afirmativa de gênero)
+├── lectura-afirmativa/                     ← Leitura afirmativa (leitura guiada com acompanhamento por sílaba)
 ├── biofeedback-vocal/                       ← Biofeedback Vocal em Tempo Real (inspirado no TruVox, ref. citada)
 └── dashboard-longitudinal/                  ← Painel de evolução longitudinal
 ```
@@ -353,7 +360,7 @@ How many times have you built a vocal-exercise routine by hand, a stopwatch in
 one window and a spreadsheet in another? How many times did you want to
 **measure** a patient's vocal range, their vibrato, their phonatory effort or
 their pitch accuracy, and ended up eyeballing it? **Consultorio Vocal** is a
-complete clinical platform — thirteen professional tools under one portal —
+complete clinical platform — fourteen professional tools under one portal —
 designed by a speech-language pathologist, for speech-language pathologists,
 so your session time goes to your patient instead of fighting spreadsheets.
 
@@ -366,7 +373,7 @@ the web in under five minutes with GitHub Pages.
 > speech-language-pathology community — Spanish-, Portuguese- and
 > English-speaking alike.*
 
-### 🧰 The 13 tools
+### 🧰 The 14 tools
 
 | Tool | What it solves in your clinical day-to-day |
 |---|---|
@@ -381,6 +388,7 @@ the web in under five minutes with GitHub Pages.
 | 📝 **Vocal Case History** | A structured intake form: history, habits and vocal risk factors, with PDF export ready for the patient's chart. |
 | 📚 **Patient Education Library** | Expanded clinical reference with 23 topics in an expandable accordion with full-text search, written in a warm tone without diagnostic language ("what usually helps" instead of "treatment"): from the physiology of voice production, vocal fold nodules, polyps, laryngopharyngeal reflux, MTD, Reinke's edema, vocal fold paralysis/paresis and presbyphonia, to gender-affirming voice and communication, behavioral voice masculinization, voice modification surgery, acoustic parameters, semi-occluded vocal tract techniques, minimal structural lesions, professional vocal hygiene, videostroboscopy, pediatric dysphonia, neurological voice disorders, premalignant lesions, laryngeal phonomicrosurgery, pharmacological treatment, the singing voice, and referral criteria. Each topic includes a disclaimer that it doesn't replace a professional evaluation. |
 | 🏳️‍⚧️ **Affirming Pitch Range** | Habitual pitch and target-range training for gender-affirming voice, with guided glides and progress tracking. |
+| 🗣️ **Affirming Reading** | Guided read-aloud practice with a piano reference note and your own range: the cursor follows each word and syllable live and marks them inside, lower or higher than your range. Optional advanced engine (SwiftF0 + Silero VAD) and local Whisper, both in Web Workers so the screen never freezes. CSV export and offline (PWA). |
 | 📶 **Real-Time Vocal Biofeedback** | Watch your pitch live (a "rollercoaster" of scrolling dots) against a target band, with 5 guided exercises (sustained vowel, phrase reading, rising glide, falling glide, spontaneous speech), an approximate brightness/resonance indicator, and a session history. Inspired by the same idea as [TruVox](https://ceas5.uc.edu/transvoice) (University of Cincinnati / BITS Lab) — citation included inside the tool. |
 | 📈 **Longitudinal Progress Dashboard** | Automatically cross-references Voice Assessment, Vocal Effort and Case History data per patient over time (read from those tools' localStorage), with a combined timeline, chart and CSV export. |
 
@@ -452,6 +460,7 @@ directly in a browser.
 ├── anamnesis-vocal/                      ← Vocal Case History (intake form)
 ├── biblioteca-educativa/                  ← Patient Education Library
 ├── rango-tonal-afirmativo/                 ← Affirming Pitch Range training
+├── lectura-afirmativa/                     ← Affirming Reading (guided reading, syllable tracking)
 ├── biofeedback-vocal/                       ← Real-Time Vocal Biofeedback (inspired by TruVox, ref. cited)
 └── dashboard-longitudinal/                  ← Longitudinal progress dashboard
 ```

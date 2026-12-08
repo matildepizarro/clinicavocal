@@ -37,6 +37,7 @@
 })();</script>
 <script src="i18n-dict.js"></script>
 <script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
 <!-- jsPDF (UMD) -->
 
 <style>
@@ -331,33 +332,32 @@
   });
 
   // ---- YIN pitch detection (copia compacta, ver vocalizador/js/pitch.js) ----
+  /* YIN con salida temprana (mismo resultado, mucho menos CPU por frame) y
+     buffer de trabajo reutilizado en vez de uno nuevo por frame. */
+  var yinScratch = null;
   function yinDetect(buffer, sampleRate, threshold){
     threshold = threshold || 0.12;
     var size = buffer.length;
     var halfSize = Math.floor(size / 2);
-    var yinBuffer = new Float32Array(halfSize);
+    if(!yinScratch || yinScratch.length !== halfSize) yinScratch = new Float32Array(halfSize);
+    var yinBuffer = yinScratch;
     var tau, i, sum, delta;
-    for(tau = 0; tau < halfSize; tau++){
+    yinBuffer[0] = 1;
+    var runningSum = 0, tauEstimate = -1;
+    for(tau = 1; tau < halfSize; tau++){
       sum = 0;
       for(i = 0; i < halfSize; i++){
         delta = buffer[i] - buffer[i + tau];
         sum += delta * delta;
       }
-      yinBuffer[tau] = sum;
-    }
-    var runningSum = 0;
-    yinBuffer[0] = 1;
-    for(tau = 1; tau < halfSize; tau++){
+      yinBuffer[tau] = sum;             // se redondea a float32 igual que antes
       runningSum += yinBuffer[tau];
       yinBuffer[tau] = runningSum === 0 ? 1 : yinBuffer[tau] * tau / runningSum;
-    }
-    var tauEstimate = -1;
-    for(tau = 2; tau < halfSize; tau++){
-      if(yinBuffer[tau] < threshold){
-        while(tau + 1 < halfSize && yinBuffer[tau + 1] < yinBuffer[tau]) tau++;
+      if(tauEstimate === -1){
+        if(tau >= 2 && yinBuffer[tau] < threshold) tauEstimate = tau;
+      } else if(yinBuffer[tau] < yinBuffer[tauEstimate]){
         tauEstimate = tau;
-        break;
-      }
+      } else break;
     }
     if(tauEstimate === -1) return -1;
     var betterTau = tauEstimate;
