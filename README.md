@@ -153,7 +153,7 @@ Cada carpeta funciona también de forma independiente si se abre directamente
   sin build step).
 - **Sin colisión de datos entre apps**: cada herramienta usa `localStorage`
   con claves con prefijo propio (`chain_mode_v1`, `afimart_panel_state`,
-  `rf_presets`, `va2` / `va2c` en Lectura afirmativa, etc.) y Ejercicios Vocales usa su propia base IndexedDB
+  `rf_presets`, `va2` / `va2c` / `vat` en Lectura afirmativa, etc.) y Ejercicios Vocales usa su propia base IndexedDB
   (`vocalizer2026`). Todas viven bajo el mismo dominio de GitHub Pages pero
   no comparten claves entre sí.
 - **Rutas 100% relativas**: el sitio funciona igual en local, en una
