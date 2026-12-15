@@ -18,6 +18,7 @@ const pages = [
   '/anamnesis-vocal/index.html',
   '/biblioteca-educativa/index.html',
   '/biofeedback-vocal/index.html',
+  '/lectura-afirmativa/index.html',
   '/rango-tonal-afirmativo/index.html',
   '/dashboard-longitudinal/index.html'
 ];

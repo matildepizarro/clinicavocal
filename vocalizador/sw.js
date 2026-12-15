@@ -1,7 +1,7 @@
 // sw.js — cachea el "app shell" para que Ejercicios Vocales funcione completamente offline
 // tras la primera visita. Estrategia: cache-first con actualización en segundo plano.
 
-const CACHE_NAME = 'vocalizer2026-v4';
+const CACHE_NAME = 'vocalizer2026-v5';
 const PIANO_NOTES = ['A0','C1','Ds1','Fs1','A1','C2','Ds2','Fs2','A2','C3','Ds3','Fs3','A3','C4','Ds4','Fs4','A4','C5','Ds5','Fs5','A5','C6','Ds6','Fs6','A6','C7','Ds7','Fs7','A7','C8'];
 const ASSETS = [
   './', './index.html', './style.css', './i18n-dict.js',
@@ -21,7 +21,7 @@ const ASSETS = [
      instead of only after a second online visit populates the cache
      opportunistically via the fetch handler. */
   '../assets/shared.css?v=2', '../assets/shared.js?v=2', '../assets/i18n-engine.js?v=2',
-  '../assets/theme-switcher.js?v=2', '../assets/a11y-reader.js?v=2'
+  '../assets/theme-switcher.js?v=2', '../assets/a11y-reader.js?v=2', '../assets/audio-source.js?v=1'
 ];
 
 self.addEventListener('install', (event)=>{
