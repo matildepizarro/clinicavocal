@@ -10,7 +10,7 @@
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4fb894?style=flat-square)](#-licencia--license--licença)
 [![Sin backend](https://img.shields.io/badge/backend-cero%20servidores-5bb3e0?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
-[![14 herramientas](https://img.shields.io/badge/herramientas-14-e0a5c8?style=flat-square)](#-las-14-herramientas)
+[![14 herramientas](https://img.shields.io/badge/herramientas-15-e0a5c8?style=flat-square)](#-las-15-herramientas)
 [![3 idiomas](https://img.shields.io/badge/idiomas-ES%20%C2%B7%20PT%20%C2%B7%20EN-e0a5c8?style=flat-square)](#-idioma--language--idioma)
 [![Accesible](https://img.shields.io/badge/accesibilidad-lector%20por%20voz-9b8bd4?style=flat-square)](#-accesibilidad--accessibility--acessibilidade)
 [![PWA offline](https://img.shields.io/badge/PWA-funciona%20sin%20internet-f5b98a?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
@@ -41,7 +41,7 @@ en menos de cinco minutos con GitHub Pages.
 > en su propio consultorio, ahora disponible para toda la comunidad
 > fonoaudiológica hispanohablante, lusófona y anglófona.*
 
-### 🧰 Las 14 herramientas
+### 🧰 Las 15 herramientas
 
 | Herramienta | Qué resuelve en tu día a día clínico |
 |---|---|
@@ -57,6 +57,7 @@ en menos de cinco minutos con GitHub Pages.
 | 📚 **Biblioteca Educativa** | Referencia clínica ampliada en 23 temas con acordeón expandible y buscador de texto completo, en lenguaje cálido y sin jerga diagnóstica ("qué suele ayudar" en vez de "tratamiento"): desde fisiología de la producción vocal, nódulos, pólipos, reflujo laringofaríngeo, DTM, edema de Reinke, parálisis/paresia de pliegue vocal y presbifonía, hasta voz y comunicación afirmativa de género, masculinización vocal conductual, cirugía de modificación vocal, parámetros acústicos, técnicas de tracto vocal semiocluido, lesiones estructurales mínimas, higiene vocal profesional, videoestroboscopia, disfonía infantil, trastornos neurológicos de la voz, lesiones premalignas, fonomicrocirugía laríngea, tratamiento farmacológico, voz cantada y criterios de derivación. Cada tema con disclaimer de que no reemplaza una evaluación profesional. |
 | 🏳️‍⚧️ **Rango Tonal Afirmativo** | Entrenamiento de tono habitual y rango objetivo para voz afirmativa de género, con glides guiados y seguimiento de progreso. |
 | 🗣️ **Lectura Afirmativa** | Lectura guiada en voz alta con nota de piano de referencia y rango propio: el cursor sigue cada palabra y sílaba en vivo y las marca dentro del rango, más graves o más agudas. Motor avanzado opcional (SwiftF0 + Silero VAD) y Whisper local, ambos en Web Workers para no congelar la pantalla. Exporta CSV y funciona sin conexión (PWA). |
+| 🎹 **Piano en vivo** | Piano virtual con acordes, escalas, metrónomo, grabación y exportación (MIDI/audio/JSON). «Sala en vivo»: los pacientes oyen lo que tocas en tiempo real desde el móvil con un enlace (WebRTC vía PeerJS; no se transmite voz ni datos clínicos). |
 | 📶 **Biofeedback Vocal en Tiempo Real** | Visualiza tu tono en vivo (como una "montaña rusa" de puntos que se desplaza) contra una banda objetivo, con 5 ejercicios guiados (vocal sostenida, lectura de frase, glide ascendente, glide descendente, habla espontánea), indicador aproximado de brillo/resonancia e historial de sesiones. Inspirada en la misma idea que [TruVox](https://ceas5.uc.edu/transvoice) (Universidad de Cincinnati / BITS Lab) — cita incluida dentro de la herramienta. |
 | 📈 **Dashboard de Evolución Longitudinal** | Cruza automáticamente los datos de Evaluación Vocal, Esfuerzo Vocal y Anamnesis por paciente a lo largo del tiempo (leídos desde el localStorage de esas herramientas), con línea de tiempo, gráfico y exportación a CSV. |
 
@@ -130,6 +131,7 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ├── biblioteca-educativa/                 ← Biblioteca Educativa para pacientes
 ├── rango-tonal-afirmativo/                ← Rango tonal afirmativo (voz afirmativa de género)
 ├── lectura-afirmativa/                    ← Lectura afirmativa (lectura guiada con seguimiento por sílaba)
+├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── biofeedback-vocal/                      ← Biofeedback Vocal en Tiempo Real (inspirado en TruVox, ref. citada)
 └── dashboard-longitudinal/                 ← Dashboard de evolución longitudinal
 ```
@@ -211,7 +213,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 > usa no próprio consultório, agora disponível para toda a comunidade
 > fonoaudiológica de língua portuguesa, espanhola e inglesa.*
 
-### 🧰 As 14 ferramentas
+### 🧰 As 15 ferramentas
 
 | Ferramenta | O que resolve no seu dia a dia clínico |
 |---|---|
@@ -227,6 +229,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 | 📚 **Biblioteca Educativa** | Referência clínica ampliada em 23 temas com acordeão expansível e busca por texto completo, em linguagem acolhedora e sem jargão diagnóstico ("o que costuma ajudar" em vez de "tratamento"): da fisiologia da produção vocal, nódulos, pólipos, refluxo laringofaríngeo, DTM, edema de Reinke, paralisia/paresia de prega vocal e presbifonia, até voz e comunicação afirmativa de gênero, masculinização vocal comportamental, cirurgia de modificação vocal, parâmetros acústicos, técnicas de trato vocal semiocluído, lesões estruturais mínimas, higiene vocal profissional, videoestroboscopia, disfonia infantil, transtornos neurológicos da voz, lesões pré-malignas, fonomicrocirurgia laríngea, tratamento farmacológico, voz cantada e critérios de encaminhamento. Cada tema com aviso de que não substitui uma avaliação profissional. |
 | 🏳️‍⚧️ **Faixa Tonal Afirmativa** | Treinamento de tom habitual e faixa-alvo para voz afirmativa de gênero, com glides guiados e acompanhamento de progresso. |
 | 🗣️ **Leitura Afirmativa** | Leitura guiada em voz alta com nota de piano de referência e faixa própria: o cursor acompanha cada palavra e sílaba ao vivo e as marca dentro da faixa, mais graves ou mais agudas. Motor avançado opcional (SwiftF0 + Silero VAD) e Whisper local, ambos em Web Workers para não travar a tela. Exporta CSV e funciona sem conexão (PWA). |
+| 🎹 **Piano ao vivo** | Piano virtual com acordes, escalas, metrônomo, gravação e exportação (MIDI/áudio/JSON). «Sala ao vivo»: os pacientes ouvem o que você toca em tempo real pelo celular com um link (WebRTC via PeerJS; sem voz nem dados clínicos). |
 | 📶 **Biofeedback Vocal em Tempo Real** | Visualize seu tom ao vivo (como uma "montanha-russa" de pontos deslizando) em relação a uma faixa-alvo, com 5 exercícios guiados (vogal sustentada, leitura de frase, glide ascendente, glide descendente, fala espontânea), indicador aproximado de brilho/ressonância e histórico de sessões. Inspirada na mesma ideia do [TruVox](https://ceas5.uc.edu/transvoice) (Universidade de Cincinnati / BITS Lab) — citação incluída dentro da ferramenta. |
 | 📈 **Painel de Evolução Longitudinal** | Cruza automaticamente os dados de Avaliação Vocal, Esforço Vocal e Anamnese por paciente ao longo do tempo (lidos do localStorage dessas ferramentas), com linha do tempo, gráfico e exportação em CSV. |
 
@@ -297,6 +300,7 @@ HTML, CSS e JavaScript estático, funciona em qualquer hospedagem estática
 ├── biblioteca-educativa/                  ← Biblioteca Educativa para pacientes
 ├── rango-tonal-afirmativo/                 ← Faixa tonal afirmativa (voz afirmativa de gênero)
 ├── lectura-afirmativa/                     ← Leitura afirmativa (leitura guiada com acompanhamento por sílaba)
+├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── biofeedback-vocal/                       ← Biofeedback Vocal em Tempo Real (inspirado no TruVox, ref. citada)
 └── dashboard-longitudinal/                  ← Painel de evolução longitudinal
 ```
@@ -373,7 +377,7 @@ the web in under five minutes with GitHub Pages.
 > speech-language-pathology community — Spanish-, Portuguese- and
 > English-speaking alike.*
 
-### 🧰 The 14 tools
+### 🧰 The 15 tools
 
 | Tool | What it solves in your clinical day-to-day |
 |---|---|
@@ -389,6 +393,7 @@ the web in under five minutes with GitHub Pages.
 | 📚 **Patient Education Library** | Expanded clinical reference with 23 topics in an expandable accordion with full-text search, written in a warm tone without diagnostic language ("what usually helps" instead of "treatment"): from the physiology of voice production, vocal fold nodules, polyps, laryngopharyngeal reflux, MTD, Reinke's edema, vocal fold paralysis/paresis and presbyphonia, to gender-affirming voice and communication, behavioral voice masculinization, voice modification surgery, acoustic parameters, semi-occluded vocal tract techniques, minimal structural lesions, professional vocal hygiene, videostroboscopy, pediatric dysphonia, neurological voice disorders, premalignant lesions, laryngeal phonomicrosurgery, pharmacological treatment, the singing voice, and referral criteria. Each topic includes a disclaimer that it doesn't replace a professional evaluation. |
 | 🏳️‍⚧️ **Affirming Pitch Range** | Habitual pitch and target-range training for gender-affirming voice, with guided glides and progress tracking. |
 | 🗣️ **Affirming Reading** | Guided read-aloud practice with a piano reference note and your own range: the cursor follows each word and syllable live and marks them inside, lower or higher than your range. Optional advanced engine (SwiftF0 + Silero VAD) and local Whisper, both in Web Workers so the screen never freezes. CSV export and offline (PWA). |
+| 🎹 **Live Piano** | Virtual piano with chords, scales, metronome, recording and export (MIDI/audio/JSON). "Live room": patients hear what you play in real time on their phone via a link (WebRTC through PeerJS; no voice or clinical data is sent). |
 | 📶 **Real-Time Vocal Biofeedback** | Watch your pitch live (a "rollercoaster" of scrolling dots) against a target band, with 5 guided exercises (sustained vowel, phrase reading, rising glide, falling glide, spontaneous speech), an approximate brightness/resonance indicator, and a session history. Inspired by the same idea as [TruVox](https://ceas5.uc.edu/transvoice) (University of Cincinnati / BITS Lab) — citation included inside the tool. |
 | 📈 **Longitudinal Progress Dashboard** | Automatically cross-references Voice Assessment, Vocal Effort and Case History data per patient over time (read from those tools' localStorage), with a combined timeline, chart and CSV export. |
 
@@ -461,6 +466,7 @@ directly in a browser.
 ├── biblioteca-educativa/                  ← Patient Education Library
 ├── rango-tonal-afirmativo/                 ← Affirming Pitch Range training
 ├── lectura-afirmativa/                     ← Affirming Reading (guided reading, syllable tracking)
+├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── biofeedback-vocal/                       ← Real-Time Vocal Biofeedback (inspired by TruVox, ref. cited)
 └── dashboard-longitudinal/                  ← Longitudinal progress dashboard
 ```
