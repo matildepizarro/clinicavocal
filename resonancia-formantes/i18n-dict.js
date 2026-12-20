@@ -63,6 +63,7 @@ window.CV_I18N_DICT = {
     srcPillMic: "Micrófono",
     srcRestart: "Cambiaste la fuente: detén e inicia la escucha para aplicarla.",
     confirmClear: "¿Borrar todas las capturas de este paciente?",
+    capStarting: "Activando el audio…",
   },
   pt: {
     pageTitle: "Ressonância ao vivo — Formantes F1–F3",
@@ -127,6 +128,7 @@ window.CV_I18N_DICT = {
     srcPillMic: "Microfone",
     srcRestart: "Você mudou a fonte: pare e inicie a escuta para aplicá-la.",
     confirmClear: "Apagar todas as capturas deste paciente?",
+    capStarting: "Ativando o áudio…",
   },
   en: {
     pageTitle: "Live resonance — Formants F1–F3",
@@ -191,5 +193,6 @@ window.CV_I18N_DICT = {
     srcPillMic: "Microphone",
     srcRestart: "You changed the source: stop and start listening to apply it.",
     confirmClear: "Delete all captures for this patient?",
+    capStarting: "Turning audio on…",
   },
 };

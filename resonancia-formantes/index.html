@@ -101,8 +101,8 @@
   <div class="row">
     <div class="f" style="flex:0 1 220px"><label class="l" for="saveAs" data-i18n="lblSaveAs">Guardar como</label>
       <select id="saveAs"><option value="baseline" data-i18n="saveBase">Línea base</option><option value="session" data-i18n="saveSess">Sesión de hoy</option></select></div>
-    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnCap" disabled data-i18n="btnCap">⏺ Capturar vocal (3 s)</button></div>
-    <div class="f" style="flex:0 0 auto"><span class="pill" id="capState"></span></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnCap" data-i18n="btnCap">⏺ Capturar vocal (3 s)</button></div>
+    <div class="f" style="flex:0 0 auto"><span class="pill" id="capState" style="display:none"></span></div>
   </div>
   <div class="cap-row" id="vowBtns"></div>
   <div class="scroll-x" style="margin-top:12px"><table class="t" id="capTable"></table></div>
@@ -169,12 +169,12 @@
     }catch(e){toast(tt('errMic','No se pudo acceder al audio: ')+(e&&e.message||e));return}
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     var src=ctx.createMediaStreamSource(stream);node=ctx.createAnalyser();node.fftSize=2048;node.smoothingTimeConstant=0;src.connect(node);
-    running=true;$('#btnStart').disabled=true;$('#btnStop').disabled=false;$('#btnCap').disabled=false;setState(true);
+    running=true;$('#btnStart').disabled=true;$('#btnStop').disabled=false;setState(true);
     timer=setInterval(tick,40);
   }
   function stop(){
     running=false;clearInterval(timer);try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{ctx&&ctx.close()}catch(e){}
-    stream=null;ctx=null;node=null;$('#btnStart').disabled=false;$('#btnStop').disabled=true;$('#btnCap').disabled=true;setState(false);
+    stream=null;ctx=null;node=null;$('#btnStart').disabled=false;$('#btnStop').disabled=true;setState(false);
   }
   function setState(on){var s=$('#liveState');s.className='pill'+(on?' on':'');s.textContent=on?tt('stateOn','Escuchando'):tt('stateIdle','Detenido')}
   function median(a){return CVFormant._median(a)}
@@ -192,7 +192,7 @@
     if(recent.length>=3){sm={f1:median(recent.map(function(r){return r.f1})),f2:median(recent.map(function(r){return r.f2})),f3:median(recent.map(function(r){return r.f3})),f0:median(recent.map(function(r){return r.f0}))}}
     trace.push({t:now,f0:res.voiced?res.f0:0,f1:sm?sm.f1:0,f2:sm?sm.f2:0,f3:sm?sm.f3:0});
     while(trace.length&&now-trace[0].t>TRACE_MS)trace.shift();
-    if(capAcc){capAcc.add(res);var left=Math.max(0,capUntil-now);$('#capState').textContent=tt('capRec','Grabando… ')+(left/1000).toFixed(1)+' s';if(left<=0)finishCapture()}
+    if(capAcc){capAcc.add(res);var left=Math.max(0,capUntil-now);capMsg(tt('capRec','Grabando… ')+(left/1000).toFixed(1)+' s');if(left<=0)finishCapture()}
     updateReadouts(sm,res);
   }
   function updateReadouts(sm,res){
@@ -216,18 +216,21 @@
   }
 
   /* ---------- captura ---------- */
-  function startCapture(){
-    if(!running)return;if(!patName()){toast(tt('needPatient','Escribe el nombre del paciente.'));$('#patient').focus();return}
-    capAcc=CVFormant.createAccumulator();capUntil=performance.now()+3000;$('#btnCap').disabled=true;
+  function capMsg(m,bad){var e=$('#capState');e.textContent=m;e.style.display=m?'':'none';e.style.color=bad?'var(--warn)':'';e.style.fontWeight='700'}
+  async function startCapture(){
+    if(capAcc)return;
+    if(!patName()){capMsg(tt('needPatient','Escribe el nombre del paciente.'),true);$('#patient').focus();return}
+    if(!running){capMsg(tt('capStarting','Activando el audio…'));await start();if(!running){capMsg(tt('errMic','No se pudo acceder al audio'),true);return}await new Promise(function(r){setTimeout(r,400)})}
+    capAcc=CVFormant.createAccumulator();capUntil=performance.now()+3000;$('#btnCap').disabled=true;capMsg(tt('capRec','Grabando… ')+'3.0 s');
   }
   function finishCapture(){
-    var s=capAcc.stats();capAcc=null;$('#btnCap').disabled=!running;$('#capState').textContent='';
-    if(s.formantN<20){toast(tt('capFail','Muy pocos cuadros claros. Sostén la vocal con más volumen y sin ruido.'));return}
+    var s=capAcc.stats();capAcc=null;$('#btnCap').disabled=false;
+    if(s.formantN<20){capMsg(tt('capFail','Muy pocos cuadros claros. Sostén la vocal con más volumen y sin ruido.'),true);return}
     var P=pdata(true),v=$('#vowel').value,kind=$('#saveAs').value;
     var rec={ts:Date.now(),vowel:v,kind:kind,f0:Math.round(s.f0Median),f1:Math.round(s.f1),f2:Math.round(s.f2),f3:Math.round(s.f3),src:(window.CVAudioSource?window.CVAudioSource.mode():'mic')};
     if(kind==='baseline')P.p.baseline[v]=rec;
     P.p.captures.push(rec);save(P.d);fillPatients();renderTable();
-    toast('✔ /'+v+'/ F1 '+rec.f1+' · F2 '+rec.f2+' · F3 '+rec.f3);
+    capMsg('✔ /'+v+'/ F1 '+rec.f1+' · F2 '+rec.f2+' · F3 '+rec.f3);
   }
   function vowelBtns(){
     $('#vowBtns').innerHTML=VOW.map(function(v){return '<button class="btn ghost vbtn'+(v===$('#vowel').value?' act':'')+'" data-v="'+v+'">/'+v+'/</button>'}).join('');

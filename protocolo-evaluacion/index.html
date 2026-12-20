@@ -219,8 +219,8 @@
     $('#lvl').style.width=Math.max(0,Math.min(100,(r.db+70)*100/60))+'%';
     if(cap){var now=performance.now();cap.acc.add(r);if(r.voiced)cap.f0.push(r.f0);var el=now-cap.t0,tile=$('#tile_'+cap.k);tile.querySelector('.bar i').style.width=Math.min(100,100*el/(cap.secs*1000))+'%';if(el>=cap.secs*1000)endCap(true)}
   }
-  function startCap(k){
-    if(!ctx){toast(tt('needAudio'));return}if(cap)return;
+  async function startCap(k){
+    if(cap)return;if(!ctx){await audioOn();if(!ctx)return;await new Promise(function(r){setTimeout(r,400)})}
     var t=TASKS.filter(function(x){return x.k===k})[0];cap={k:k,secs:t.secs,acc:CVFormant.createAccumulator(),f0:[],t0:performance.now()};
     var tile=$('#tile_'+k);tile.querySelector('[data-cap]').hidden=true;tile.querySelector('[data-stopcap]').hidden=false;
     if(k==='read')$('#readTxt').hidden=false;
