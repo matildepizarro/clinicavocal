@@ -306,6 +306,15 @@ textarea{resize:vertical;min-height:84px}
 .cc-add-btn.added{background:var(--ok);box-shadow:0 4px 10px rgba(76,175,125,.3)}
 .cc-add-btn.added:hover{transform:scale(1.08) rotate(0deg)}
 .cc-add-btn svg{width:16px;height:16px}
+/* ---- Sesiones listas por perfil ---- */
+.tpl-bar{margin-bottom:18px;padding:14px 16px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(165deg,#fff,var(--surface-sunken))}
+.tpl-bar h3{margin:0 0 2px;font-size:15px}
+.tpl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tpl-row select{flex:1 1 260px;min-width:0}
+.tpl-prev{margin-top:10px;font-size:12.5px;line-height:1.5}
+.tpl-prev ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:24px}
+.tpl-prev li{break-inside:avoid}
+@media (max-width:700px){.tpl-prev ol{columns:1}}
 .catalog-admin{margin-top:12px}
 .catalog-admin summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--primary-darker);list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
 .catalog-admin summary::-webkit-details-marker{display:none}
@@ -798,6 +807,21 @@ tbody tr:hover{background:var(--surface-sunken)}
       <div class="card-head">
         <h2><span class="emoji">⏱️</span><span data-i18n="secEjerciciosTitle">Ejercicios y cronómetros</span></h2>
         <span class="sm" data-i18n="secEjerciciosSub">Arma la sesión de hoy: agrega ejercicios del catálogo y controla sus cronómetros en un solo lugar</span>
+      </div>
+
+      <div class="tpl-bar" id="tplBar">
+        <h3 data-i18n="tplTitle">⚡ Sesiones listas por perfil</h3>
+        <span class="sm" data-i18n="tplSub">Carga todos los ejercicios de una sesión tipo con un clic; después ajusta tiempos, orden o quita lo que no necesites.</span>
+        <div class="tpl-row">
+          <select id="tplSelect" onchange="renderTplPreview()" aria-label="Perfil de sesión"></select>
+          <button class="btn btn-primary btn-sm" onclick="loadTemplate(false)" data-i18n="tplLoad">▶ Cargar sesión</button>
+          <button class="btn btn-outline btn-sm" onclick="loadTemplate(true)" data-i18n="tplAppend">＋ Agregar al final</button>
+        </div>
+        <div class="tpl-prev" id="tplPreview"></div>
+        <div class="tpl-row">
+          <button class="btn btn-ghost btn-sm" onclick="saveQueueAsTemplate()" data-i18n="tplSaveAs">💾 Guardar la sesión de hoy como plantilla</button>
+          <button class="btn btn-ghost btn-sm" id="tplDelBtn" onclick="deleteTemplate()" data-i18n="tplDelete" style="display:none">🗑️ Borrar plantilla</button>
+        </div>
       </div>
 
       <div class="ex-layout">
@@ -1452,6 +1476,144 @@ function startAllQueue(){
 }
 function pauseAllQueue(){ sessionQueue.forEach(q=> q.running = false); persistQueue(); }
 function resetAllQueue(){ sessionQueue.forEach(q=>{ q.remaining = q.duration; q.running = false; q.done = false; }); persistQueue(); }
+
+/* ---------- Sesiones listas por perfil + repetir sesión del historial ---------- */
+const TPL_K = {
+  rc:'Respiración cuadrada simple', rcz:'Respiración cuadrada con /z/ continua', rce:'Respiración cuadrada con /z/ entrecortada', rd:'Respiración costo-diafragmática',
+  cl:'Estiramiento cervical lateral', cf:'Flexión cervical', cr:'Rotación cervical', hm:'Movilidad de hombros',
+  bs:'/b/ prolongada sostenida', bt:'/b/ prolongada en staccato',
+  ms:'/m/ en sirena', mga:'/m/ en glissando ascendente', mgd:'/m/ en glissando descendente', mme:'/m/ en melodía', mn:'Resonancia nasal sostenida', mmi:'/mmi-mmi-mmi/', mma:'/mmm-aaa/', ng:'Sirena en /ng/',
+  ova:'Resonancia oral con /va-va-va/', oza:'Resonancia oral con /za-za-za/', omi:'Resonancia oral con /mi-me-ma-mo-mu/', oni:'Resonancia oral con /ni-na-ni-na/', olu:'Resonancia oral con /lu-li-lu-li/',
+  nv:'Nebulización: solo vapor', nbs:'Nebulización con /b/ sostenida', nbt:'Nebulización con /b/ en staccato', nga:'Nebulización con /b/ en glissando ascendente', nsi:'Nebulización con /b/ en sirena', nes:'Nebulización con /b/ en espiral', nge:'Nebulización con /b/ en glissando + espiral',
+  tb:'TVSO: solo burbujas', tus:'TVSO con /u/ sostenida', tut:'TVSO con /u/ en staccato', tga:'TVSO con /u/ en glissando ascendente', tsi:'TVSO con /u/ en sirena', tes:'TVSO con /u/ en espiral', tme:'TVSO con /u/ en melodía', tcc:'TVSO con /u/ en canción completa',
+  cs:'Canto sentado', cp:'Canto de pie con apoyo del tubo',
+  bE:'Enfriamiento vocal con bostezo (/E/)', bI:'Enfriamiento vocal con bostezo (/I/)', bO:'Enfriamiento vocal con bostezo (/O/)', bU:'Enfriamiento vocal con bostezo (/U/)', bA:'Enfriamiento vocal con bostezo (/A/)'
+};
+const TPL_BUILTIN = [
+  { id:'calentamiento', icon:'🔥', items:'rd cl cf cr hm bs ms tb tus tsi' },
+  { id:'fem',   icon:'🌸', items:'rd rcz cl hm bs ms mga mn mmi ova oza omi tus tga tsi tme cs bE bO bA' },
+  { id:'masc',  icon:'🌿', items:'rd rc cl cf hm bs mgd mn ng ova omi oni tus tsi tcc cp bE bO bU' },
+  { id:'neutra',icon:'🌈', items:'rd cl hm ms mga mgd mn ova oni olu tus tga tsi tes cs bE bU' },
+  { id:'rehab', icon:'🩺', items:'rd cl cf cr hm nv nbs nbt nsi tb tus tut tsi bE bI bO bU bA' },
+  { id:'prof',  icon:'🎓', items:'rd cl cf cr hm bs bt ms mn ova oza tus tsi tcc bE bO bA' },
+  { id:'canto', icon:'🎤', items:'rd hm bs ms mga mgd mme tus tga tsi tme tcc cs cp bE bO' },
+  { id:'neb',   icon:'💨', items:'nv nbs nbt nga nsi nes nge' },
+  { id:'tvso',  icon:'🫧', items:'tb tus tut tga tsi tes tme tcc' },
+  { id:'express',icon:'⚡', items:'rd bs ms ova tus tsi bE' },
+  { id:'enfri', icon:'❄️', items:'bE bI bO bU bA' }
+];
+const TPL_FALLBACK_NAMES = {
+  calentamiento:'Calentamiento vocal general', fem:'Afirmación de género: voz femenina', masc:'Afirmación de género: voz masculina',
+  neutra:'Afirmación de género: voz neutra / no binaria', rehab:'Rehabilitación: tensión muscular / disfonía funcional',
+  prof:'Profesionales de la voz (docentes, atención al público)', canto:'Canto', neb:'Protocolo de nebulización',
+  tvso:'Protocolo TVSO (tubo de resonancia)', express:'Sesión express', enfri:'Enfriamiento vocal'
+};
+function tplResolveBuiltin(def){
+  return def.items.split(' ').map(k=>{
+    const prefix = TPL_K[k];
+    const d = DEFAULT_EXERCISES.find(x=>x.name.startsWith(prefix));
+    if(!d) return null;
+    const mine = exercises.find(e=>(e.name||'').trim().toLowerCase()===d.name.trim().toLowerCase());
+    return { name:d.name, duration: mine ? mine.duration : d.duration };
+  }).filter(Boolean);
+}
+function tplLoadCustom(){ try{ return JSON.parse(localStorage.getItem('session_templates_v1')||'[]'); }catch(e){ return []; } }
+function tplSaveCustom(list){ localStorage.setItem('session_templates_v1', JSON.stringify(list)); }
+function tplStr(key, fb){ const v = window.CV_I18N ? window.CV_I18N.t(key) : key; return (v && v!==key) ? v : fb; }
+function tplName(def){ return tplStr('tplN_'+def.id, TPL_FALLBACK_NAMES[def.id]); }
+function tplDesc(def){ return tplStr('tplD_'+def.id, ''); }
+function tplCurrent(){
+  const v = (document.getElementById('tplSelect')||{}).value || '';
+  if(v.startsWith('b:')){ const def = TPL_BUILTIN.find(d=>d.id===v.slice(2)); if(def) return { name:tplName(def), desc:tplDesc(def), items:tplResolveBuiltin(def), custom:false }; }
+  if(v.startsWith('u:')){ const u = tplLoadCustom().find(x=>String(x.id)===v.slice(2)); if(u) return { name:u.name, desc:'', items:u.items||[], custom:true, id:u.id }; }
+  return null;
+}
+function renderTplSelect(keep){
+  const sel = document.getElementById('tplSelect'); if(!sel) return;
+  const prev = keep || sel.value;
+  const custom = tplLoadCustom();
+  let h = `<optgroup label="${escapeHtml(tplStr('tplGroupBuiltin','Perfiles'))}">`;
+  TPL_BUILTIN.forEach(d=>{ h += `<option value="b:${d.id}">${d.icon} ${escapeHtml(tplName(d))}</option>`; });
+  h += '</optgroup>';
+  if(custom.length){
+    h += `<optgroup label="${escapeHtml(tplStr('tplGroupMine','Mis plantillas'))}">`;
+    custom.forEach(u=>{ h += `<option value="u:${u.id}">⭐ ${escapeHtml(u.name)}</option>`; });
+    h += '</optgroup>';
+  }
+  sel.innerHTML = h;
+  if(prev && Array.from(sel.options).some(o=>o.value===prev)) sel.value = prev;
+  renderTplPreview();
+}
+function renderTplPreview(){
+  const box = document.getElementById('tplPreview'); if(!box) return;
+  const t = tplCurrent();
+  const del = document.getElementById('tplDelBtn'); if(del) del.style.display = (t && t.custom) ? '' : 'none';
+  if(!t){ box.innerHTML=''; return; }
+  const total = t.items.reduce((a,x)=>a+(x.duration||0),0);
+  let h = '';
+  if(t.desc) h += `<div>${escapeHtml(t.desc)}</div>`;
+  h += `<div style="margin-top:4px"><strong>${t.items.length} ${escapeHtml(tplStr('tplExercisesWord','ejercicios'))} · ${formatMMSS(total)}</strong></div><ol>`;
+  t.items.forEach(x=>{ h += `<li>${escapeHtml(x.name)} <span class="sm">(${formatMMSS(x.duration)})</span></li>`; });
+  box.innerHTML = h + '</ol>';
+}
+function mkQueueItem(name, duration, detail){
+  const ex = exercises.find(e=>(e.name||'').trim().toLowerCase()===String(name).trim().toLowerCase());
+  const dur = Math.max(5, Math.round(Number(duration)||(ex?ex.duration:60)));
+  return { qid:newQid(), exId: ex ? ex.id : null, name:String(name), duration:dur, remaining:dur, running:false, done:false, detail:detail||'' };
+}
+async function applyItemsToQueue(items, append){
+  if(!items.length) return false;
+  if(!append && sessionQueue.length){
+    const ok = await confirmModal({ title:tplStr('tplReplaceTitle','Reemplazar la sesión de hoy'), message:tplStr('tplReplaceMsg','La sesión de hoy ya tiene ejercicios. ¿Reemplazarla por la nueva?'), confirmText:tplStr('tplReplaceBtn','Reemplazar') });
+    if(!ok) return false;
+  }
+  const fresh = items.map(x=>mkQueueItem(x.name, x.duration, x.detail));
+  sessionQueue = append ? sessionQueue.concat(fresh) : fresh;
+  persistQueue(); renderExercises();
+  return true;
+}
+async function loadTemplate(append){
+  const t = tplCurrent(); if(!t || !t.items.length) return;
+  if(await applyItemsToQueue(t.items, !!append)){
+    const f = document.getElementById('focusText'); if(f && !f.value.trim()) f.value = t.name;
+    renderSessionExSummary();
+    const msg = window.CV_I18N && typeof window.CV_I18N.t('tplLoaded')==='function' ? window.CV_I18N.t('tplLoaded')(t.name, t.items.length) : `Sesión "${t.name}" cargada (${t.items.length} ejercicios)`;
+    toast(msg, 'ok');
+  }
+}
+function saveQueueAsTemplate(){
+  if(!sessionQueue.length){ toast(tplStr('tplNeedQueue','Primero arma la sesión de hoy con algunos ejercicios.'), 'err'); return; }
+  const name = (window.prompt(tplStr('tplPromptName','Nombre de la plantilla'), (document.getElementById('focusText')||{}).value || '') || '').trim();
+  if(!name) return;
+  const list = tplLoadCustom();
+  const id = Date.now();
+  list.push({ id, name, items: sessionQueue.map(q=>({ name:q.name, duration:q.duration, detail:(q.detail||'') })) });
+  tplSaveCustom(list); renderTplSelect('u:'+id);
+  toast(tplStr('tplSaved','Plantilla guardada ⭐'), 'ok');
+}
+async function deleteTemplate(){
+  const t = tplCurrent(); if(!t || !t.custom) return;
+  const ok = await confirmModal({ title:tplStr('tplDeleteTitle','Borrar plantilla'), message:t.name, confirmText:tplStr('tplDeleteBtn','Borrar') });
+  if(!ok) return;
+  tplSaveCustom(tplLoadCustom().filter(x=>String(x.id)!==String(t.id)));
+  renderTplSelect('b:calentamiento');
+  toast(tplStr('tplDeleted','Plantilla borrada'), 'ok');
+}
+async function repeatSession(idx){
+  const r = sessions[idx];
+  if(!r || !r.exercisesDone || !r.exercisesDone.length){ toast(tplStr('repeatNoEx','Esta sesión no tiene ejercicios guardados.'), 'err'); return; }
+  if(await applyItemsToQueue(r.exercisesDone, false)){
+    const p = document.getElementById('participantId'); if(p) p.value = r.participantId || '';
+    const f = document.getElementById('focusText'); if(f) f.value = r.focus || '';
+    renderSessionExSummary();
+    const msg = window.CV_I18N && typeof window.CV_I18N.t('repeatLoaded')==='function' ? window.CV_I18N.t('repeatLoaded')(r.exercisesDone.length, r.participantId||'') : `Sesión cargada: ${r.exercisesDone.length} ejercicios de ${r.participantId||'—'}. Ya puedes repetirla.`;
+    toast(msg, 'ok');
+    scrollToSection('sec-ejercicios');
+  }
+}
+document.addEventListener('DOMContentLoaded', ()=>{ renderTplSelect(); });
+window.addEventListener('cv-lang-changed', ()=>{ renderTplSelect(); });
+
 
 /* ---------- Sistema de sonido: volúmenes, silencio y avisos ---------- */
 let soundSettings = Object.assign({ muted:false, master:0.8, piano:0.9, exercises:0.8, metronome:0.7, tickEnabled:true },
@@ -2388,6 +2550,7 @@ function renderRegContainer(){
       <td>${r.evidence ? '<img class="thumb" src="'+r.evidence+'">' : '<span class="sm">—</span>'}</td>
       <td>${audioCell}</td>
       <td><div class="row-actions">
+        <button class="icon-btn" title="${tt('repeatBtnTitle','Repetir esta sesión')}" aria-label="${tt('repeatBtnAria','Cargar los ejercicios de esta sesión para repetirla')}" onclick="repeatSession(${idx})" ${(r.exercisesDone&&r.exercisesDone.length)?'':'disabled'}>🔁</button>
         <button class="icon-btn" title="${tt('titleExportarRegistro','Exportar')}" aria-label="${tt('ariaExportarRegistro','Exportar este registro')}" onclick="exportRegistro(${idx})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
         <button class="icon-btn danger" title="${tt('titleEliminarRegistro','Eliminar')}" aria-label="${tt('ariaEliminarRegistro','Eliminar este registro')}" onclick="deleteRegistro(${idx})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>
       </div></td>
