@@ -182,3 +182,8 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 
 ## Fuente de audio compartida (Meet / Zoom / Teams)
 `assets/audio-source.js` envuelve `navigator.mediaDevices.getUserMedia`: con la fuente «audio de la llamada» las peticiones de solo audio reciben un clon de la pista capturada con `getDisplayMedia` (una sola captura reutilizable, sin eco/AGC/supresión de ruido). Se carga en `<head>` de biofeedback, rango tonal, praat-web, vocalizador, sesión diaria y bitácora; botón 🎧 con ayuda trilingüe (textos en `i18n-engine.js`). Limitaciones del navegador: solo Chrome/Edge de escritorio; en Mac no hay audio del sistema (usar la llamada en el navegador o un cable virtual como BlackHole). Se añadió a la precaché de los SW de vocalizador (v5) .
+
+## Pantalla de acceso (dic 2026)
+- `login.html` + `assets/auth-gate.js`: el guardián es el primer `<script>` del `<head>` de las 16 páginas; sin sesión redirige a `login.html`. `piano-en-vivo/sala.html` queda abierta a propósito (pacientes).
+- Credenciales verificadas con PBKDF2-SHA256 (150.000 iteraciones); no hay texto plano en el código. Para cambiarlas: recalcular el hash con la misma sal y reemplazar `HASH` en `assets/auth-gate.js` y `SALT`/`ITER` en `login.html` si cambian.
+- Limitación: es un control en el navegador (sitio estático). Disuade, pero no reemplaza un acceso protegido por servidor.
