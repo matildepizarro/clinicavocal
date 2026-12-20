@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Resonancia en vivo — Formantes F1–F3</title>
+<meta name="description" content="Biofeedback de resonancia en tiempo real: formantes F1, F2 y F3, tono, espectro LPC y espacio vocálico con metas individuales." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%234a8fd9'/%3E%3Cpath d='M4 13c2-6 3-6 5 0s3 6 5 0 3-6 6 0' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
+<style>
+  .live-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  .cue{font:600 17px Fraunces,Georgia,serif;margin:10px 0 0;min-height:26px}
+  .meter{height:8px;border-radius:6px;background:var(--card-2);border:1px solid var(--line);overflow:hidden;min-width:110px;flex:0 0 130px}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--accent))}
+  .leg{display:flex;gap:14px;font-size:12px;font-weight:600;margin:6px 0 0;flex-wrap:wrap}
+  .leg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .cap-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .vbtn{min-width:46px;font-weight:700}
+  .vbtn.act{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">🌈 Resonancia en vivo</h1>
+  <p data-i18n="heroSub">Formantes F1–F3, tono y espacio vocálico en tiempo real, con metas individuales respecto a la línea base de cada paciente. Funciona con tu micrófono o con el audio de la videollamada (botón 🎧).</p>
+</header>
+
+<section class="card" aria-labelledby="h-set">
+  <h2 id="h-set">🧍 <span data-i18n="setTitle">Paciente y metas</span></h2>
+  <div class="row">
+    <div class="f" style="flex:2 1 220px"><label class="l" for="patient" data-i18n="lblPatient">Paciente</label>
+      <input id="patient" type="text" list="patList" autocomplete="off" data-i18n-placeholder="phPatient" placeholder="Nombre o ID"><datalist id="patList"></datalist></div>
+    <div class="f"><label class="l" for="vowel" data-i18n="lblVowel">Vocal sostenida</label>
+      <select id="vowel"><option value="a">/a/</option><option value="e">/e/</option><option value="i">/i/</option><option value="o">/o/</option><option value="u">/u/</option></select></div>
+    <div class="f"><label class="l" for="goal" data-i18n="lblGoal">Dirección de la meta</label>
+      <select id="goal"><option value="fem" data-i18n="goalFem">Subir resonancia (+10 %)</option><option value="masc" data-i18n="goalMasc">Bajar resonancia (−8 %)</option><option value="custom" data-i18n="goalCustom">Personalizada</option></select></div>
+    <div class="f" style="flex:0 1 120px"><label class="l" for="goalPct" data-i18n="lblPct">Cambio meta (%)</label><input id="goalPct" type="number" step="1" value="10"></div>
+    <div class="f" style="flex:0 1 120px"><label class="l" for="tol" data-i18n="lblTol">Tolerancia (±%)</label><input id="tol" type="number" step="1" min="1" max="20" value="5"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="f" style="flex:0 0 auto"><span class="l" data-i18n="lblApply">Aplicar meta a</span>
+      <label><input type="checkbox" id="tF1"> F1</label> &nbsp; <label><input type="checkbox" id="tF2" checked> F2</label> &nbsp; <label><input type="checkbox" id="tF3" checked> F3</label></div>
+    <div class="f" style="flex:0 1 220px"><label class="l" for="minDb" data-i18n="lblSens">Umbral de nivel (dB)</label><input id="minDb" type="range" min="-65" max="-25" value="-50"></div>
+    <span class="pill" id="srcPill">🎤</span>
+  </div>
+  <div class="note" data-i18n="noteGoal">La meta se calcula sobre la línea base del propio paciente (misma vocal), no sobre valores "ideales". Sube F2/F3 con avance de la lengua y retracción de labios; bájalos con laringe baja y labios protruidos. Ajusta el porcentaje según el objetivo que el paciente defina.</div>
+</section>
+
+<section class="card" aria-labelledby="h-live">
+  <h2 id="h-live">📡 <span data-i18n="liveTitle">Biofeedback en vivo</span></h2>
+  <div class="live-top">
+    <button class="btn" id="btnStart" data-i18n="btnStart">▶ Iniciar escucha</button>
+    <button class="btn ghost" id="btnStop" disabled data-i18n="btnStop">■ Detener</button>
+    <span class="pill" id="liveState" data-i18n="stateIdle">Detenido</span>
+    <div class="meter" title="dB"><i id="lvl"></i></div>
+    <span class="sm" id="dbTxt">— dB</span>
+  </div>
+  <div class="read" aria-live="off">
+    <div class="box"><div class="v" id="rF0">—</div><div class="k">F0 (Hz) · <span id="rNote">—</span></div></div>
+    <div class="box"><div class="v c1" id="rF1">—</div><div class="k">F1 (Hz)</div><div class="d" id="dF1"></div></div>
+    <div class="box"><div class="v c2" id="rF2">—</div><div class="k">F2 (Hz)</div><div class="d" id="dF2"></div></div>
+    <div class="box"><div class="v c3" id="rF3">—</div><div class="k">F3 (Hz)</div><div class="d" id="dF3"></div></div>
+  </div>
+  <div class="cue" id="cue" role="status" aria-live="polite"></div>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <h3 data-i18n="trTitle">Formantes en el tiempo (8 s)</h3>
+      <canvas id="cvTrace" height="260" aria-label="Gráfico de formantes en el tiempo"></canvas>
+      <div class="leg"><span class="c1"><b style="background:var(--f1)"></b>F1</span><span class="c2"><b style="background:var(--f2)"></b>F2</span><span class="c3"><b style="background:var(--f3)"></b>F3</span><span class="sm" data-i18n="legBand">Banda sombreada = zona meta</span></div>
+      <h3 data-i18n="f0Title">Tono F0 (8 s)</h3>
+      <canvas id="cvF0" height="90" aria-label="Gráfico de tono"></canvas>
+    </div>
+    <div>
+      <h3 data-i18n="spTitle">Espectro y envolvente LPC</h3>
+      <canvas id="cvSpec" height="200" aria-label="Espectro"></canvas>
+      <h3 data-i18n="vsTitle">Espacio vocálico (F2 × F1)</h3>
+      <canvas id="cvVow" height="260" aria-label="Espacio vocálico"></canvas>
+      <div class="leg"><span>○ <span data-i18n="legBase">línea base</span></span><span>● <span data-i18n="legSess">sesión</span></span><span>✚ <span data-i18n="legTarget">meta</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-cap">
+  <h2 id="h-cap">🎯 <span data-i18n="capTitle">Capturar vocales</span></h2>
+  <p class="sm" data-i18n="capHelp">Pide al paciente sostener la vocal ~3 s con voz cómoda. Se guarda la mediana de F0 y F1–F3. Captura primero la línea base y luego mide el progreso en las sesiones.</p>
+  <div class="row">
+    <div class="f" style="flex:0 1 220px"><label class="l" for="saveAs" data-i18n="lblSaveAs">Guardar como</label>
+      <select id="saveAs"><option value="baseline" data-i18n="saveBase">Línea base</option><option value="session" data-i18n="saveSess">Sesión de hoy</option></select></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnCap" disabled data-i18n="btnCap">⏺ Capturar vocal (3 s)</button></div>
+    <div class="f" style="flex:0 0 auto"><span class="pill" id="capState"></span></div>
+  </div>
+  <div class="cap-row" id="vowBtns"></div>
+  <div class="scroll-x" style="margin-top:12px"><table class="t" id="capTable"></table></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost sm" id="btnCsv" data-i18n="btnCsv">⬇ Exportar CSV</button>
+    <button class="btn ghost sm" id="btnPrint" data-i18n="btnPrint">🖨️ Imprimir</button>
+    <button class="btn ghost sm" id="btnClearP" data-i18n="btnClearP">🗑️ Borrar datos de este paciente</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>ℹ️ <span data-i18n="infoTitle">Cómo interpretarlo y límites</span></h2>
+  <ul class="sm" style="margin:0;padding-left:18px;line-height:1.7">
+    <li data-i18n="info1">Los formantes se estiman con LPC: funcionan mejor con vocales sostenidas, voz sonora y sin ruido. En habla rápida o con ruido pueden saltar.</li>
+    <li data-i18n="info2">Compara siempre la misma vocal, en el mismo entorno y con la misma fuente de audio (micrófono o llamada).</li>
+    <li data-i18n="info3">Por videollamada, la compresión y la supresión de ruido pueden alterar la señal: úsalo como biofeedback; para la línea base prefiere el micrófono en un lugar silencioso.</li>
+    <li data-i18n="info4">La resonancia no es lo único que determina la percepción de género de la voz (también influyen tono, articulación, prosodia). Define las metas con cada persona.</li>
+  </ul>
+</section>
+</div>
+
+<script src="../assets/formant-engine.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var tt=function(k,fb){var v=window.CV_I18N?window.CV_I18N.t(k):k;return (v&&v!==k)?v:(fb||k)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var STORE='cv-formantes-v1', VOW=['a','e','i','o','u'];
+  var eng=CVFormant.createAnalyzer({minDb:-70});
+  var ctx=null, stream=null, node=null, timer=null, running=false;
+  var buf=new Float32Array(2048), trace=[], recent=[], lastRes=null, capAcc=null, capUntil=0;
+  var TRACE_MS=8000;
+
+  /* ---------- almacenamiento ---------- */
+  function load(){try{return JSON.parse(localStorage.getItem(STORE)||'{"patients":{}}')}catch(e){return {patients:{}}}}
+  function save(d){try{localStorage.setItem(STORE,JSON.stringify(d))}catch(e){toast(tt('errStore','No se pudo guardar'))}}
+  function patName(){return $('#patient').value.trim()}
+  function pdata(create){var d=load(),n=patName();if(!n)return {d:d,p:null,n:n};if(!d.patients[n]&&create)d.patients[n]={baseline:{},captures:[]};return {d:d,p:d.patients[n]||null,n:n}}
+  function latestSession(p,v){if(!p)return null;for(var i=p.captures.length-1;i>=0;i--){var c=p.captures[i];if(c.kind==='session'&&c.vowel===v)return c}return null}
+  function fillPatients(){
+    var names={};try{JSON.parse(localStorage.getItem('sesiones_rosa_v1')||'[]').forEach(function(s){if(s.participantId)names[s.participantId]=1})}catch(e){}
+    Object.keys(load().patients).forEach(function(n){names[n]=1});
+    $('#patList').innerHTML=Object.keys(names).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('');
+  }
+  function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
+
+  /* ---------- metas ---------- */
+  function goalPct(){var g=$('#goal').value;return g==='fem'?10:g==='masc'?-8:(parseFloat($('#goalPct').value)||0)}
+  function syncGoalUI(){var g=$('#goal').value;$('#goalPct').disabled=(g!=='custom');if(g!=='custom')$('#goalPct').value=goalPct()}
+  function applyTo(){return {f1:$('#tF1').checked,f2:$('#tF2').checked,f3:$('#tF3').checked}}
+  function targetFor(base){ // devuelve {f1:[lo,hi,mid],...} para formantes aplicados
+    if(!base)return null;var pc=goalPct()/100,tol=(parseFloat($('#tol').value)||5)/100,ap=applyTo(),o={};
+    ['f1','f2','f3'].forEach(function(k){if(ap[k]&&base[k]){var mid=base[k]*(1+pc);o[k]=[mid*(1-tol),mid*(1+tol),mid]}});
+    return o;
+  }
+  function curBase(){var P=pdata(false);return P.p&&P.p.baseline[$('#vowel').value]||null}
+
+  /* ---------- audio ---------- */
+  async function start(){
+    if(running)return;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    }catch(e){toast(tt('errMic','No se pudo acceder al audio: ')+(e&&e.message||e));return}
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    var src=ctx.createMediaStreamSource(stream);node=ctx.createAnalyser();node.fftSize=2048;node.smoothingTimeConstant=0;src.connect(node);
+    running=true;$('#btnStart').disabled=true;$('#btnStop').disabled=false;$('#btnCap').disabled=false;setState(true);
+    timer=setInterval(tick,40);
+  }
+  function stop(){
+    running=false;clearInterval(timer);try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{ctx&&ctx.close()}catch(e){}
+    stream=null;ctx=null;node=null;$('#btnStart').disabled=false;$('#btnStop').disabled=true;$('#btnCap').disabled=true;setState(false);
+  }
+  function setState(on){var s=$('#liveState');s.className='pill'+(on?' on':'');s.textContent=on?tt('stateOn','Escuchando'):tt('stateIdle','Detenido')}
+  function median(a){return CVFormant._median(a)}
+
+  function tick(){
+    if(!node)return;node.getFloatTimeDomainData(buf);
+    var res=eng.analyze(buf,ctx.sampleRate);lastRes=res;
+    if(res.db<parseFloat($('#minDb').value)){res.voiced=false;res.f1=res.f2=res.f3=0}
+    var now=performance.now();
+    $('#dbTxt').textContent=(isFinite(res.db)?res.db.toFixed(0):'—')+' dB';
+    $('#lvl').style.width=Math.max(0,Math.min(100,(res.db+70)*100/60))+'%';
+    var ok=res.voiced&&res.f1&&res.f2&&res.f3&&res.f1<res.f2&&res.f2<res.f3;
+    if(ok){recent.push(res);if(recent.length>5)recent.shift()}else{if(recent.length)recent.shift()}
+    var sm=null;
+    if(recent.length>=3){sm={f1:median(recent.map(function(r){return r.f1})),f2:median(recent.map(function(r){return r.f2})),f3:median(recent.map(function(r){return r.f3})),f0:median(recent.map(function(r){return r.f0}))}}
+    trace.push({t:now,f0:res.voiced?res.f0:0,f1:sm?sm.f1:0,f2:sm?sm.f2:0,f3:sm?sm.f3:0});
+    while(trace.length&&now-trace[0].t>TRACE_MS)trace.shift();
+    if(capAcc){capAcc.add(res);var left=Math.max(0,capUntil-now);$('#capState').textContent=tt('capRec','Grabando… ')+(left/1000).toFixed(1)+' s';if(left<=0)finishCapture()}
+    updateReadouts(sm,res);
+  }
+  function updateReadouts(sm,res){
+    var f0=res.voiced?res.f0:0;
+    $('#rF0').textContent=f0?Math.round(f0):'—';$('#rNote').textContent=f0?CVFormant.hzToNote(f0):'—';
+    ['1','2','3'].forEach(function(n){$('#rF'+n).textContent=sm?Math.round(sm['f'+n]):'—'});
+    var base=curBase(),tg=targetFor(base),cue='',allOk=true,any=false;
+    ['1','2','3'].forEach(function(n){
+      var k='f'+n,el=$('#dF'+n),txt='';
+      if(sm&&base&&base[k]){var dp=(sm[k]/base[k]-1)*100;txt=(dp>=0?'+':'')+dp.toFixed(1)+'% '+tt('vsBase','vs base');el.className='d '+(dp>=0?'up':'down')}
+      else el.className='d';
+      el.textContent=txt;
+      if(tg&&tg[k]){any=true;if(!sm){allOk=false}else if(sm[k]<tg[k][0]){allOk=false;cue+=' '+k.toUpperCase()+' '+(goalPct()>=0?'↑':'↓')+(goalPct()>=0?' '+tt('cueRaise','sube'):' '+tt('cueLower','baja'))+'.'}else if(sm[k]>tg[k][1]){allOk=false;cue+=' '+k.toUpperCase()+' '+tt('cueOver','te pasaste: relaja')+'.'}}
+    });
+    var c=$('#cue');
+    if(!base){c.textContent=tt('cueNoBase','Sin línea base para esta vocal: captúrala abajo para activar las metas.');c.style.color='var(--muted)'}
+    else if(!sm){c.textContent=running?tt('cueSilence','Sostén la vocal con voz clara…'):'';c.style.color='var(--muted)'}
+    else if(any&&allOk){c.textContent='✔ '+tt('cueOk','¡En la zona meta!');c.style.color='var(--ok)'}
+    else{c.textContent=cue.trim();c.style.color='var(--warn)'}
+    draw(sm,res,tg,base);
+  }
+
+  /* ---------- captura ---------- */
+  function startCapture(){
+    if(!running)return;if(!patName()){toast(tt('needPatient','Escribe el nombre del paciente.'));$('#patient').focus();return}
+    capAcc=CVFormant.createAccumulator();capUntil=performance.now()+3000;$('#btnCap').disabled=true;
+  }
+  function finishCapture(){
+    var s=capAcc.stats();capAcc=null;$('#btnCap').disabled=!running;$('#capState').textContent='';
+    if(s.formantN<20){toast(tt('capFail','Muy pocos cuadros claros. Sostén la vocal con más volumen y sin ruido.'));return}
+    var P=pdata(true),v=$('#vowel').value,kind=$('#saveAs').value;
+    var rec={ts:Date.now(),vowel:v,kind:kind,f0:Math.round(s.f0Median),f1:Math.round(s.f1),f2:Math.round(s.f2),f3:Math.round(s.f3),src:(window.CVAudioSource?window.CVAudioSource.mode():'mic')};
+    if(kind==='baseline')P.p.baseline[v]=rec;
+    P.p.captures.push(rec);save(P.d);fillPatients();renderTable();
+    toast('✔ /'+v+'/ F1 '+rec.f1+' · F2 '+rec.f2+' · F3 '+rec.f3);
+  }
+  function vowelBtns(){
+    $('#vowBtns').innerHTML=VOW.map(function(v){return '<button class="btn ghost vbtn'+(v===$('#vowel').value?' act':'')+'" data-v="'+v+'">/'+v+'/</button>'}).join('');
+    $('#vowBtns').querySelectorAll('button').forEach(function(b){b.onclick=function(){$('#vowel').value=b.dataset.v;vowelBtns();renderTable()}});
+  }
+  function pc(a,b){return (a&&b)?((b/a-1)*100):null}
+  function fmtPc(x){return x==null?'—':'<span class="'+(x>=0?'up':'down')+'">'+(x>=0?'+':'')+x.toFixed(1)+'%</span>'}
+  function renderTable(){
+    var P=pdata(false),p=P.p,h='<thead><tr><th>'+tt('thVowel','Vocal')+'</th><th>F0 '+tt('thBase','base')+'</th><th>F1 / F2 / F3 '+tt('thBase','base')+'</th><th>F1 / F2 / F3 '+tt('thSess','sesión')+'</th><th>ΔF1</th><th>ΔF2</th><th>ΔF3</th></tr></thead><tbody>';
+    VOW.forEach(function(v){
+      var b=p&&p.baseline[v],s=latestSession(p,v);
+      h+='<tr><td><b>/'+v+'/</b></td><td>'+(b?b.f0:'—')+'</td><td>'+(b?b.f1+' / '+b.f2+' / '+b.f3:'—')+'</td><td>'+(s?s.f1+' / '+s.f2+' / '+s.f3:'—')+'</td><td>'+fmtPc(b&&s?pc(b.f1,s.f1):null)+'</td><td>'+fmtPc(b&&s?pc(b.f2,s.f2):null)+'</td><td>'+fmtPc(b&&s?pc(b.f3,s.f3):null)+'</td></tr>';
+    });
+    $('#capTable').innerHTML=h+'</tbody>';
+  }
+
+  /* ---------- dibujo ---------- */
+  function fit(c){var r=window.devicePixelRatio||1,w=c.clientWidth,h=parseInt(c.getAttribute('height'),10);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}var g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);return {g:g,w:w,h:h}}
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  function draw(sm,res,tg,base){drawTrace(tg);drawF0();drawSpec(sm,res,tg);drawVow(sm,tg,base)}
+  function drawTrace(tg){
+    var o=fit($('#cvTrace')),g=o.g,W=o.w,H=o.h,maxF=4000,now=performance.now(),line=css('--line'),mu=css('--muted');
+    g.clearRect(0,0,W,H);g.font='11px Inter,sans-serif';g.fillStyle=mu;g.strokeStyle=line;g.lineWidth=1;
+    for(var f=0;f<=4000;f+=500){var y=H-6-(f/maxF)*(H-14);g.beginPath();g.moveTo(34,y);g.lineTo(W,y);g.stroke();g.fillText(f,2,y+4)}
+    var cols={f1:css('--f1'),f2:css('--f2'),f3:css('--f3')};
+    if(tg)['f1','f2','f3'].forEach(function(k){if(tg[k]){var y1=H-6-(tg[k][1]/maxF)*(H-14),y2=H-6-(tg[k][0]/maxF)*(H-14);g.fillStyle=cols[k]+'33';g.fillRect(34,y1,W-34,y2-y1)}});
+    ['f1','f2','f3'].forEach(function(k){
+      g.strokeStyle=cols[k];g.fillStyle=cols[k];g.lineWidth=2;g.beginPath();var pen=false;
+      trace.forEach(function(p){var v=p[k];if(!v){pen=false;return}var x=34+(1-(now-p.t)/TRACE_MS)*(W-34),y=H-6-(v/maxF)*(H-14);if(!pen){g.moveTo(x,y);pen=true}else g.lineTo(x,y)});g.stroke();
+    });
+  }
+  function drawF0(){
+    var o=fit($('#cvF0')),g=o.g,W=o.w,H=o.h,now=performance.now(),mu=css('--muted'),ac=css('--accent');g.clearRect(0,0,W,H);
+    var vals=trace.map(function(p){return p.f0}).filter(Boolean);var lo=70,hi=400;if(vals.length){lo=Math.max(50,Math.min.apply(null,vals)-20);hi=Math.max.apply(null,vals)+20;if(hi-lo<60)hi=lo+60}
+    g.font='11px Inter,sans-serif';g.fillStyle=mu;g.fillText(Math.round(hi),2,11);g.fillText(Math.round(lo),2,H-3);
+    g.strokeStyle=ac;g.lineWidth=2;g.beginPath();var pen=false;
+    trace.forEach(function(p){if(!p.f0){pen=false;return}var x=34+(1-(now-p.t)/TRACE_MS)*(W-34),y=H-6-((p.f0-lo)/(hi-lo))*(H-14);if(!pen){g.moveTo(x,y);pen=true}else g.lineTo(x,y)});g.stroke();
+  }
+  function drawSpec(sm,res,tg){
+    var o=fit($('#cvSpec')),g=o.g,W=o.w,H=o.h,mu=css('--muted'),maxF=5500;g.clearRect(0,0,W,H);
+    g.font='11px Inter,sans-serif';g.fillStyle=mu;for(var f=0;f<=5000;f+=1000){var x=30+(f/maxF)*(W-34);g.fillText((f/1000)+'k',x-6,H-2)}
+    if(res.spec){ // espectro FFT tenue
+      var bin=res.specFs/res.specN,n=Math.floor(maxF/bin),mx=-1e9,mn=1e9,arr=new Float32Array(n);
+      for(var i=1;i<n;i++){arr[i]=10*Math.log10(res.spec[i]);if(arr[i]>mx)mx=arr[i];if(arr[i]<mn)mn=arr[i]}
+      mn=Math.max(mn,mx-70);g.strokeStyle=css('--line');g.lineWidth=1;g.beginPath();
+      for(var j=1;j<n;j++){var x2=30+(j*bin/maxF)*(W-34),y2=H-16-((arr[j]-mn)/(mx-mn))*(H-24);j===1?g.moveTo(x2,y2):g.lineTo(x2,y2)}g.stroke();
+    }
+    if(res.env){
+      var e=res.env,mx2=-1e9,mn2=1e9;for(var k=0;k<e.length;k++){if(e[k]>mx2)mx2=e[k];if(e[k]<mn2)mn2=e[k]}mn2=Math.max(mn2,mx2-50);
+      g.strokeStyle=css('--accent');g.lineWidth=2.2;g.beginPath();
+      for(var q=0;q<e.length;q++){var xx=30+((q/(e.length-1))*res.envMaxHz/maxF)*(W-34),yy=H-16-((Math.max(e[q],mn2)-mn2)/(mx2-mn2))*(H-24);q?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke();
+    }
+    if(tg)['f1','f2','f3'].forEach(function(k,i){if(tg[k]){var xa=30+(tg[k][0]/maxF)*(W-34),xb=30+(tg[k][1]/maxF)*(W-34);g.fillStyle=css('--f'+(i+1))+'33';g.fillRect(xa,0,xb-xa,H-16)}});
+    if(sm)['f1','f2','f3'].forEach(function(k,i){var x3=30+(sm[k]/maxF)*(W-34);g.strokeStyle=css('--f'+(i+1));g.lineWidth=1.5;g.beginPath();g.moveTo(x3,4);g.lineTo(x3,H-16);g.stroke();g.fillStyle=css('--f'+(i+1));g.fillText('F'+(i+1),x3+3,13)});
+  }
+  function drawVow(sm,tg,base){
+    var o=fit($('#cvVow')),g=o.g,W=o.w,H=o.h,mu=css('--muted'),line=css('--line');g.clearRect(0,0,W,H);
+    var x0=34,y0=6,pw=W-x0-6,ph=H-y0-18,F2min=600,F2max=3000,F1min=200,F1max=1000;
+    var X=function(f2){return x0+(1-(f2-F2min)/(F2max-F2min))*pw},Y=function(f1){return y0+((f1-F1min)/(F1max-F1min))*ph};
+    g.font='11px Inter,sans-serif';g.fillStyle=mu;g.strokeStyle=line;g.lineWidth=1;
+    for(var a=1000;a<=3000;a+=500){g.beginPath();g.moveTo(X(a),y0);g.lineTo(X(a),y0+ph);g.stroke();g.fillText(a,X(a)-10,H-4)}
+    for(var b=200;b<=1000;b+=200){g.beginPath();g.moveTo(x0,Y(b));g.lineTo(x0+pw,Y(b));g.stroke();g.fillText(b,2,Y(b)+4)}
+    g.fillText('F2 →',W-40,H-4);
+    var P=pdata(false),p=P.p;
+    VOW.forEach(function(v){
+      var bs=p&&p.baseline[v],ss=latestSession(p,v);
+      if(bs){g.strokeStyle=css('--accent');g.lineWidth=2;g.beginPath();g.arc(X(bs.f2),Y(bs.f1),6,0,7);g.stroke();g.fillStyle=css('--ink');g.fillText('/'+v+'/',X(bs.f2)+8,Y(bs.f1)+4)}
+      if(ss){g.fillStyle=css('--accent');g.beginPath();g.arc(X(ss.f2),Y(ss.f1),5,0,7);g.fill()}
+    });
+    if(tg&&base){var t2=tg.f2?tg.f2[2]:base.f2,t1=tg.f1?tg.f1[2]:base.f1;g.strokeStyle=css('--ok');g.lineWidth=2;g.beginPath();g.moveTo(X(t2)-7,Y(t1));g.lineTo(X(t2)+7,Y(t1));g.moveTo(X(t2),Y(t1)-7);g.lineTo(X(t2),Y(t1)+7);g.stroke()}
+    if(sm){g.fillStyle=css('--f2');g.beginPath();g.arc(X(sm.f2),Y(sm.f1),7,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+  }
+
+  /* ---------- export / imprimir / borrar ---------- */
+  function exportCsv(){
+    var P=pdata(false);if(!P.p){toast(tt('needPatient','Escribe el nombre del paciente.'));return}
+    var rows=[['paciente','fecha','tipo','vocal','F0','F1','F2','F3','fuente']];
+    P.p.captures.forEach(function(c){rows.push([P.n,new Date(c.ts).toISOString(),c.kind,c.vowel,c.f0,c.f1,c.f2,c.f3,c.src||''])});
+    var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='formantes_'+P.n.replace(/[^\w-]+/g,'_')+'.csv';a.click();
+  }
+  function clearPatient(){
+    var P=pdata(false);if(!P.p)return;if(!confirm(tt('confirmClear','¿Borrar todas las capturas de este paciente?')))return;
+    delete P.d.patients[P.n];save(P.d);renderTable();fillPatients();
+  }
+
+  /* ---------- init ---------- */
+  function srcPill(){var m=window.CVAudioSource?window.CVAudioSource.mode():'mic';$('#srcPill').textContent=(m==='display'?'🎧 ':'🎤 ')+(m==='display'?tt('srcPillCall','Audio de la llamada'):tt('srcPillMic','Micrófono'))}
+  document.addEventListener('DOMContentLoaded',function(){
+    fillPatients();vowelBtns();syncGoalUI();renderTable();srcPill();setState(false);
+    $('#btnStart').onclick=start;$('#btnStop').onclick=stop;$('#btnCap').onclick=startCapture;
+    $('#btnCsv').onclick=exportCsv;$('#btnPrint').onclick=function(){window.print()};$('#btnClearP').onclick=clearPatient;
+    $('#goal').onchange=syncGoalUI;$('#vowel').onchange=function(){vowelBtns();renderTable()};$('#patient').onchange=function(){renderTable()};
+    window.addEventListener('cv-audio-source-changed',function(){srcPill();if(running){toast(tt('srcRestart','Cambiaste la fuente: detén e inicia la escucha para aplicarla.'))}});
+    window.addEventListener('cv-lang-changed',function(){setState(running);srcPill();renderTable()});
+    window.addEventListener('resize',function(){});
+    window.addEventListener('beforeunload',function(){if(running)stop()});
+    draw(null,{},null,null);
+  });
+  window.__cvForm={start:start,stop:stop,getTrace:function(){return trace},state:function(){return {running:running}}};
+})();
+</script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+</body>
+</html>

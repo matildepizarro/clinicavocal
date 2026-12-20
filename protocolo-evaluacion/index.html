@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Protocolo de evaluación vocal — CAPE-V, GRBAS, acústica y cuestionarios</title>
+<meta name="description" content="Protocolo estandarizado de evaluación vocal con puntaje automático, medidas acústicas en vivo y comparación entre evaluaciones." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%232f9e6e'/%3E%3Cpath d='M7 12l3 3 7-7' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
+<style>
+  .sl{display:grid;grid-template-columns:150px 1fr 48px 70px;gap:10px;align-items:center;margin:8px 0}
+  .sl input[type=range]{width:100%;accent-color:var(--accent)}
+  .sl .val{font:600 14px "IBM Plex Mono",monospace;text-align:right}
+  @media (max-width:640px){.sl{grid-template-columns:1fr 48px;}.sl .nm{grid-column:1/-1}.sl select{grid-column:1/-1}}
+  .q{display:grid;grid-template-columns:1fr auto;gap:8px 14px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+  .q .opts{display:flex;gap:4px}
+  .q .opts label{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);cursor:pointer;min-width:34px}
+  @media (max-width:640px){.q{grid-template-columns:1fr}}
+  .tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card-2)}
+  .tile h3{margin:0 0 4px}
+  .tile .res{font-size:12.5px;margin-top:8px;line-height:1.55}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:var(--accent)}
+  .readtxt{background:var(--card-2);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.7;margin-top:8px}
+  .tot{font:600 22px "IBM Plex Mono",monospace}
+  .better{color:var(--ok);font-weight:700}.worse{color:var(--warn);font-weight:700}
+  body.print-report .wrap>*:not(#secReport){display:none!important}
+  #secReport .rh{display:none}
+  body.print-report #secReport .rh{display:block}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">📋 Protocolo de evaluación vocal</h1>
+  <p data-i18n="heroSub">Evaluación perceptual (CAPE-V, GRBAS), medidas acústicas en vivo, tiempos máximos de fonación y cuestionarios, con puntaje automático y comparación entre evaluaciones.</p>
+</header>
+
+<section class="card">
+  <h2>🧍 <span data-i18n="s1Title">1. Paciente y objetivos</span></h2>
+  <div class="row">
+    <div class="f" style="flex:2 1 220px"><label class="l" for="patient" data-i18n="lblPatient">Paciente</label><input id="patient" type="text" list="patList" autocomplete="off" data-k="patient" data-i18n-placeholder="phPatient" placeholder="Nombre o ID"><datalist id="patList"></datalist></div>
+    <div class="f"><label class="l" for="date" data-i18n="lblDate">Fecha</label><input id="date" type="date" data-k="date"></div>
+    <div class="f"><label class="l" for="profile" data-i18n="lblProfile">Motivo / perfil</label>
+      <select id="profile" data-k="profile"><option value="fem" data-i18n="pFem">Afirmación de género: voz femenina</option><option value="masc" data-i18n="pMasc">Afirmación de género: voz masculina</option><option value="neutra" data-i18n="pNeutra">Afirmación de género: voz neutra / no binaria</option><option value="disf" data-i18n="pDisf">Disfonía / rehabilitación</option><option value="prof" data-i18n="pProf">Profesional de la voz</option><option value="otro" data-i18n="pOtro">Otro</option></select></div>
+    <div class="f" style="flex:0 1 190px"><label class="l" for="evType" data-i18n="lblEvType">Momento</label>
+      <select id="evType" data-k="evType"><option value="ini" data-i18n="evIni">Evaluación inicial</option><option value="seg" data-i18n="evSeg">Seguimiento</option><option value="alta" data-i18n="evAlta">Alta / final</option></select></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="f" style="flex:2 1 300px"><label class="l" for="goals" data-i18n="lblGoals">Objetivos de la persona (en sus palabras)</label><textarea id="goals" data-k="goals" data-i18n-placeholder="phGoals" placeholder="Qué quiere lograr con su voz, en qué situaciones…"></textarea></div>
+    <div class="f" style="flex:1 1 240px"><label class="l" for="hist" data-i18n="lblHist">Antecedentes relevantes (hormonas, cirugía, ORL…)</label><textarea id="hist" data-k="hist"></textarea></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>👂 <span data-i18n="s2Title">2. Evaluación perceptual</span></h2>
+  <h3>CAPE-V <span class="sm" data-i18n="capeHint">(0 = normal · 100 = máxima alteración; C = constante, I = intermitente)</span></h3>
+  <div id="capeBox"></div>
+  <h3>GRBAS <span class="sm" data-i18n="grbasHint">(0 normal · 1 leve · 2 moderado · 3 severo)</span></h3>
+  <div class="row" id="grbasBox"></div>
+  <h3 data-i18n="genderTitle">Percepción de género de la voz (opcional)</h3>
+  <div class="sl"><span class="nm" data-i18n="genderLbl">Voz percibida</span><input type="range" min="0" max="100" value="50" data-k="genderPerc" id="genderPerc"><span class="val" id="v_genderPerc">—</span><span class="sm" data-i18n="genderEnds">0 masc · 100 fem</span></div>
+  <p class="sm" data-i18n="genderNote">Es una escala del/la evaluador/a para seguimiento. No define la identidad de la persona ni su meta.</p>
+</section>
+
+<section class="card">
+  <h2>🎙️ <span data-i18n="s3Title">3. Medidas acústicas en vivo</span></h2>
+  <div class="live-top row" style="align-items:center;margin-bottom:10px">
+    <button class="btn" id="btnAudio" data-i18n="btnAudioOn">▶ Activar audio</button>
+    <button class="btn ghost" id="btnAudioOff" disabled data-i18n="btnAudioOff">■ Detener audio</button>
+    <span class="pill" id="srcPill">🎤</span><span class="pill" id="audState" data-i18n="stateIdle">Detenido</span>
+    <div style="flex:1 1 140px;max-width:220px"><div class="bar" title="dB"><i id="lvl"></i></div></div>
+    <button class="btn ghost sm" id="btnImport" data-i18n="btnImport">↧ Traer formantes de /a/ desde Resonancia</button>
+  </div>
+  <div class="note" data-i18n="acNote">Usa siempre el mismo micrófono y la misma fuente (micrófono o llamada) entre evaluaciones. Por videollamada la compresión y la supresión de ruido pueden alterar los valores; las medidas de línea base son más confiables con micrófono en un lugar silencioso. CPP y LTAS son aproximaciones (no CPPS de Praat): compáralas solo entre evaluaciones hechas con esta herramienta.</div>
+  <div class="grid2" id="tiles"></div>
+  <div class="readtxt" id="readTxt" hidden></div>
+
+  <h3 style="margin-top:18px" data-i18n="mptTitle">Tiempos máximos de fonación y razón s/z</h3>
+  <div class="grid3" id="mptBox"></div>
+  <p class="sm" id="szOut"></p>
+</section>
+
+<section class="card">
+  <h2>📝 <span data-i18n="s4Title">4. Cuestionarios</span></h2>
+  <h3>VHI-10 <span class="sm" data-i18n="vhiHint">(0 nunca · 1 casi nunca · 2 a veces · 3 casi siempre · 4 siempre)</span></h3>
+  <div id="vhiBox"></div>
+  <p>VHI-10: <span class="tot" id="vhiTot">—</span> <span class="sm">/ 40</span> <span class="sm" id="vhiInt"></span></p>
+  <h3 data-i18n="scoresTitle">Puntajes de cuestionarios con licencia o propios</h3>
+  <div class="row">
+    <div class="f"><label class="l" for="twvq">TWVQ <span class="sm" data-i18n="twvqHint">(total 30–120)</span></label><input id="twvq" type="number" min="30" max="120" data-k="twvq"></div>
+    <div class="f"><label class="l" for="gqS">GENDER-Q Voice Sound <span class="sm">(0–100)</span></label><input id="gqS" type="number" min="0" max="100" data-k="gqSound"></div>
+    <div class="f"><label class="l" for="gqD">GENDER-Q Voice Distress <span class="sm">(0–100)</span></label><input id="gqD" type="number" min="0" max="100" data-k="gqDistress"></div>
+  </div>
+  <p class="sm" data-i18n="licNote">Por derechos de autor no se reproducen los ítems del TWVQ ni del GENDER-Q: aplícalos con su versión oficial e ingresa aquí el puntaje total (el GENDER-Q requiere su tabla de conversión oficial).</p>
+  <h3 data-i18n="selfTitle">Autopercepción rápida (escala propia, no validada)</h3>
+  <div class="sl"><span class="nm" data-i18n="selfCong">Mi voz suena como yo quiero</span><input type="range" min="0" max="10" value="5" data-k="selfCong" id="selfCong"><span class="val" id="v_selfCong">—</span><span class="sm">0–10</span></div>
+  <div class="sl"><span class="nm" data-i18n="selfDist">Malestar que me causa mi voz</span><input type="range" min="0" max="10" value="5" data-k="selfDist" id="selfDist"><span class="val" id="v_selfDist">—</span><span class="sm">0–10</span></div>
+</section>
+
+<section class="card">
+  <h2>🔬 <span data-i18n="s5Title">5. Examen clínico y notas</span></h2>
+  <div class="row">
+    <div class="f" style="flex:1 1 260px"><label class="l" for="exam" data-i18n="lblExam">Laringoestroboscopía / derivación ORL (hallazgos)</label><textarea id="exam" data-k="exam"></textarea></div>
+    <div class="f" style="flex:1 1 260px"><label class="l" for="notes" data-i18n="lblNotes">Notas y plan</label><textarea id="notes" data-k="notes"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="btnSave" data-i18n="btnSave">💾 Guardar evaluación</button>
+    <button class="btn ghost" id="btnNew" data-i18n="btnNew">＋ Nueva evaluación</button>
+    <button class="btn ghost" id="btnReport" data-i18n="btnReport">📄 Ver informe</button>
+    <span class="sm" id="saveMsg"></span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🗂️ <span data-i18n="s6Title">Evaluaciones guardadas y comparación</span></h2>
+  <div class="row">
+    <div class="f" style="flex:1 1 280px"><label class="l" for="cmpSel" data-i18n="lblCmp">Comparar con</label><select id="cmpSel"></select></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnExport" data-i18n="btnExport">⬇ Respaldo JSON</button> <label class="btn ghost sm" style="display:inline-block"><span data-i18n="btnImportJson">⬆ Importar</span><input type="file" id="fileImp" accept="application/json" hidden></label></div>
+  </div>
+  <div class="scroll-x" style="margin-top:10px"><table class="t" id="histTable"></table></div>
+</section>
+
+<section class="card" id="secReport">
+  <div class="rh"><h2 id="rTitle"></h2></div>
+  <h2>📄 <span data-i18n="reportTitle">Informe de evaluación</span></h2>
+  <div id="report"><p class="sm" data-i18n="reportEmpty">Guarda o carga una evaluación y presiona "Ver informe".</p></div>
+  <div class="noprint row" style="margin-top:10px"><button class="btn" id="btnPrint" data-i18n="btnPrint">🖨️ Imprimir / guardar PDF</button></div>
+</section>
+</div>
+
+<script src="../assets/formant-engine.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var tt=function(k,fb){var v=window.CV_I18N?window.CV_I18N.t(k):k;return (v&&v!==k)?v:(fb||k)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var STORE='cv-protocolo-v1';
+  var CAPE=['sev','asp','sop','ten','pitch','loud'], GR=['g','r','b','a','s'];
+  var TASKS=[{k:'a',secs:5},{k:'read',secs:45},{k:'spont',secs:40},{k:'range',secs:12}];
+  var MPT=['a','s','z'];
+
+  function blank(){return {id:Date.now(),patient:'',date:new Date().toISOString().slice(0,10),profile:'fem',evType:'ini',goals:'',hist:'',capeV:{},capeF:{},grbas:{},genderPerc:null,ac:{},mpt:{a:[],s:[],z:[]},vhi:new Array(10).fill(null),twvq:null,gqSound:null,gqDistress:null,selfCong:null,selfDist:null,exam:'',notes:''}}
+  var ev=blank(), saved=false;
+  function all(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){return []}}
+  function putAll(a){try{localStorage.setItem(STORE,JSON.stringify(a))}catch(e){toast(tt('errStore','No se pudo guardar'))}}
+  function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3000)}
+  function getP(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
+  function setP(o,p,v){var ks=p.split('.'),last=ks.pop(),t=ks.reduce(function(a,k){return a[k]=a[k]||{}},o);t[last]=v}
+
+  /* ---------- construcción del formulario ---------- */
+  function buildStatic(){
+    $('#capeBox').innerHTML=CAPE.map(function(k){return '<div class="sl"><span class="nm">'+tt('cape_'+k)+'</span><input type="range" min="0" max="100" value="0" id="cv_'+k+'" data-cape="'+k+'"><span class="val" id="vv_'+k+'">—</span><select data-capef="'+k+'"><option value="">—</option><option value="C">C</option><option value="I">I</option></select></div>'}).join('');
+    $('#grbasBox').innerHTML=GR.map(function(k){return '<div class="f" style="flex:0 1 110px"><label class="l">'+k.toUpperCase()+' — '+tt('gr_'+k)+'</label><select data-gr="'+k+'"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option></select></div>'}).join('');
+    var items=window.CV_VHI?window.CV_VHI:[];
+    $('#vhiBox').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(function(i){return '<div class="q"><span>'+(i+1)+'. '+esc(tt('vhi'+i))+'</span><span class="opts">'+[0,1,2,3,4].map(function(n){return '<label><input type="radio" name="vhi'+i+'" value="'+n+'" data-vhi="'+i+'">'+n+'</label>'}).join('')+'</span></div>'}).join('');
+    $('#tiles').innerHTML=TASKS.map(function(t){return '<div class="tile" id="tile_'+t.k+'"><h3>'+tt('task_'+t.k)+'</h3><div class="sm">'+tt('taskd_'+t.k)+' ('+t.secs+' s)</div><div class="row" style="margin-top:8px"><button class="btn sm" data-cap="'+t.k+'">⏺ '+tt('btnCapture')+'</button><button class="btn ghost sm" data-stopcap="'+t.k+'" hidden>■ '+tt('btnStopCap')+'</button><button class="btn ghost sm" data-delcap="'+t.k+'" hidden>🗑️</button></div><div class="bar"><i></i></div><div class="res"></div></div>'}).join('');
+    $('#mptBox').innerHTML=MPT.map(function(k){return '<div class="tile"><h3>'+tt('mpt_'+k)+'</h3><div class="row"><button class="btn sm" data-mpt="'+k+'">▶ '+tt('mptStart')+'</button><button class="btn ghost sm" data-mptdel="'+k+'">'+tt('mptClear')+'</button></div><div class="res" id="mptres_'+k+'"></div></div>'}).join('');
+    $('#readTxt').textContent=tt('readText');
+  }
+  function bindForm(){
+    document.querySelectorAll('[data-k]').forEach(function(el){
+      el.addEventListener('input',function(){var v=el.type==='number'||el.type==='range'?(el.value===''?null:parseFloat(el.value)):el.value;setP(ev,el.dataset.k,v);dirty();derived();if(el.dataset.k==='patient')refreshHist()});
+      el.addEventListener('change',function(){if(el.dataset.k==='patient')refreshHist()});
+    });
+    document.querySelectorAll('[data-cape]').forEach(function(el){el.addEventListener('input',function(){ev.capeV[el.dataset.cape]=parseFloat(el.value);$('#vv_'+el.dataset.cape).textContent=el.value;dirty()})});
+    document.querySelectorAll('[data-capef]').forEach(function(el){el.addEventListener('change',function(){ev.capeF[el.dataset.capef]=el.value;dirty()})});
+    document.querySelectorAll('[data-gr]').forEach(function(el){el.addEventListener('change',function(){ev.grbas[el.dataset.gr]=el.value===''?null:parseInt(el.value,10);dirty()})});
+    document.querySelectorAll('[data-vhi]').forEach(function(el){el.addEventListener('change',function(){ev.vhi[+el.dataset.vhi]=parseInt(el.value,10);dirty();derived()})});
+    $('#tiles').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.cap)startCap(b.dataset.cap);if(b.dataset.stopcap)endCap(true);if(b.dataset.delcap){delete ev.ac[b.dataset.delcap];dirty();renderTiles()}});
+    $('#mptBox').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.mpt)toggleMpt(b);if(b.dataset.mptdel){ev.mpt[b.dataset.mptdel]=[];dirty();renderMpt()}});
+  }
+  function fillForm(){
+    document.querySelectorAll('[data-k]').forEach(function(el){var v=getP(ev,el.dataset.k);el.value=v==null?(el.type==='range'?el.defaultValue:''):v});
+    CAPE.forEach(function(k){var v=ev.capeV[k];$('#cv_'+k).value=v==null?0:v;$('#vv_'+k).textContent=v==null?'—':v;document.querySelector('[data-capef="'+k+'"]').value=ev.capeF[k]||''});
+    GR.forEach(function(k){document.querySelector('[data-gr="'+k+'"]').value=ev.grbas[k]==null?'':ev.grbas[k]});
+    document.querySelectorAll('[data-vhi]').forEach(function(el){el.checked=(ev.vhi[+el.dataset.vhi]===parseInt(el.value,10))});
+    renderTiles();renderMpt();derived();
+  }
+  function dirty(){saved=false;$('#saveMsg').textContent=''}
+
+  /* ---------- derivados ---------- */
+  function vhiTotal(e){var a=e.vhi||[];return a.every(function(v){return v!=null})?a.reduce(function(s,v){return s+v},0):null}
+  function maxOf(a){return a&&a.length?Math.max.apply(null,a):null}
+  function szRatio(e){var s=maxOf(e.mpt&&e.mpt.s),z=maxOf(e.mpt&&e.mpt.z);return (s&&z)?s/z:null}
+  function derived(){
+    var t=vhiTotal(ev);$('#vhiTot').textContent=t==null?'—':t;
+    $('#vhiInt').textContent=t==null?'':(t>11?tt('vhiHigh'):tt('vhiLow'));
+    ['genderPerc','selfCong','selfDist'].forEach(function(k){var el=$('#'+k);if(el)$('#v_'+k).textContent=(ev[k]==null?'—':ev[k])});
+    var r=szRatio(ev);$('#szOut').textContent=r?(tt('szLbl')+': '+r.toFixed(2)+' ('+tt('szMax')+')'):'';
+  }
+
+  /* ---------- audio / capturas ---------- */
+  var ctx=null,stream=null,node=null,timer=null,buf=new Float32Array(2048),eng=CVFormant.createAnalyzer({minDb:-60}),cap=null;
+  async function audioOn(){
+    if(ctx)return;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){toast(tt('errMic')+(e&&e.message||e));return}
+    ctx=new (window.AudioContext||window.webkitAudioContext)();var s=ctx.createMediaStreamSource(stream);node=ctx.createAnalyser();node.fftSize=2048;node.smoothingTimeConstant=0;s.connect(node);
+    timer=setInterval(tick,40);$('#btnAudio').disabled=true;$('#btnAudioOff').disabled=false;$('#audState').className='pill on';$('#audState').textContent=tt('stateOn');
+  }
+  function audioOff(){endCap(false);clearInterval(timer);try{stream&&stream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{ctx&&ctx.close()}catch(e){}ctx=stream=node=null;$('#btnAudio').disabled=false;$('#btnAudioOff').disabled=true;$('#audState').className='pill';$('#audState').textContent=tt('stateIdle');$('#lvl').style.width='0'}
+  function tick(){
+    if(!node)return;node.getFloatTimeDomainData(buf);var r=eng.analyze(buf,ctx.sampleRate);
+    $('#lvl').style.width=Math.max(0,Math.min(100,(r.db+70)*100/60))+'%';
+    if(cap){var now=performance.now();cap.acc.add(r);if(r.voiced)cap.f0.push(r.f0);var el=now-cap.t0,tile=$('#tile_'+cap.k);tile.querySelector('.bar i').style.width=Math.min(100,100*el/(cap.secs*1000))+'%';if(el>=cap.secs*1000)endCap(true)}
+  }
+  function startCap(k){
+    if(!ctx){toast(tt('needAudio'));return}if(cap)return;
+    var t=TASKS.filter(function(x){return x.k===k})[0];cap={k:k,secs:t.secs,acc:CVFormant.createAccumulator(),f0:[],t0:performance.now()};
+    var tile=$('#tile_'+k);tile.querySelector('[data-cap]').hidden=true;tile.querySelector('[data-stopcap]').hidden=false;
+    if(k==='read')$('#readTxt').hidden=false;
+  }
+  function endCap(keep){
+    if(!cap)return;var c=cap;cap=null;var tile=$('#tile_'+c.k);tile.querySelector('.bar i').style.width='0';
+    if(c.k==='read')$('#readTxt').hidden=true;
+    if(keep){
+      var s=c.acc.stats(),r=function(v,d){return isFinite(v)?Math.round(v*Math.pow(10,d))/Math.pow(10,d):null};
+      if(s.voicedFrames<25){toast(tt('capFail'))}
+      else{
+        var o={f0Mean:r(s.f0Mean,1),f0Median:r(s.f0Median,1),f0Sd:r(s.f0Sd,1),f0SdSt:r(s.f0SdSt,2),f0RangeSt:r(s.f0RangeSt,1),voicedPct:r(s.voicedPct,0),cpp:r(s.cpp,1),alpha:r(s.alphaRatio,1),slope:r(s.ltasSlope,2),db:r(s.dbMean,0),ts:Date.now()};
+        if(c.k==='a'){o.f1=r(s.f1,0);o.f2=r(s.f2,0);o.f3=r(s.f3,0)}
+        if(c.k==='range'){var f=c.f0.slice().sort(function(a,b){return a-b});if(f.length>20){var lo=f[Math.floor(f.length*0.02)],hi=f[Math.min(f.length-1,Math.floor(f.length*0.98))];o.lowHz=r(lo,0);o.highHz=r(hi,0);o.spanSt=r(12*Math.log2(hi/lo),1)}}
+        ev.ac[c.k]=o;dirty();
+      }
+    }
+    renderTiles();
+  }
+  function fmt(v,u){return v==null?'—':v+(u||'')}
+  function renderTiles(){
+    TASKS.forEach(function(t){
+      var tile=$('#tile_'+t.k),d=ev.ac[t.k],res=tile.querySelector('.res');
+      tile.querySelector('[data-cap]').hidden=!!cap&&cap.k===t.k;tile.querySelector('[data-stopcap]').hidden=!(cap&&cap.k===t.k);tile.querySelector('[data-delcap]').hidden=!d;
+      if(!d){res.innerHTML='';return}
+      var h='';
+      if(t.k==='range')h+='<b>'+fmt(d.lowHz,' Hz')+' ('+CVFormant.hzToNote(d.lowHz)+') → '+fmt(d.highHz,' Hz')+' ('+CVFormant.hzToNote(d.highHz)+')</b> · '+fmt(d.spanSt,' st')+'<br>';
+      else{h+='F0 '+fmt(d.f0Mean,' Hz')+' ('+CVFormant.hzToNote(d.f0Mean)+') · SD '+fmt(d.f0SdSt,' st')+' · '+tt('lblRange')+' '+fmt(d.f0RangeSt,' st')+'<br>';}
+      if(t.k==='a')h+='F1 '+fmt(d.f1)+' · F2 '+fmt(d.f2)+' · F3 '+fmt(d.f3)+' Hz<br>';
+      if(t.k!=='range')h+='CPP '+fmt(d.cpp,' dB')+' · α '+fmt(d.alpha,' dB')+' · '+tt('lblSlope')+' '+fmt(d.slope,' dB/kHz')+' · '+tt('lblVoiced')+' '+fmt(d.voicedPct,'%');
+      res.innerHTML=h;
+    });
+  }
+  var mptT=null;
+  function toggleMpt(b){
+    var k=b.dataset.mpt;
+    if(mptT){var sec=(performance.now()-mptT.t0)/1000;clearInterval(mptT.iv);var kk=mptT.k;mptT=null;ev.mpt[kk].push(Math.round(sec*10)/10);dirty();renderMpt();derived();return}
+    mptT={k:k,t0:performance.now()};b.textContent='■ '+tt('mptStop');
+    mptT.iv=setInterval(function(){b.textContent='■ '+((performance.now()-mptT.t0)/1000).toFixed(1)+' s'},100);
+  }
+  function renderMpt(){
+    MPT.forEach(function(k){
+      var a=ev.mpt[k]||[];$('#mptres_'+k).innerHTML=a.length?(a.map(function(v){return v.toFixed(1)}).join(' · ')+' s<br><b>'+tt('mptBest')+' '+maxOf(a).toFixed(1)+' s</b>'):'';
+      var b=document.querySelector('[data-mpt="'+k+'"]');if(b&&!(mptT&&mptT.k===k))b.textContent='▶ '+tt('mptStart');
+    });
+  }
+
+  /* ---------- métricas (comparación / informe) ---------- */
+  function M(id,label,get,dir,dec){return {id:id,label:label,get:get,dir:dir||0,dec:dec==null?1:dec}}
+  function metrics(){
+    var L=function(k){return tt(k)},a=function(e,k,f){return e.ac&&e.ac[k]?e.ac[k][f]:null};
+    var m=[];
+    CAPE.forEach(function(k){m.push(M('cape'+k,'CAPE-V · '+L('cape_'+k),function(e){return e.capeV&&e.capeV[k]!=null?e.capeV[k]:null},-1,0))});
+    GR.forEach(function(k){m.push(M('gr'+k,'GRBAS · '+k.toUpperCase(),function(e){return e.grbas&&e.grbas[k]!=null?e.grbas[k]:null},-1,0))});
+    m.push(M('gender',L('genderLbl'),function(e){return e.genderPerc},0,0));
+    m.push(M('a_f0','/a/ F0 (Hz)',function(e){return a(e,'a','f0Mean')},0,1));
+    m.push(M('a_f1','/a/ F1 (Hz)',function(e){return a(e,'a','f1')},0,0));
+    m.push(M('a_f2','/a/ F2 (Hz)',function(e){return a(e,'a','f2')},0,0));
+    m.push(M('a_f3','/a/ F3 (Hz)',function(e){return a(e,'a','f3')},0,0));
+    m.push(M('a_cpp','/a/ CPP (dB)',function(e){return a(e,'a','cpp')},1,1));
+    ['read','spont'].forEach(function(k){
+      var n=L('task_'+k);
+      m.push(M(k+'_f0',n+' · F0 (Hz)',function(e){return a(e,k,'f0Mean')},0,1));
+      m.push(M(k+'_rng',n+' · '+L('lblRange')+' (st)',function(e){return a(e,k,'f0RangeSt')},0,1));
+      m.push(M(k+'_alpha',n+' · α (dB)',function(e){return a(e,k,'alpha')},0,1));
+      m.push(M(k+'_slope',n+' · '+L('lblSlope')+' (dB/kHz)',function(e){return a(e,k,'slope')},0,2));
+      m.push(M(k+'_cpp',n+' · CPP (dB)',function(e){return a(e,k,'cpp')},1,1));
+    });
+    m.push(M('r_lo',L('task_range')+' · '+L('lblLow')+' (Hz)',function(e){return a(e,'range','lowHz')},0,0));
+    m.push(M('r_hi',L('task_range')+' · '+L('lblHigh')+' (Hz)',function(e){return a(e,'range','highHz')},0,0));
+    m.push(M('r_span',L('task_range')+' · '+L('lblSpan')+' (st)',function(e){return a(e,'range','spanSt')},1,1));
+    m.push(M('mpt_a','MPT /a/ (s)',function(e){return maxOf(e.mpt&&e.mpt.a)},1,1));
+    m.push(M('mpt_s','MPT /s/ (s)',function(e){return maxOf(e.mpt&&e.mpt.s)},0,1));
+    m.push(M('mpt_z','MPT /z/ (s)',function(e){return maxOf(e.mpt&&e.mpt.z)},0,1));
+    m.push(M('sz','s/z',szRatio,0,2));
+    m.push(M('vhi','VHI-10',vhiTotal,-1,0));
+    m.push(M('twvq','TWVQ',function(e){return e.twvq},-1,0));
+    m.push(M('gqs','GENDER-Q Voice Sound',function(e){return e.gqSound},0,0));
+    m.push(M('gqd','GENDER-Q Voice Distress',function(e){return e.gqDistress},0,0));
+    m.push(M('sc',L('selfCong'),function(e){return e.selfCong},1,0));
+    m.push(M('sd',L('selfDist'),function(e){return e.selfDist},-1,0));
+    return m;
+  }
+  function f(v,d){return v==null?'—':(Math.round(v*Math.pow(10,d))/Math.pow(10,d))}
+  function cmpTable(cur,prev,onlyData){
+    var h='<table class="t"><thead><tr><th>'+tt('thMetric')+'</th>'+(prev?'<th>'+esc(prev.date)+'</th>':'')+'<th>'+esc(cur.date)+'</th>'+(prev?'<th>Δ</th>':'')+'</tr></thead><tbody>';
+    metrics().forEach(function(m){
+      var c=m.get(cur),p=prev?m.get(prev):null;if(c==null&&p==null&&onlyData)return;if(c==null&&!prev)return;
+      var d='',cls='';
+      if(prev&&c!=null&&p!=null){var x=c-p;d=(x>0?'+':'')+f(x,m.dec);if(m.dir&&x!==0)cls=(x*m.dir>0)?'better':'worse'}
+      h+='<tr><td>'+esc(m.label)+'</td>'+(prev?'<td>'+f(p,m.dec)+'</td>':'')+'<td>'+f(c,m.dec)+'</td>'+(prev?'<td class="'+cls+'">'+d+'</td>':'')+'</tr>';
+    });
+    return h+'</tbody></table>';
+  }
+
+  /* ---------- guardado / historial ---------- */
+  function curKey(){return ev.patient.trim()}
+  function patientEvals(){var n=curKey();return all().filter(function(e){return e.patient===n}).sort(function(a,b){return (a.date+a.id).localeCompare(b.date+b.id)})}
+  function fillPatients(){
+    var names={};all().forEach(function(e){names[e.patient]=1});try{JSON.parse(localStorage.getItem('sesiones_rosa_v1')||'[]').forEach(function(s){if(s.participantId)names[s.participantId]=1})}catch(e){}
+    $('#patList').innerHTML=Object.keys(names).sort().map(function(n){return '<option value="'+esc(n)+'">'}).join('');
+  }
+  function save(){
+    if(!curKey()){toast(tt('needPatient'));$('#patient').focus();return}
+    var a=all(),i=a.findIndex(function(e){return e.id===ev.id});var copy=JSON.parse(JSON.stringify(ev));
+    if(i>=0)a[i]=copy;else a.push(copy);putAll(a);saved=true;$('#saveMsg').textContent='✔ '+tt('savedMsg');fillPatients();refreshHist();
+  }
+  function refreshHist(){
+    var list=patientEvals(),others=list.filter(function(e){return e.id!==ev.id});
+    var sel=$('#cmpSel'),prevVal=sel.value;
+    sel.innerHTML='<option value="">'+tt('cmpNone')+'</option>'+others.slice().reverse().map(function(e){return '<option value="'+e.id+'">'+esc(e.date)+' · '+tt('ev'+cap1(e.evType))+'</option>'}).join('');
+    if(prevVal&&Array.from(sel.options).some(function(o){return o.value===prevVal}))sel.value=prevVal;
+    else if(others.length)sel.value=String(others[others.length-1].id);
+    var h='<thead><tr><th>'+tt('thDate')+'</th><th>'+tt('lblEvType')+'</th><th>VHI-10</th><th>CAPE-V G</th><th></th></tr></thead><tbody>';
+    list.slice().reverse().forEach(function(e){h+='<tr><td>'+esc(e.date)+'</td><td>'+tt('ev'+cap1(e.evType))+'</td><td>'+f(vhiTotal(e),0)+'</td><td>'+f(e.capeV&&e.capeV.sev,0)+'</td><td style="white-space:nowrap"><button class="btn ghost sm" data-load="'+e.id+'">'+tt('btnLoad')+'</button> <button class="btn ghost sm" data-del="'+e.id+'">🗑️</button></td></tr>'});
+    $('#histTable').innerHTML=list.length?h+'</tbody>':'<tr><td class="sm">'+tt('histEmpty')+'</td></tr>';
+  }
+  function cap1(s){s=s||'ini';return s.charAt(0).toUpperCase()+s.slice(1)}
+  function report(){
+    if(!curKey()){toast(tt('needPatient'));return}
+    var prev=null,id=$('#cmpSel').value;if(id)prev=all().filter(function(e){return String(e.id)===id})[0]||null;
+    $('#rTitle').textContent=tt('reportTitle')+' — '+ev.patient+' ('+ev.date+')';
+    var h='<p><b>'+esc(ev.patient)+'</b> · '+esc(ev.date)+' · '+tt('ev'+cap1(ev.evType))+' · '+tt('p'+cap1(ev.profile))+'</p>';
+    if(ev.goals)h+='<p><b>'+tt('lblGoals')+':</b> '+esc(ev.goals).replace(/\n/g,'<br>')+'</p>';
+    if(ev.hist)h+='<p><b>'+tt('lblHist')+':</b> '+esc(ev.hist).replace(/\n/g,'<br>')+'</p>';
+    h+='<div class="scroll-x">'+cmpTable(ev,prev,true)+'</div>';
+    if(ev.exam)h+='<p><b>'+tt('lblExam')+':</b> '+esc(ev.exam).replace(/\n/g,'<br>')+'</p>';
+    if(ev.notes)h+='<p><b>'+tt('lblNotes')+':</b> '+esc(ev.notes).replace(/\n/g,'<br>')+'</p>';
+    h+='<p class="sm">'+tt('reportFoot')+'</p>';
+    $('#report').innerHTML=h;$('#secReport').scrollIntoView({behavior:'smooth'});
+  }
+  function newEval(){if(!saved&&!confirm(tt('confirmNew')))return;var p=ev.patient;ev=blank();ev.patient=p;saved=false;fillForm();refreshHist()}
+  function importFormants(){
+    var n=curKey();if(!n){toast(tt('needPatient'));return}
+    try{var d=JSON.parse(localStorage.getItem('cv-formantes-v1')||'{}'),b=d.patients&&d.patients[n]&&d.patients[n].baseline&&d.patients[n].baseline.a;
+      var sess=null;if(d.patients&&d.patients[n]){d.patients[n].captures.forEach(function(c){if(c.vowel==='a'&&c.kind==='session')sess=c})}
+      var src=sess||b;if(!src){toast(tt('impNone'));return}
+      ev.ac.a=ev.ac.a||{};ev.ac.a.f1=src.f1;ev.ac.a.f2=src.f2;ev.ac.a.f3=src.f3;if(ev.ac.a.f0Mean==null)ev.ac.a.f0Mean=src.f0;dirty();renderTiles();toast('✔ '+tt('impOk'));
+    }catch(e){toast(tt('impNone'))}
+  }
+  function srcPill(){var m=window.CVAudioSource?window.CVAudioSource.mode():'mic';$('#srcPill').textContent=(m==='display'?'🎧 '+tt('srcPillCall'):'🎤 '+tt('srcPillMic'))}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    buildStatic();bindForm();fillForm();fillPatients();refreshHist();srcPill();
+    $('#btnAudio').onclick=audioOn;$('#btnAudioOff').onclick=audioOff;$('#btnSave').onclick=save;$('#btnNew').onclick=newEval;$('#btnReport').onclick=report;$('#btnImport').onclick=importFormants;
+    $('#btnPrint').onclick=function(){document.body.classList.add('print-report');window.print();setTimeout(function(){document.body.classList.remove('print-report')},500)};
+    $('#cmpSel').onchange=function(){};
+    $('#histTable').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+      if(b.dataset.load){var x=all().filter(function(e){return String(e.id)===b.dataset.load})[0];if(x){ev=JSON.parse(JSON.stringify(x));ev.vhi=ev.vhi||new Array(10).fill(null);ev.mpt=ev.mpt||{a:[],s:[],z:[]};saved=true;fillForm();refreshHist();window.scrollTo({top:0,behavior:'smooth'})}}
+      if(b.dataset.del&&confirm(tt('confirmDel'))){putAll(all().filter(function(e){return String(e.id)!==b.dataset.del}));refreshHist();fillPatients()}});
+    $('#btnExport').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all(),null,2)],{type:'application/json'}));a.download='protocolo-evaluaciones.json';a.click()};
+    $('#fileImp').onchange=function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{var inc=JSON.parse(r.result);if(!Array.isArray(inc))throw 0;var a=all(),ids={};a.forEach(function(x){ids[x.id]=1});inc.forEach(function(x){if(x&&x.id&&!ids[x.id])a.push(x)});putAll(a);fillPatients();refreshHist();toast('✔ '+tt('importedOk'))}catch(err){toast(tt('importBad'))}};r.readAsText(fl)};
+    window.addEventListener('cv-audio-source-changed',function(){srcPill();if(ctx)toast(tt('srcRestart'))});
+    window.addEventListener('cv-lang-changed',function(){var snap=JSON.parse(JSON.stringify(ev));buildStatic();ev=snap;fillForm();refreshHist();srcPill()});
+    window.addEventListener('beforeunload',function(){if(ctx)audioOff()});
+  });
+  window.__cvProto={get ev(){return ev},save:save,metrics:metrics};
+})();
+</script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+</body>
+</html>

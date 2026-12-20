@@ -187,3 +187,9 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 - `login.html` + `assets/auth-gate.js`: el guardián es el primer `<script>` del `<head>` de las 16 páginas; sin sesión redirige a `login.html`. `piano-en-vivo/sala.html` queda abierta a propósito (pacientes).
 - Credenciales verificadas con PBKDF2-SHA256 (150.000 iteraciones); no hay texto plano en el código. Para cambiarlas: recalcular el hash con la misma sal y reemplazar `HASH` en `assets/auth-gate.js` y `SALT`/`ITER` en `login.html` si cambian.
 - Limitación: es un control en el navegador (sitio estático). Disuade, pero no reemplaza un acceso protegido por servidor.
+
+## Resonancia en vivo y Protocolo de evaluación (dic 2026)
+- `assets/formant-engine.js`: motor compartido (YIN + LPC por raíces para F1–F3, CPP aproximado, LTAS/α-ratio/pendiente, acumulador de capturas). Verificado con vocales sintéticas (error ≈ 5 %, ~1 ms por cuadro).
+- `resonancia-formantes/`: biofeedback de formantes con metas relativas a la línea base de cada paciente, espectro LPC, espacio vocálico y captura de vocales; acepta la fuente 🎧 (audio de llamada).
+- `protocolo-evaluacion/`: CAPE-V, GRBAS, acústica en vivo, MPT y s/z, VHI-10, puntajes TWVQ/GENDER-Q (solo total; no se reproducen ítems con licencia), comparación entre evaluaciones e informe imprimible.
+- `assets/lab.css`: estilos comunes de ambas herramientas.
