@@ -193,3 +193,6 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 - `resonancia-formantes/`: biofeedback de formantes con metas relativas a la línea base de cada paciente, espectro LPC, espacio vocálico y captura de vocales; acepta la fuente 🎧 (audio de llamada).
 - `protocolo-evaluacion/`: CAPE-V, GRBAS, acústica en vivo, MPT y s/z, VHI-10, puntajes TWVQ/GENDER-Q (solo total; no se reproducen ítems con licencia), comparación entre evaluaciones e informe imprimible.
 - `assets/lab.css`: estilos comunes de ambas herramientas.
+
+- `ruta-afirmativa/`: ruta de 12 sesiones + 3 refuerzos (1, 3 y 6 meses) para voz femenina, masculina y neutra, con agenda, tareas, registro por sesión, criterios de avance, cuidados, carga a la bitácora y gráfico de evolución (`cv-ruta-v1`). Basada en literatura hasta dic. 2026; el punto de control de la sesión 4 es una heurística propuesta.
+- `resonancia-formantes/`: barra fija inferior «Analizar» con avance automático a la siguiente vocal.

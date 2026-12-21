@@ -1612,6 +1612,7 @@ async function repeatSession(idx){
   }
 }
 document.addEventListener('DOMContentLoaded', ()=>{ renderTplSelect(); });
+document.addEventListener('DOMContentLoaded', ()=>{ try{ const raw=localStorage.getItem('cv-bitacora-prefill'); if(!raw) return; localStorage.removeItem('cv-bitacora-prefill'); const p=JSON.parse(raw); const a=document.getElementById('participantId'), f=document.getElementById('focusText'); if(a&&p.patient){a.value=p.patient; a.dispatchEvent(new Event('input',{bubbles:true})); a.dispatchEvent(new Event('change',{bubbles:true}));} if(f&&p.focus){f.value=p.focus; f.dispatchEvent(new Event('input',{bubbles:true}));} }catch(e){} });
 window.addEventListener('cv-lang-changed', ()=>{ renderTplSelect(); });
 
 

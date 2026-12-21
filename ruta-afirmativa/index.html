@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Ruta de acompañamiento vocal afirmativo — sesión a sesión</title>
+<meta name="description" content="Programa de 12 sesiones más refuerzos para acompañamiento vocal afirmativo, con qué hacer y qué registrar en cada sesión." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%239b7bd9'/%3E%3Cpath d='M5 17l4-5 3 3 6-8' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<script src="data.js?v=1"></script>
+<style>
+  .tl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+  .chip{min-width:46px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer;position:relative}
+  .chip.cur{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
+  .chip.done{background:color-mix(in srgb,var(--ok) 16%,var(--card));border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+  .chip.done::after{content:"✓";position:absolute;top:-6px;right:-4px;font-size:11px;background:var(--ok);color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px}
+  .chip.m{border-style:dashed}
+  .ph{font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+  .ag{display:grid;grid-template-columns:54px 1fr;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ag .mm{font:600 15px "IBM Plex Mono",monospace;color:var(--accent)}
+  .ag .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .ag a.btn{text-decoration:none;display:inline-block}
+  .exs{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+  .core{background:var(--card-2);border-left:4px solid var(--accent);border-radius:10px;padding:8px 12px;margin-top:6px}
+  .care{background:color-mix(in srgb,var(--warn) 10%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-radius:12px;padding:10px 14px;font-size:13px}
+  .care li{margin:4px 0}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .fgrid .span2{grid-column:1/-1}
+  .ck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
+  .ck input{margin-top:4px;accent-color:var(--accent)}
+  .langnote{font-size:12px;color:var(--muted);background:var(--card-2);border-radius:8px;padding:6px 10px;margin-bottom:10px}
+  .ref{margin:8px 0;font-size:13px}
+  .ref a{color:var(--accent);font-weight:600;word-break:break-word}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">🧭 Ruta de acompañamiento vocal afirmativo</h1>
+  <p data-i18n="heroSub">Doce sesiones y tres refuerzos, con qué hacer y qué registrar en cada una, basados en la literatura hasta diciembre de 2026. Para voz femenina, masculina y neutra / no binaria, siempre con metas individuales.</p>
+</header>
+<div class="langnote" id="langNote" hidden data-i18n="langNote">El contenido clínico de las sesiones está en español.</div>
+
+<section class="card">
+  <h2>🧍 <span data-i18n="s1Title">Paciente y ruta</span></h2>
+  <div class="row">
+    <div class="f" style="flex:2 1 220px"><label class="l" for="patient" data-i18n="lblPatient">Paciente</label><input id="patient" type="text" list="patList" autocomplete="off" data-i18n-placeholder="phPatient" placeholder="Nombre o ID"><datalist id="patList"></datalist></div>
+    <div class="f"><label class="l" for="track" data-i18n="lblTrack">Ruta</label>
+      <select id="track"><option value="fem" data-i18n="tFem">Voz femenina</option><option value="masc" data-i18n="tMasc">Voz masculina</option><option value="neutra" data-i18n="tNeutra">Voz neutra / no binaria</option></select></div>
+    <div class="f"><label class="l" for="startDate" data-i18n="lblStart">Inicio</label><input id="startDate" type="date"></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnOpen" data-i18n="btnOpen">Abrir ruta</button></div>
+  </div>
+  <div class="note" data-i18n="schedNote">Formato habitual: 1 sesión semanal de 45 min durante 12 semanas; también se han descrito programas intensivos (3 por semana durante 4 semanas) y por telepráctica. Adapta el ritmo a la persona.</div>
+  <div class="ph" data-i18n="lblProgress">Progreso</div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section class="card" id="sesCard" hidden>
+  <div class="ph" id="sPhase"></div>
+  <h2 id="sTitle" style="margin-top:2px"></h2>
+  <h3 data-i18n="hGoals">🎯 Objetivos</h3><ul id="sGoals" style="margin:0;padding-left:20px"></ul>
+  <h3 id="hAgenda"></h3><div id="sAgenda"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="btnBit" data-i18n="btnBit">📥 Cargar los ejercicios en la bitácora</button><span class="sm" id="bitMsg"></span></div>
+  <h3 data-i18n="hTrack">💬 Según la ruta</h3><div class="core" id="sTrack"></div>
+  <h3 data-i18n="hHome">🏠 Práctica en casa</h3><ul id="sHome" style="margin:0;padding-left:20px"></ul>
+  <h3 data-i18n="hRec">📝 Qué registrar hoy</h3><div class="fgrid" id="sRec"></div>
+  <h3 data-i18n="hAdv">✅ Para pasar a la siguiente sesión</h3><div id="sAdv"></div>
+  <h3 data-i18n="hCare">⚠️ Cuidados</h3><div class="care" id="sCare"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn ghost" id="btnPrev" data-i18n="btnPrev">← Anterior</button>
+    <button class="btn" id="btnDone" data-i18n="btnDone">✔ Marcar sesión como realizada</button>
+    <button class="btn ghost" id="btnNext" data-i18n="btnNext">Siguiente →</button>
+    <span class="sm" id="saveMsg"></span>
+  </div>
+</section>
+
+<section class="card" id="progCard" hidden>
+  <h2>📈 <span data-i18n="progTitle">Evolución sesión a sesión</span></h2>
+  <div class="row"><div class="f" style="flex:0 1 320px"><label class="l" for="metric" data-i18n="lblMetric">Medida</label><select id="metric"></select></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnExport" data-i18n="btnExport">⬇ Respaldo JSON</button> <button class="btn ghost sm" id="btnPrint" data-i18n="btnPrint">🖨️ Imprimir</button></div></div>
+  <canvas id="cvProg" height="220" style="margin-top:10px" aria-label="Gráfico de evolución"></canvas>
+  <div class="scroll-x" style="margin-top:10px"><table class="t" id="progTable"></table></div>
+</section>
+
+<section class="card">
+  <h2>📚 <span data-i18n="refTitle">Evidencia y fuentes</span></h2>
+  <div class="note" data-i18n="refNote">Esta ruta es una propuesta de trabajo, no una guía oficial. La evidencia en voz afirmativa de género es sobre todo de estudios pequeños, series de casos y consensos de expertos; hay menos para hombres trans y personas no binarias. Úsala con tu criterio clínico y con las metas de cada persona.</div>
+  <div id="refs"></div>
+</section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var R=window.CV_RUTA,$=function(s){return document.querySelector(s)};
+  var tt=function(k,fb){var v=window.CV_I18N?window.CV_I18N.t(k):k;return (v&&v!==k)?v:(fb||k)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var STORE='cv-ruta-v1',cur=null,name='',prog=null;
+  function load(){try{return JSON.parse(localStorage.getItem(STORE)||'{"patients":{}}')}catch(e){return {patients:{}}}}
+  function persist(d){try{localStorage.setItem(STORE,JSON.stringify(d))}catch(e){toast(tt('errStore'))}}
+  function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
+  function P(){return $('#patient').value.trim()}
+  function saveProg(){var d=load();d.patients[name]=prog;persist(d);$('#saveMsg').textContent='✔ '+tt('saved')}
+  function sesKey(s){return String(s.n)}
+  function S(key){return R.SESSIONS.filter(function(s){return sesKey(s)===key})[0]}
+  function rec(key){prog.sessions[key]=prog.sessions[key]||{rec:{},adv:[],date:'',done:false};return prog.sessions[key]}
+
+  function fillPatients(){
+    var n={};try{JSON.parse(localStorage.getItem('sesiones_rosa_v1')||'[]').forEach(function(s){if(s.participantId)n[s.participantId]=1})}catch(e){}
+    Object.keys(load().patients).forEach(function(k){n[k]=1});
+    $('#patList').innerHTML=Object.keys(n).sort().map(function(k){return '<option value="'+esc(k)+'">'}).join('');
+  }
+  function openProg(){
+    name=P();if(!name){toast(tt('needPatient'));$('#patient').focus();return}
+    var d=load();prog=d.patients[name];
+    if(!prog){prog={track:$('#track').value,start:$('#startDate').value||new Date().toISOString().slice(0,10),sessions:{}};d.patients[name]=prog;persist(d)}
+    else{$('#track').value=prog.track;$('#startDate').value=prog.start||''}
+    if(prog.track!==$('#track').value&&false){}
+    var first=R.SESSIONS.filter(function(s){return !(prog.sessions[sesKey(s)]&&prog.sessions[sesKey(s)].done)})[0];
+    cur=first?sesKey(first):'1';
+    fillPatients();renderAll();
+  }
+  function changeTrack(){if(!prog)return;prog.track=$('#track').value;saveProg();renderSession();$('#saveMsg').textContent=''}
+  function renderAll(){renderTimeline();renderSession();renderProgress();$('#sesCard').hidden=false;$('#progCard').hidden=false}
+
+  function renderTimeline(){
+    $('#tl').innerHTML=R.SESSIONS.map(function(s){var k=sesKey(s),r=prog.sessions[k];return '<button class="chip'+(String(k)===String(cur)?' cur':'')+(r&&r.done?' done':'')+(s.phase==='M'?' m':'')+'" data-k="'+k+'" title="'+esc(s.title)+'">'+(s.phase==='M'?k:tt('sesAbbr')+' '+k)+'</button>'}).join('');
+    $('#tl').querySelectorAll('button').forEach(function(b){b.onclick=function(){cur=b.dataset.k;renderTimeline();renderSession()}});
+  }
+  function itemList(items,coreDef){
+    var arr=(items||[]).map(function(it){return it.length&&!it.name?{name:R.CAT[it[0]][0],secs:R.CAT[it[0]][1],detail:''}:it});
+    return arr;
+  }
+  function sessionItems(s){ // lista plana para la bitácora
+    var out=[];s.agenda.forEach(function(a){var its=a.core?(s.core[prog.track]||{}).items:a.items;itemList(its).forEach(function(i){out.push(i)})});return out;
+  }
+  function renderSession(){
+    var s=S(cur);if(!s||!prog)return;var tr=prog.track,r=rec(cur);
+    $('#sPhase').textContent=R.PHASES[s.phase]+(s.phase!=='M'?' · '+tt('sesWord')+' '+s.n+' / 12':'');
+    $('#sTitle').textContent=s.title;
+    $('#sGoals').innerHTML=s.goals.map(function(g){return '<li>'+esc(g)+'</li>'}).join('');
+    var total=s.agenda.reduce(function(a,x){return a+x.m},0);
+    $('#hAgenda').textContent='🗓️ '+tt('hAgenda')+' · '+total+' min';
+    $('#sAgenda').innerHTML=s.agenda.map(function(a){
+      var core=a.core?s.core[tr]:null,txt=core?core.t:a.t,its=itemList(core?core.items:a.items);
+      var h='<div class="ag"><div class="mm">'+a.m+'′</div><div>'+(core?'<b>'+tt('coreWord')+':</b> ':'')+esc(txt);
+      if(its.length)h+='<ul class="exs">'+its.map(function(i){return '<li>'+esc(i.name)+(i.detail?' <i>— '+esc(i.detail)+'</i>':'')+'</li>'}).join('')+'</ul>';
+      var tools=(a.tool||[]);if(tools.length)h+='<div class="tools">'+tools.map(function(t){return '<a class="btn ghost sm" href="'+R.TOOLS[t].href+'">'+R.TOOLS[t].label+'</a>'}).join('')+'</div>';
+      return h+'</div></div>';
+    }).join('');
+    var tn=s.track[tr];$('#sTrack').textContent=tn||tt('noTrackNote');
+    $('#sHome').innerHTML=s.home.map(function(g){return '<li>'+esc(g)+'</li>'}).join('');
+    var ids=s.rec.concat(R.COMMON.filter(function(c){return s.rec.indexOf(c)<0}));
+    $('#sRec').innerHTML=ids.map(function(id){
+      var f=R.F[id],v=r.rec[id],h='<div'+(f.t==='txt'?' class="span2"':'')+'><label class="l">'+esc(f.l)+(f.u?' <span class="sm">('+f.u+')</span>':'')+'</label>';
+      if(f.t==='num')h+='<input type="number" data-id="'+id+'" min="'+f.min+'" max="'+f.max+'" step="any" value="'+(v==null?'':v)+'">';
+      else if(f.t==='sel')h+='<select data-id="'+id+'"><option value="">—</option>'+f.o.map(function(o){return '<option'+(v===o?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>';
+      else if(f.t==='txt')h+='<textarea data-id="'+id+'">'+esc(v||'')+'</textarea>';
+      else h+='<input type="text" data-id="'+id+'" value="'+esc(v||'')+'">';
+      return h+'</div>';
+    }).join('');
+    $('#sRec').querySelectorAll('[data-id]').forEach(function(el){el.addEventListener('change',function(){var id=el.dataset.id,f=R.F[id];var val=el.value;if(f.t==='num'){val=val===''?null:parseFloat(val);if(val!=null&&(val<f.min||val>f.max)){toast(tt('outRange')+' '+f.min+'–'+f.max);el.value='';val=null}}rec(cur).rec[id]=val;saveProg();renderProgress()})});
+    $('#sAdv').innerHTML=s.adv.map(function(a,i){return '<label class="ck"><input type="checkbox" data-adv="'+i+'"'+(r.adv[i]?' checked':'')+'><span>'+esc(a)+'</span></label>'}).join('');
+    $('#sAdv').querySelectorAll('input').forEach(function(el){el.onchange=function(){rec(cur).adv[+el.dataset.adv]=el.checked;saveProg()}});
+    var care=s.care.filter(Boolean);$('#sCare').innerHTML=care.length?'<ul style="margin:0;padding-left:18px">'+care.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul>':'—';
+    $('#btnDone').textContent=r.done?'↩ '+tt('btnUndo'):tt('btnDone');
+    $('#bitMsg').textContent='';
+    var idx=R.SESSIONS.indexOf(s);$('#btnPrev').disabled=idx<=0;$('#btnNext').disabled=idx>=R.SESSIONS.length-1;
+  }
+  function toBitacora(){
+    var s=S(cur),items=sessionItems(s);if(!items.length){toast(tt('noItems'));return}
+    var cs=[];try{cs=JSON.parse(localStorage.getItem('session_queue_v1')||'[]')}catch(e){}
+    if(cs.length&&!confirm(tt('confirmQueue')))return;
+    var q=items.map(function(it,i){var sec=Math.max(5,Math.round(it.secs));return {qid:'q'+Date.now().toString(36)+'_r'+i,exId:null,name:it.name,duration:sec,remaining:sec,running:false,done:false,detail:it.detail||''}});
+    try{localStorage.setItem('session_queue_v1',JSON.stringify(q));
+      localStorage.setItem('cv-bitacora-prefill',JSON.stringify({patient:name,focus:tt('sesWord')+' '+s.n+' — '+s.title}))}catch(e){toast(tt('errStore'));return}
+    location.href='../bitacora-sesiones/index.html#sec-ejercicios';
+  }
+  function toggleDone(){var r=rec(cur);r.done=!r.done;if(r.done&&!r.date)r.date=new Date().toISOString().slice(0,10);saveProg();renderTimeline();renderSession();if(r.done){var i=R.SESSIONS.indexOf(S(cur));if(i<R.SESSIONS.length-1){toast(tt('doneMsg'))}}}
+  function step(d){var i=R.SESSIONS.indexOf(S(cur))+d;if(i<0||i>=R.SESSIONS.length)return;cur=sesKey(R.SESSIONS[i]);renderTimeline();renderSession();window.scrollTo({top:$('#sesCard').offsetTop-20,behavior:'smooth'})}
+
+  /* ---------- evolución ---------- */
+  function numFields(){var ids=[];R.SESSIONS.forEach(function(s){s.rec.concat(R.COMMON).forEach(function(id){if(R.F[id].t==='num'&&ids.indexOf(id)<0)ids.push(id)})});return ids}
+  function renderProgress(){
+    if(!prog)return;var ids=numFields(),sel=$('#metric'),prev=sel.value||'f0Fin';
+    sel.innerHTML=ids.map(function(id){return '<option value="'+id+'">'+esc(R.F[id].l)+'</option>'}).join('');sel.value=ids.indexOf(prev)>=0?prev:ids[0];
+    var m=sel.value,pts=[];
+    R.SESSIONS.forEach(function(s,i){var r=prog.sessions[sesKey(s)];var v=r&&r.rec[m];if(v!=null&&v!=='')pts.push({i:i,k:sesKey(s),v:v})});
+    drawChart(pts);
+    var h='<thead><tr><th>'+tt('thSes')+'</th><th>'+tt('thDate')+'</th>'+['f0Ini','f0Fin','resFin','f2a','vhi','tvq','cong','dist','fatiga','homeD'].map(function(id){return '<th>'+esc(R.F[id].l.split(' — ')[0].split(' (')[0])+'</th>'}).join('')+'</tr></thead><tbody>';
+    R.SESSIONS.forEach(function(s){var r=prog.sessions[sesKey(s)];if(!r||!(r.done||Object.keys(r.rec).length))return;h+='<tr><td><b>'+sesKey(s)+'</b></td><td>'+esc(r.date||'')+'</td>'+['f0Ini','f0Fin','resFin','f2a','vhi','tvq','cong','dist','fatiga','homeD'].map(function(id){var v=r.rec[id];return '<td>'+(v==null||v===''?'—':esc(v))+'</td>'}).join('')+'</tr>'});
+    $('#progTable').innerHTML=h+'</tbody>';
+  }
+  function drawChart(pts){
+    var c=$('#cvProg'),r=window.devicePixelRatio||1,w=c.clientWidth,h=220;c.width=Math.round(w*r);c.height=Math.round(h*r);var g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+    var cs=getComputedStyle(document.documentElement),ac=cs.getPropertyValue('--accent').trim(),mu=cs.getPropertyValue('--muted').trim(),ln=cs.getPropertyValue('--line').trim();
+    g.font='11px Inter,sans-serif';g.fillStyle=mu;
+    var n=R.SESSIONS.length,x0=36,X=function(i){return x0+(i/(n-1))*(w-x0-14)};
+    R.SESSIONS.forEach(function(s,i){g.fillText(sesKey(s),X(i)-4,h-4)});
+    if(!pts.length){g.fillText(tt('noData'),x0+10,h/2);return}
+    var vs=pts.map(function(p){return p.v}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);if(hi-lo<1){lo-=1;hi+=1}var pad=(hi-lo)*0.15;lo-=pad;hi+=pad;
+    var Y=function(v){return 10+(1-(v-lo)/(hi-lo))*(h-34)};
+    g.strokeStyle=ln;g.lineWidth=1;for(var k=0;k<=3;k++){var yy=10+k*(h-34)/3;g.beginPath();g.moveTo(x0,yy);g.lineTo(w-8,yy);g.stroke();g.fillText((hi-(hi-lo)*k/3).toFixed(hi-lo<10?1:0),2,yy+4)}
+    g.strokeStyle=ac;g.fillStyle=ac;g.lineWidth=2.4;g.beginPath();pts.forEach(function(p,j){var x=X(p.i),y=Y(p.v);j?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+    pts.forEach(function(p){g.beginPath();g.arc(X(p.i),Y(p.v),4,0,7);g.fill();g.fillText(p.v,X(p.i)-8,Y(p.v)-8)});
+  }
+  function exportJson(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));a.download='ruta-afirmativa.json';a.click()}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    fillPatients();$('#startDate').value=new Date().toISOString().slice(0,10);
+    $('#refs').innerHTML=R.REFS.map(function(x){return '<div class="ref"><a href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(x.t)+'</a><br><span class="sm">'+esc(x.n)+'</span></div>'}).join('');
+    $('#btnOpen').onclick=openProg;$('#patient').addEventListener('keydown',function(e){if(e.key==='Enter')openProg()});
+    $('#track').onchange=changeTrack;$('#btnBit').onclick=toBitacora;$('#btnDone').onclick=toggleDone;$('#btnPrev').onclick=function(){step(-1)};$('#btnNext').onclick=function(){step(1)};
+    $('#metric').onchange=renderProgress;$('#btnExport').onclick=exportJson;$('#btnPrint').onclick=function(){window.print()};
+    function ln(){var l=localStorage.getItem('cv-lang')||'es';$('#langNote').hidden=(l==='es')}
+    ln();window.addEventListener('cv-lang-changed',function(){ln();if(prog){renderTimeline();renderSession();renderProgress()}});
+    window.addEventListener('resize',function(){if(prog)renderProgress()});
+  });
+})();
+</script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+</body>
+</html>

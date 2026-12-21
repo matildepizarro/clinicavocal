@@ -29,6 +29,13 @@
   .leg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
   .cap-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .vbtn{min-width:46px;font-weight:700}
+  .capbar{position:fixed;left:16px;right:270px;bottom:14px;z-index:9000;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:10px 14px;box-shadow:0 12px 34px rgba(60,40,70,.22)}
+  .capbar .chips{display:flex;gap:6px}
+  .capbar select{width:auto;padding:8px 10px}
+  .btn.big{font-size:17px;padding:13px 26px;border-radius:16px}
+  .vbtn.done::after{content:" ✓";color:var(--ok)}
+  .wrap{padding-bottom:170px}
+  @media (max-width:900px){.capbar{right:16px;bottom:78px}}
   .vbtn.act{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent)}
 </style>
 </head>
@@ -98,13 +105,6 @@
 <section class="card" aria-labelledby="h-cap">
   <h2 id="h-cap">🎯 <span data-i18n="capTitle">Capturar vocales</span></h2>
   <p class="sm" data-i18n="capHelp">Pide al paciente sostener la vocal ~3 s con voz cómoda. Se guarda la mediana de F0 y F1–F3. Captura primero la línea base y luego mide el progreso en las sesiones.</p>
-  <div class="row">
-    <div class="f" style="flex:0 1 220px"><label class="l" for="saveAs" data-i18n="lblSaveAs">Guardar como</label>
-      <select id="saveAs"><option value="baseline" data-i18n="saveBase">Línea base</option><option value="session" data-i18n="saveSess">Sesión de hoy</option></select></div>
-    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnCap" data-i18n="btnCap">⏺ Capturar vocal (3 s)</button></div>
-    <div class="f" style="flex:0 0 auto"><span class="pill" id="capState" style="display:none"></span></div>
-  </div>
-  <div class="cap-row" id="vowBtns"></div>
   <div class="scroll-x" style="margin-top:12px"><table class="t" id="capTable"></table></div>
   <div class="row" style="margin-top:10px">
     <button class="btn ghost sm" id="btnCsv" data-i18n="btnCsv">⬇ Exportar CSV</button>
@@ -124,6 +124,12 @@
 </section>
 </div>
 
+<div id="capBar" class="capbar" role="region" aria-label="Analizar vocal">
+  <div id="vowBtns" class="chips"></div>
+  <select id="saveAs" aria-label="Guardar como"><option value="baseline" data-i18n="saveBase">Línea base</option><option value="session" data-i18n="saveSess">Sesión de hoy</option></select>
+  <button class="btn big" id="btnCap">🎙️ Analizar</button>
+  <span class="pill" id="capState" style="display:none"></span>
+</div>
 <script src="../assets/formant-engine.js?v=1"></script>
 <script>
 (function(){
@@ -230,11 +236,19 @@
     var rec={ts:Date.now(),vowel:v,kind:kind,f0:Math.round(s.f0Median),f1:Math.round(s.f1),f2:Math.round(s.f2),f3:Math.round(s.f3),src:(window.CVAudioSource?window.CVAudioSource.mode():'mic')};
     if(kind==='baseline')P.p.baseline[v]=rec;
     P.p.captures.push(rec);save(P.d);fillPatients();renderTable();
-    capMsg('✔ /'+v+'/ F1 '+rec.f1+' · F2 '+rec.f2+' · F3 '+rec.f3);
+    // pasa solo a la siguiente vocal pendiente
+    vowelBtns();var nxt=null;for(var i=1;i<=VOW.length;i++){var cand=VOW[(VOW.indexOf(v)+i)%VOW.length];if(!vowelBtns.isDone(cand)){nxt=cand;break}}
+    var base='✔ /'+v+'/ F1 '+rec.f1+' · F2 '+rec.f2+' · F3 '+rec.f3;
+    if(nxt){$('#vowel').value=nxt;vowelBtns();renderTable();capMsg(base+' → '+tt('capNext','ahora')+' /'+nxt+'/')}
+    else{vowelBtns();capMsg(base+' · '+tt('capAllDone','✔ ¡Terminaste las 5 vocales!'))}
   }
   function vowelBtns(){
-    $('#vowBtns').innerHTML=VOW.map(function(v){return '<button class="btn ghost vbtn'+(v===$('#vowel').value?' act':'')+'" data-v="'+v+'">/'+v+'/</button>'}).join('');
+    var P=pdata(false),p=P.p,kind=$('#saveAs').value,today=new Date().toDateString();
+    function isDone(v){if(!p)return false;if(kind==='baseline')return !!p.baseline[v];var c=latestSession(p,v);return !!(c&&new Date(c.ts).toDateString()===today)}
+    $('#vowBtns').innerHTML=VOW.map(function(v){return '<button class="btn ghost vbtn'+(v===$('#vowel').value?' act':'')+(isDone(v)?' done':'')+'" data-v="'+v+'">/'+v+'/</button>'}).join('');
     $('#vowBtns').querySelectorAll('button').forEach(function(b){b.onclick=function(){$('#vowel').value=b.dataset.v;vowelBtns();renderTable()}});
+    $('#btnCap').textContent=tt('btnCap','🎙️ Analizar')+' /'+$('#vowel').value+'/';
+    vowelBtns.isDone=isDone;
   }
   function pc(a,b){return (a&&b)?((b/a-1)*100):null}
   function fmtPc(x){return x==null?'—':'<span class="'+(x>=0?'up':'down')+'">'+(x>=0?'+':'')+x.toFixed(1)+'%</span>'}
@@ -323,9 +337,9 @@
     fillPatients();vowelBtns();syncGoalUI();renderTable();srcPill();setState(false);
     $('#btnStart').onclick=start;$('#btnStop').onclick=stop;$('#btnCap').onclick=startCapture;
     $('#btnCsv').onclick=exportCsv;$('#btnPrint').onclick=function(){window.print()};$('#btnClearP').onclick=clearPatient;
-    $('#goal').onchange=syncGoalUI;$('#vowel').onchange=function(){vowelBtns();renderTable()};$('#patient').onchange=function(){renderTable()};
+    $('#goal').onchange=syncGoalUI;$('#saveAs').onchange=vowelBtns;$('#vowel').onchange=function(){vowelBtns();renderTable()};$('#patient').onchange=function(){renderTable();vowelBtns()};
     window.addEventListener('cv-audio-source-changed',function(){srcPill();if(running){toast(tt('srcRestart','Cambiaste la fuente: detén e inicia la escucha para aplicarla.'))}});
-    window.addEventListener('cv-lang-changed',function(){setState(running);srcPill();renderTable()});
+    window.addEventListener('cv-lang-changed',function(){setState(running);srcPill();renderTable();vowelBtns()});
     window.addEventListener('resize',function(){});
     window.addEventListener('beforeunload',function(){if(running)stop()});
     draw(null,{},null,null);
