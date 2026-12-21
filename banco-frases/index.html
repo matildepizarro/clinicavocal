@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Banco de frases y textos — práctica por contexto</title>
+<meta name="description" content="Frases y textos por contexto (teléfono, trabajo, videollamada, social) y nivel, con modo de práctica, cronómetro y palabras por minuto." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Cpath d='M6 8h12M6 12h12M6 16h8' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<script src="data.js?v=1"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .pill.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .pill{cursor:pointer;user-select:none}
+  .item{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .item .txt{flex:1;font-size:16px;line-height:1.5}
+  .item .meta{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px}
+  .item .meta span{background:var(--card-2);border-radius:999px;padding:1px 8px}
+  .item .nt{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:italic}
+  .ib{border:none;background:none;font-size:20px;cursor:pointer;padding:4px 6px;border-radius:8px}
+  .ib:hover{background:var(--card-2)}
+  .ib.on{color:#e0a020}
+  .cnt{font-size:12.5px;color:var(--muted)}
+  #prac{position:fixed;inset:0;z-index:300;background:var(--bg,#fff);display:flex;flex-direction:column;padding:18px 22px}
+  #prac[hidden]{display:none}
+  #pracTxt{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Fraunces,serif;line-height:1.5;padding:10px 6%}
+  #pracBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding-top:10px}
+  #pracInfo{text-align:center;font-size:13px;color:var(--muted);min-height:20px}
+  #pracTime{font:600 22px "IBM Plex Mono",monospace;color:var(--accent);min-width:70px;text-align:center}
+  .addf textarea{min-height:70px}
+  @media print{#prac,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">📝 Banco de frases y textos</h1>
+  <p data-i18n="heroSub">Frases y textos por contexto y nivel para entrenar la generalización: del saludo corto a la situación real. Con modo de práctica, cronómetro y palabras por minuto.</p>
+</header>
+<div class="langnote note" id="langNote" hidden data-i18n="langNote">Los textos de práctica están en español.</div>
+
+<section class="card noprint">
+  <div class="row">
+    <div class="f" style="flex:2 1 240px"><label class="l" for="q" data-i18n="lblSearch">Buscar</label><input id="q" type="search" data-i18n-placeholder="phSearch" placeholder="palabra o frase"></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnFavOnly" aria-pressed="false" data-i18n="btnFavOnly">☆ Solo favoritas</button></div>
+  </div>
+  <div class="l" data-i18n="lblCtx">Contexto</div><div class="fl" id="fCtx"></div>
+  <div class="l" data-i18n="lblLvl">Nivel</div><div class="fl" id="fLv"></div>
+  <div class="l" data-i18n="lblFoc">Foco</div><div class="fl" id="fFoc"></div>
+  <div class="row" style="margin-top:6px"><span class="cnt" id="cnt"></span>
+    <button class="btn" id="btnSess" data-i18n="btnSess">🎲 Armar sesión de 8 frases</button>
+    <button class="btn ghost sm" id="btnPrint" data-i18n="btnPrint">🖨️ Imprimir lista</button></div>
+</section>
+
+<section class="card"><div id="list"></div></section>
+
+<section class="card noprint addf">
+  <h2>➕ <span data-i18n="addTitle">Agregar mi propia frase</span></h2>
+  <div class="row">
+    <div class="f" style="flex:3 1 280px"><label class="l" for="nTxt" data-i18n="lblText">Texto</label><textarea id="nTxt" data-i18n-placeholder="phText" placeholder="Una frase o texto real de la vida de la persona"></textarea></div>
+    <div class="f"><label class="l" for="nCtx" data-i18n="lblCtx">Contexto</label><select id="nCtx"></select></div>
+    <div class="f"><label class="l" for="nLv" data-i18n="lblLvl">Nivel</label><select id="nLv"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnAdd" data-i18n="btnAdd">Guardar frase</button></div>
+  </div>
+  <div class="note" data-i18n="addNote">Lo más útil: frases que la persona realmente dice (su trabajo, su familia, su nombre, sus pronombres). Se guardan solo en este navegador.</div>
+  <div class="row"><a class="btn ghost sm" href="../ruta-afirmativa/index.html" data-i18n="linkRuta">🧭 Ruta afirmativa</a><a class="btn ghost sm" href="../resonancia-formantes/index.html" data-i18n="linkRes">🌈 Resonancia en vivo</a><a class="btn ghost sm" href="../biofeedback-vocal/index.html" data-i18n="linkBio">🎙️ Biofeedback vocal</a></div>
+</section>
+</div>
+
+<div id="prac" hidden role="dialog" aria-modal="true">
+  <div id="pracInfo"></div>
+  <div id="pracTxt"></div>
+  <div id="pracBar">
+    <button class="btn ghost" id="pPrev" aria-label="Anterior">◀</button>
+    <button class="btn ghost" id="pMinus" aria-label="A−">A−</button>
+    <button class="btn ghost" id="pPlus" aria-label="A+">A+</button>
+    <span id="pracTime">0:00</span>
+    <button class="btn big" id="pTimer" data-i18n="pStart">⏱ Iniciar</button>
+    <button class="btn ghost" id="pDone" data-i18n="pDone">✔ Practicada</button>
+    <button class="btn ghost" id="pNext" aria-label="Siguiente">▶</button>
+    <button class="btn ghost" id="pClose" data-i18n="pClose">Cerrar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var D=window.CV_FRASES,$=function(s){return document.querySelector(s)};
+  var tt=function(k,fb){var v=window.CV_I18N?window.CV_I18N.t(k):k;return (v&&v!==k)?v:(fb||k)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var KEY='cv-frases-v1';
+  var S={fav:{},prac:{},custom:[]};
+  try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0){S.fav=s0.fav||{};S.prac=s0.prac||{};S.custom=s0.custom||[]}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(tt('errStore'))}}
+  function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2800)}
+  var F={ctx:null,lv:null,foc:null,fav:false,q:'',ids:null};
+  function all(){return D.I.map(function(x,i){return Object.assign({id:'b'+i},x)}).concat(S.custom.map(function(x){return Object.assign({f:[],custom:true},x)}))}
+  function words(t){return (t.replace(/[_]+/g,'x').match(/\S+/g)||[]).length}
+  function filt(){
+    var q=F.q.toLowerCase();
+    return all().filter(function(x){
+      if(F.ids)return F.ids.indexOf(x.id)>=0;
+      if(F.ctx&&x.c!==F.ctx)return false;if(F.lv&&x.l!==F.lv)return false;if(F.foc&&(x.f||[]).indexOf(F.foc)<0)return false;
+      if(F.fav&&!S.fav[x.id])return false;if(q&&x.t.toLowerCase().indexOf(q)<0)return false;return true});
+  }
+  function chips(){
+    function mk(el,obj,key,all){var h='<span class="pill'+(F[key]==null?' sel':'')+'" data-k="">'+tt('all')+'</span>';Object.keys(obj).forEach(function(k){var v=key==='lv'?+k:k;h+='<span class="pill'+(F[key]===v?' sel':'')+'" data-k="'+k+'">'+esc(obj[k])+'</span>'});el.innerHTML=h;
+      el.querySelectorAll('.pill').forEach(function(p){p.onclick=function(){var k=p.dataset.k;F[key]=k===''?null:(key==='lv'?+k:k);F.ids=null;chips();render()}})}
+    mk($('#fCtx'),D.CTX,'ctx');mk($('#fLv'),D.LV,'lv');mk($('#fFoc'),D.FOC,'foc');
+  }
+  var cur=[],pi=0;
+  function render(){
+    cur=filt();$('#cnt').textContent=cur.length+' '+tt('nItems')+(F.ids?' · '+tt('sessMode'):'');
+    $('#list').innerHTML=cur.length?cur.map(function(x,i){
+      return '<div class="item"><button class="ib'+(S.fav[x.id]?' on':'')+'" data-fav="'+x.id+'" aria-label="★">'+(S.fav[x.id]?'★':'☆')+'</button><div class="txt">'+esc(x.t)+
+        '<div class="meta"><span>'+esc(D.CTX[x.c]||x.c)+'</span><span>'+esc(D.LV[x.l])+'</span>'+(x.f||[]).map(function(f){return '<span>'+esc(D.FOC[f])+'</span>'}).join('')+'<span>'+words(x.t)+' '+tt('wordsAbbr')+'</span>'+(S.prac[x.id]?'<span>✔ ×'+S.prac[x.id]+'</span>':'')+'</div>'+(x.n?'<div class="nt">'+esc(x.n)+'</div>':'')+'</div>'+
+        '<button class="ib noprint" data-pr="'+i+'" aria-label="'+tt('practice')+'" title="'+tt('practice')+'">🎙️</button>'+(x.custom?'<button class="ib noprint" data-del="'+x.id+'" aria-label="🗑" title="'+tt('del')+'">🗑</button>':'')+'</div>'}).join(''):'<div class="note">'+tt('empty')+'</div>';
+    $('#list').querySelectorAll('[data-fav]').forEach(function(b){b.onclick=function(){var id=b.dataset.fav;if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();render()}});
+    $('#list').querySelectorAll('[data-pr]').forEach(function(b){b.onclick=function(){openPrac(+b.dataset.pr)}});
+    $('#list').querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm(tt('confDel')))return;S.custom=S.custom.filter(function(c){return c.id!==b.dataset.del});delete S.fav[b.dataset.del];save();render()}});
+  }
+  /* práctica */
+  var fs=44,tm=null,t0=0,el=0;
+  function fmt(s){return Math.floor(s/60)+':'+('0'+Math.floor(s%60)).slice(-2)}
+  function stopT(){if(tm){clearInterval(tm);tm=null}}
+  function showP(){var x=cur[pi];if(!x)return;stopT();el=0;$('#pracTime').textContent='0:00';$('#pTimer').textContent=tt('pStart');
+    $('#pracTxt').style.fontSize=fs+'px';$('#pracTxt').textContent=x.t;
+    $('#pracInfo').textContent=(pi+1)+' / '+cur.length+' · '+(D.CTX[x.c]||'')+' · '+words(x.t)+' '+tt('wordsAbbr')+(x.n?' — '+x.n:'')}
+  function openPrac(i){pi=i;$('#prac').hidden=false;document.body.style.overflow='hidden';showP()}
+  function closeP(){stopT();$('#prac').hidden=true;document.body.style.overflow='';render()}
+  function timer(){
+    if(tm){var x=cur[pi];stopT();var w=words(x.t),wpm=el>0?Math.round(w/el*60):0;$('#pTimer').textContent=tt('pStart');$('#pracInfo').textContent=fmt(el)+' · '+wpm+' '+tt('wpm')+' — '+tt('wpmHint');return}
+    t0=Date.now()-el*1000;tm=setInterval(function(){el=(Date.now()-t0)/1000;$('#pracTime').textContent=fmt(el)},200);$('#pTimer').textContent=tt('pStop')}
+  function done(){var x=cur[pi];S.prac[x.id]=(S.prac[x.id]||0)+1;save();toast('✔ '+tt('marked'));if(pi<cur.length-1){pi++;showP()}}
+  function session(){
+    var pool=all().filter(function(x){return (!F.ctx||x.c===F.ctx)&&(!F.lv||x.l===F.lv)&&(!F.foc||(x.f||[]).indexOf(F.foc)>=0)});
+    if(!pool.length){toast(tt('empty'));return}
+    pool=pool.slice().sort(function(a,b){return (S.prac[a.id]||0)-(S.prac[b.id]||0)+(Math.random()-.5)*1.5}).slice(0,8);
+    F.ids=pool.map(function(x){return x.id});render();openPrac(0)}
+  function add(){var t=$('#nTxt').value.trim();if(!t){toast(tt('needText'));return}
+    S.custom.push({id:'c'+Date.now().toString(36),c:$('#nCtx').value,l:+$('#nLv').value,t:t,n:''});save();$('#nTxt').value='';F.ids=null;render();toast('✔ '+tt('saved'))}
+  document.addEventListener('DOMContentLoaded',function(){
+    $('#nCtx').innerHTML=Object.keys(D.CTX).map(function(k){return '<option value="'+k+'">'+esc(D.CTX[k])+'</option>'}).join('');
+    chips();render();
+    $('#q').oninput=function(){F.q=this.value;F.ids=null;render()};
+    $('#btnFavOnly').onclick=function(){F.fav=!F.fav;F.ids=null;this.setAttribute('aria-pressed',F.fav);this.textContent=(F.fav?'★ ':'☆ ')+tt('favOnlyShort');render()};
+    $('#btnSess').onclick=session;$('#btnPrint').onclick=function(){window.print()};$('#btnAdd').onclick=add;
+    $('#pPrev').onclick=function(){if(pi>0){pi--;showP()}};$('#pNext').onclick=function(){if(pi<cur.length-1){pi++;showP()}};
+    $('#pMinus').onclick=function(){fs=Math.max(20,fs-6);$('#pracTxt').style.fontSize=fs+'px'};$('#pPlus').onclick=function(){fs=Math.min(110,fs+6);$('#pracTxt').style.fontSize=fs+'px'};
+    $('#pTimer').onclick=timer;$('#pDone').onclick=done;$('#pClose').onclick=closeP;
+    document.addEventListener('keydown',function(e){if($('#prac').hidden)return;if(e.key==='Escape')closeP();else if(e.key==='ArrowRight')$('#pNext').click();else if(e.key==='ArrowLeft')$('#pPrev').click();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();timer()}});
+    function ln(){$('#langNote').hidden=((localStorage.getItem('cv-lang')||'es')==='es')}
+    ln();window.addEventListener('cv-lang-changed',function(){ln();chips();render()});
+  });
+})();
+</script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+</body>
+</html>

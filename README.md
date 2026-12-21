@@ -10,7 +10,7 @@
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4fb894?style=flat-square)](#-licencia--license--licença)
 [![Sin backend](https://img.shields.io/badge/backend-cero%20servidores-5bb3e0?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
-[![14 herramientas](https://img.shields.io/badge/herramientas-18-e0a5c8?style=flat-square)](#-las-18-herramientas)
+[![14 herramientas](https://img.shields.io/badge/herramientas-19-e0a5c8?style=flat-square)](#-las-19-herramientas)
 [![3 idiomas](https://img.shields.io/badge/idiomas-ES%20%C2%B7%20PT%20%C2%B7%20EN-e0a5c8?style=flat-square)](#-idioma--language--idioma)
 [![Accesible](https://img.shields.io/badge/accesibilidad-lector%20por%20voz-9b8bd4?style=flat-square)](#-accesibilidad--accessibility--acessibilidade)
 [![PWA offline](https://img.shields.io/badge/PWA-funciona%20sin%20internet-f5b98a?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
@@ -41,7 +41,7 @@ en menos de cinco minutos con GitHub Pages.
 > en su propio consultorio, ahora disponible para toda la comunidad
 > fonoaudiológica hispanohablante, lusófona y anglófona.*
 
-### 🧰 Las 18 herramientas
+### 🧰 Las 19 herramientas
 
 | Herramienta | Qué resuelve en tu día a día clínico |
 |---|---|
@@ -59,6 +59,7 @@ en menos de cinco minutos con GitHub Pages.
 | 🗣️ **Lectura Afirmativa** | Lectura guiada en voz alta con nota de piano de referencia y rango propio: el cursor sigue cada palabra y sílaba en vivo y las marca dentro del rango, más graves o más agudas. Motor avanzado opcional (SwiftF0 + Silero VAD) y Whisper local, ambos en Web Workers para no congelar la pantalla. Exporta CSV y funciona sin conexión (PWA). |
 | 🎹 **Piano en vivo** | Piano virtual con acordes, escalas, metrónomo, grabación y exportación (MIDI/audio/JSON). «Sala en vivo»: los pacientes oyen lo que tocas en tiempo real desde el móvil con un enlace (WebRTC vía PeerJS; no se transmite voz ni datos clínicos). |
 | 🌈 **Resonancia en vivo** | Formantes F1–F3, tono, espectro LPC y espacio vocálico en tiempo real, con metas individuales sobre la línea base de cada paciente y captura de vocales. Acepta el audio de Meet/Zoom (🎧). |
+| 📝 **Banco de frases y textos** | Frases y textos por contexto y nivel, modo de práctica con cronómetro y palabras por minuto, favoritas y frases propias. |
 | 🧭 **Ruta de acompañamiento afirmativo** | 12 sesiones y 3 refuerzos con qué hacer y qué registrar en cada sesión (voz femenina, masculina y neutra), carga de ejercicios en la bitácora y gráfico de evolución. |
 | 📋 **Protocolo de evaluación** | CAPE-V, GRBAS, medidas acústicas en vivo (F0, formantes, CPP, LTAS, rango), tiempos máximos de fonación y razón s/z, VHI-10 y puntajes de TWVQ/GENDER-Q, con comparación entre evaluaciones e informe imprimible. |
 | 📶 **Biofeedback Vocal en Tiempo Real** | Visualiza tu tono en vivo (como una "montaña rusa" de puntos que se desplaza) contra una banda objetivo, con 5 ejercicios guiados (vocal sostenida, lectura de frase, glide ascendente, glide descendente, habla espontánea), indicador aproximado de brillo/resonancia e historial de sesiones. Inspirada en la misma idea que [TruVox](https://ceas5.uc.edu/transvoice) (Universidad de Cincinnati / BITS Lab) — cita incluida dentro de la herramienta. |
@@ -136,6 +137,7 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ├── lectura-afirmativa/                    ← Lectura afirmativa (lectura guiada con seguimiento por sílaba)
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
+├── banco-frases/                           ← Banco de frases y textos
 ├── ruta-afirmativa/                        ← Ruta de acompañamiento vocal afirmativo (12 sesiones)
 ├── protocolo-evaluacion/                   ← Protocolo de evaluación vocal
 ├── biofeedback-vocal/                      ← Biofeedback Vocal en Tiempo Real (inspirado en TruVox, ref. citada)
@@ -219,7 +221,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 > usa no próprio consultório, agora disponível para toda a comunidade
 > fonoaudiológica de língua portuguesa, espanhola e inglesa.*
 
-### 🧰 As 18 ferramentas
+### 🧰 As 19 ferramentas
 
 | Ferramenta | O que resolve no seu dia a dia clínico |
 |---|---|
@@ -237,6 +239,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 | 🗣️ **Leitura Afirmativa** | Leitura guiada em voz alta com nota de piano de referência e faixa própria: o cursor acompanha cada palavra e sílaba ao vivo e as marca dentro da faixa, mais graves ou mais agudas. Motor avançado opcional (SwiftF0 + Silero VAD) e Whisper local, ambos em Web Workers para não travar a tela. Exporta CSV e funciona sem conexão (PWA). |
 | 🎹 **Piano ao vivo** | Piano virtual com acordes, escalas, metrônomo, gravação e exportação (MIDI/áudio/JSON). «Sala ao vivo»: os pacientes ouvem o que você toca em tempo real pelo celular com um link (WebRTC via PeerJS; sem voz nem dados clínicos). |
 | 🌈 **Ressonância ao vivo** | Formantes F1–F3, tom, espectro LPC e espaço vocálico em tempo real, com metas individuais sobre a linha de base de cada paciente. Aceita áudio do Meet/Zoom (🎧). |
+| 📝 **Banco de frases e textos** | Frases e textos por contexto e nível, modo de prática com cronômetro e palavras por minuto, favoritas e frases próprias. |
 | 🧭 **Rota de acompanhamento afirmativo** | 12 sessões e 3 reforços com o que fazer e registrar em cada sessão (voz feminina, masculina e neutra), carga de exercícios no diário e gráfico de evolução. |
 | 📋 **Protocolo de avaliação** | CAPE-V, GRBAS, medidas acústicas ao vivo, tempos máximos de fonação, razão s/z, VHI-10 e pontuações de TWVQ/GENDER-Q, com comparação entre avaliações e relatório imprimível. |
 | 📶 **Biofeedback Vocal em Tempo Real** | Visualize seu tom ao vivo (como uma "montanha-russa" de pontos deslizando) em relação a uma faixa-alvo, com 5 exercícios guiados (vogal sustentada, leitura de frase, glide ascendente, glide descendente, fala espontânea), indicador aproximado de brilho/ressonância e histórico de sessões. Inspirada na mesma ideia do [TruVox](https://ceas5.uc.edu/transvoice) (Universidade de Cincinnati / BITS Lab) — citação incluída dentro da ferramenta. |
@@ -311,6 +314,7 @@ HTML, CSS e JavaScript estático, funciona em qualquer hospedagem estática
 ├── lectura-afirmativa/                     ← Leitura afirmativa (leitura guiada com acompanhamento por sílaba)
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
+├── banco-frases/                           ← Banco de frases y textos
 ├── ruta-afirmativa/                        ← Ruta de acompañamiento vocal afirmativo (12 sesiones)
 ├── protocolo-evaluacion/                   ← Protocolo de evaluación vocal
 ├── biofeedback-vocal/                       ← Biofeedback Vocal em Tempo Real (inspirado no TruVox, ref. citada)
@@ -389,7 +393,7 @@ the web in under five minutes with GitHub Pages.
 > speech-language-pathology community — Spanish-, Portuguese- and
 > English-speaking alike.*
 
-### 🧰 The 18 tools
+### 🧰 The 19 tools
 
 | Tool | What it solves in your clinical day-to-day |
 |---|---|
@@ -407,6 +411,7 @@ the web in under five minutes with GitHub Pages.
 | 🗣️ **Affirming Reading** | Guided read-aloud practice with a piano reference note and your own range: the cursor follows each word and syllable live and marks them inside, lower or higher than your range. Optional advanced engine (SwiftF0 + Silero VAD) and local Whisper, both in Web Workers so the screen never freezes. CSV export and offline (PWA). |
 | 🎹 **Live Piano** | Virtual piano with chords, scales, metronome, recording and export (MIDI/audio/JSON). "Live room": patients hear what you play in real time on their phone via a link (WebRTC through PeerJS; no voice or clinical data is sent). |
 | 🌈 **Live Resonance** | Formants F1–F3, pitch, LPC spectrum and vowel space in real time, with individual goals over each patient’s baseline. Accepts Meet/Zoom audio (🎧). |
+| 📝 **Phrase and text bank** | Phrases and texts by context and level, practice mode with timer and words per minute, favorites and custom phrases. |
 | 🧭 **Affirming voice pathway** | 12 sessions plus 3 boosters with what to do and record each session (feminine, masculine, neutral), loading exercises into the session log and a progress chart. |
 | 📋 **Evaluation Protocol** | CAPE-V, GRBAS, live acoustic measures, maximum phonation times, s/z ratio, VHI-10 and TWVQ/GENDER-Q scores, with comparison between evaluations and a printable report. |
 | 📶 **Real-Time Vocal Biofeedback** | Watch your pitch live (a "rollercoaster" of scrolling dots) against a target band, with 5 guided exercises (sustained vowel, phrase reading, rising glide, falling glide, spontaneous speech), an approximate brightness/resonance indicator, and a session history. Inspired by the same idea as [TruVox](https://ceas5.uc.edu/transvoice) (University of Cincinnati / BITS Lab) — citation included inside the tool. |
@@ -483,6 +488,7 @@ directly in a browser.
 ├── lectura-afirmativa/                     ← Affirming Reading (guided reading, syllable tracking)
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
+├── banco-frases/                           ← Banco de frases y textos
 ├── ruta-afirmativa/                        ← Ruta de acompañamiento vocal afirmativo (12 sesiones)
 ├── protocolo-evaluacion/                   ← Protocolo de evaluación vocal
 ├── biofeedback-vocal/                       ← Real-Time Vocal Biofeedback (inspired by TruVox, ref. cited)

@@ -196,3 +196,4 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 
 - `ruta-afirmativa/`: ruta de 12 sesiones + 3 refuerzos (1, 3 y 6 meses) para voz femenina, masculina y neutra, con agenda, tareas, registro por sesión, criterios de avance, cuidados, carga a la bitácora y gráfico de evolución (`cv-ruta-v1`). Basada en literatura hasta dic. 2026; el punto de control de la sesión 4 es una heurística propuesta.
 - `resonancia-formantes/`: barra fija inferior «Analizar» con avance automático a la siguiente vocal.
+- `banco-frases/`: frases y textos originales por contexto, nivel y foco; modo de práctica con cronómetro y palabras por minuto; favoritas y frases propias (`cv-frases-v1`).
