@@ -5,6 +5,8 @@ const S={lv:'palabras',ix:0,tm:69+12*Math.log2(Math.sqrt(180*220)/440),range:6*M
 const NN=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const nm=m=>NN[m%12]+(Math.floor(m/12)-1),fq=m=>440*2**((m-69)/12);
 let ctx,stream,an,buf,raf,words=[],cw=0,cs=0,rec,sess=0,heard=0,vFr=0,vWord=-1,hold,cal=null,hist=[],lastV=0,gate=.012,gN,flat=[],wst=[],g=0,armed=true,trace=[],wordT=[],t0=0,bad=0,test=null,tests=[],P={dip:.62,rise:1.3,gap:110,sil:350},det;
+const DISP=()=>{try{return !!(window.CVAudioSource&&CVAudioSource.mode&&CVAudioSource.mode()==='display')}catch(e){return false}};
+let lastAdv=0,sylMs=230,lastP=-1,stab=0;
 const AC=()=>{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();return ctx};
 // ---- silabeo
 const V='aeiouáéíóúü',INS=['pl','pr','bl','br','fl','fr','cl','cr','gl','gr','tr','dr','ch','ll','rr','kr','kl'];
@@ -32,11 +34,11 @@ function load(){const it=LV[S.lv].i[S.ix],R=$('#reader');const nw=it.x.trim().sp
  words=it.x.split(/\s+/).map(w=>{const m=w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u),c0=m[2]||w,sy=c0.includes('-')?c0.split('-').filter(Boolean):syl(c0),core=c0.includes('-')?sy.join(''):c0;return{pre:m[1],post:m[3],sy,st:stress(core,sy),n:norm(core),d:sy.map(()=>[]),e:[]}});
  flat=[];words.forEach((w,wi)=>{wst[wi]=flat.length;const ws=el('span','w');if(w.pre)ws.append(w.pre);w.sy.forEach((s,si)=>{const e=el('span','s'+(w.sy.length>1&&si==w.st?' st':''),s);w.e.push(e);flat.push([wi,si]);ws.append(e)});if(w.post)ws.append(w.post);ws.onclick=()=>jump(wi);R.append(ws,' ')});
  g=0;armed=true;heard=0;vFr=0;vWord=-1;trace=[];fr=[];fp=0;WT=null;wordT=[];t0=performance.now();det.reset();setCur(0,0)}
-function setCur(w,s){document.querySelectorAll('.s.act').forEach(e=>e.classList.remove('act'));cw=w;cs=s;if(w<words.length){const e=words[w].e[s];e.classList.add('act');if(S.run)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function setCur(w,s){document.querySelectorAll('.s.act').forEach(e=>e.classList.remove('act'));cw=w;cs=s;if(w<words.length){const e=words[w].e[s];e.classList.add('act');if(S.run){const R=$('#reader'),sc=R&&R.scrollHeight>R.clientHeight+4,r=e.getBoundingClientRect(),t=sc?R.getBoundingClientRect():{top:0,bottom:innerHeight},h=t.bottom-t.top;if(r.top<t.top+h*.1||r.bottom>t.top+h*.7)e.scrollIntoView({block:'center',behavior:'auto'})}}}
 const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
 const cls=(a)=>{if(a.length<3)return'';const st=12*Math.log2(med(a)/fq(S.tm));return Math.abs(st)<=S.range?'ok':st<0?'lo':'hi'};
 function paint(w,s,fin){const e=words[w].e[s];e.classList.remove('ok','lo','hi');const c=cls(words[w].d[s]);if(c)e.classList.add(c);if(fin)e.classList.add('done')}
-function goG(n){n=Math.max(g,Math.min(n,flat.length));const k=n-g;if(k>1&&g<flat.length){const[w0,s0]=flat[g],pool=[...words[w0].d[s0]];if(pool.length>=k){const z=Math.floor(pool.length/k);for(let i=0;i<k;i++){const[w,s]=flat[g+i];words[w].d[s]=pool.slice(i*z,i==k-1?undefined:(i+1)*z)}}}for(let i=g;i<n;i++){const[w,s]=flat[i];paint(w,s,1);if(wordT[w]==null)wordT[w]=performance.now()-t0}g=n;if(n>=flat.length){setCur(words.length,0);finish()}else{const[w,s]=flat[n];if(wordT[w]==null)wordT[w]=performance.now()-t0;setCur(w,s)}}
+function goG(n){n=Math.max(g,Math.min(n,flat.length));const k=n-g;{const nw=performance.now();if(k>=1&&k<=2&&nw-lastAdv<900)sylMs=Math.max(120,Math.min(450,sylMs*.8+(nw-lastAdv)/k*.2));if(k>=1)lastAdv=nw}if(k>1&&g<flat.length){const[w0,s0]=flat[g],pool=[...words[w0].d[s0]];if(pool.length>=k){const z=Math.floor(pool.length/k);for(let i=0;i<k;i++){const[w,s]=flat[g+i];words[w].d[s]=pool.slice(i*z,i==k-1?undefined:(i+1)*z)}}}for(let i=g;i<n;i++){const[w,s]=flat[i];paint(w,s,1);if(wordT[w]==null)wordT[w]=performance.now()-t0}g=n;if(n>=flat.length){setCur(words.length,0);finish()}else{const[w,s]=flat[n];if(wordT[w]==null)wordT[w]=performance.now()-t0;setCur(w,s)}}
 function advance(to){goG(to<words.length?wst[to]:flat.length)}
 function jump(w){if(rec&&S.run){try{rec.abort()}catch{}}sess=w;words.forEach((x,i)=>x.e.forEach(e=>{if(i>=w)e.classList.remove('done','ok','lo','hi')}));g=wst[w];armed=true;heard=w;vFr=0;det.reset();setCur(w,0)}
 // ---- audio
@@ -45,7 +47,7 @@ async function openMic(){stop(1);const id=$('#dev').value,au={echoCancellation:f
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador no permite usar el micrófono aquí. Abre la página con https:// en Chrome, Edge, Firefox o Safari.');return false}
  const get=a=>navigator.mediaDevices.getUserMedia({audio:a});
  try{try{stream=await get(id&&id!='def'?{...au,deviceId:{exact:id}}:au)}catch(e){if(e.name=='OverconstrainedError'||e.name=='NotFoundError')stream=await get(au);else throw e}}catch(e){console.warn(e);msg(micErr(e));return false}
- AC();const src=ctx.createMediaStreamSource(stream);gN=ctx.createGain();gN.gain.value=+$('#gain').value;an=ctx.createAnalyser();an.fftSize=2048;src.connect(gN);gN.connect(an);buf=new Float32Array(2048);const hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;lp.type='lowpass';lp.frequency.value=4000;an2=ctx.createAnalyser();an2.fftSize=2048;b2=new Float32Array(2048);gN.connect(hp);hp.connect(lp);lp.connect(an2);cancelAnimationFrame(raf);loop();if(S.adv)advStart();await devs();return true}
+ AC();const src=ctx.createMediaStreamSource(stream);gN=ctx.createGain();gN.gain.value=+$('#gain').value;an=ctx.createAnalyser();an.fftSize=2048;src.connect(gN);gN.connect(an);buf=new Float32Array(2048);const hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;lp.type='lowpass';lp.frequency.value=4000;an2=ctx.createAnalyser();an2.fftSize=2048;b2=new Float32Array(2048);gN.connect(hp);hp.connect(lp);lp.connect(an2);cancelAnimationFrame(raf);loop();if(S.adv||DISP())advStart();await devs();return true}
 async function devs(){const cur=$('#dev').value,l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput'),s=$('#dev');s.innerHTML='';{const o0=el('option','','Predeterminado');o0.value='';s.append(o0)}l.forEach((d,i)=>{const o=el('option','',d.label||'Micrófono '+(i+1));o.value=d.deviceId;s.append(o)});if(cur&&l.some(d=>d.deviceId==cur))s.value=cur}
 function detect(b,sr,th=.15){const n=b.length,mx=Math.min(Math.floor(sr/75),n>>1),mn=Math.floor(sr/450),d=new Float32Array(mx+2);
  for(let t=1;t<=mx;t++){let s=0;for(let i=0;i<n-mx;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
@@ -58,7 +60,7 @@ function loop(){raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);a
  if(cal&&cal.ph=='n')cal.n.push(rms);
  if(adv){const p=curP;if(p&&now-p.tn<90&&p.c>=.5&&p.f>=60&&p.f<=450)f=p.f;if(Adv.speech||rms>gate)lastV=now}
  else if(rms>(cal&&cal.ph=='v'?S.floor*2:gate*(now-lastF<250?.6:1))){f=detect(buf,ctx.sampleRate,now-lastF<250?.3:.15);lastV=now;if(f>0&&hist.length>2&&Math.abs(12*Math.log2(f/med(hist)))>6){if(++bad<4)f=-1;else{bad=0;hist=[]}}else bad=0}
- const vf=f>0;if(vf)lastF=now;const sp=adv?(Adv.speech||rms>gate*3):true,feat0=(vf||now-lastF<180)?rms:rms*.6,feat=sp?feat0:0;if(test)test.tr.push([now-test.t,feat]);nf=nf?(rms<nf?nf*.9+rms*.1:(vf?nf:nf*.995+rms*.005)):rms;if(vf)vp=Math.max(rms,vp*.998);if(!cal)gate=Math.max(nf*2.2,Math.min(gU,vp>0?vp*.4:nf*6));
+ const vf=f>0;if(vf)lastF=now;const sp=adv?(Adv.speech||rms>gate*3):true,feat0=(vf||now-lastF<180)?rms:rms*(DISP()?.15:.6),feat=sp?feat0:0;if(test)test.tr.push([now-test.t,feat]);nf=nf?(rms<nf?nf*.9+rms*.1:(vf?nf:nf*.995+rms*.005)):rms;if(vf)vp=Math.max(rms,vp*.998);if(!cal)gate=Math.max(nf*2.2,Math.min(gU,vp>0?vp*.4:nf*6));
  if(f>0){hist.push(f);if(hist.length>5)hist.shift();const m=med(hist),st=12*Math.log2(m/fq(S.tm)),mi=Math.round(69+12*Math.log2(m/440));
   $('#nn').textContent=nm(mi);$('#nf').textContent=m.toFixed(0)+' Hz · '+(st>=0?'+':'')+st.toFixed(1)+' st';
   const ok=Math.abs(st)<=S.range;$('#ns').textContent=ok?'En tu rango':st<0?'Más grave':'Más agudo';$('#ns').style.color=ok?'var(--ok)':st<0?'var(--lo)':'var(--hi)';
@@ -124,12 +126,13 @@ async function localOK(){const SR=window.SpeechRecognition||window.webkitSpeechR
 function startSR(){if($('#eng').value=='whisper')return startWhisper();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){msg('Este navegador no tiene reconocimiento de voz. Usa Chrome o Edge; el seguimiento por audio sigue activo.');return}
  rec=new SR();rec.lang=$('#lang').value;rec.continuous=true;rec.interimResults=true;sess=cw;try{if(S.local&&window.SpeechRecognitionPhrase)rec.phrases=words.slice(0,60).map(w=>new SpeechRecognitionPhrase(w.sy.join(''),6))}catch{}if(S.local){try{rec.processLocally=true}catch{}}
  rec.onresult=e=>{const hw=[];let fin=0;for(let i=0;i<e.results.length;i++){const r=e.results[i];hw.push(...r[0].transcript.trim().split(/\s+/));if(r.isFinal)fin=hw.length}$('#hd').textContent='Escuché: '+hw.join(' ');
-  let p=sess,pf=sess;hw.forEach((h,j)=>{const hn=norm(h);if(!hn)return;for(let k=p;k<Math.min(p+3,words.length);k++)if(sim(hn,words[k].n)){p=k+1;if(j<fin)pf=p;break}});
-  if(!S.run||!flat.length)return;heard=Math.max(heard,p);const cur=flat[Math.min(g,flat.length-1)][0];
-  if(pf>cur){armed=false;goG(pf<words.length?wst[pf]:flat.length)}else if(p-1>cur){armed=false;goG(wst[p-1])}
+  let p=sess,pf=sess;hw.forEach((h,j)=>{const hn=norm(h);if(!hn)return;for(let k=p;k<Math.min(p+5,words.length);k++)if((k<p+2||hn.length>=4)&&sim(hn,words[k].n)){p=k+1;if(j<fin)pf=p;break}});
+  if(!S.run||!flat.length)return;if(DISP()&&performance.now()-lastV>2500)return;heard=Math.max(heard,p);const cur=flat[Math.min(g,flat.length-1)][0];
+  if(p==lastP)stab++;else{lastP=p;stab=0}
+  if(pf>cur){armed=false;goG(pf<words.length?wst[pf]:flat.length)}else if(stab>=1&&p>cur&&p<words.length&&!S.strict){armed=false;goG(wst[p])}else if(p-1>cur){armed=false;goG(wst[p-1])}
   else if(p>sess&&cur>p+3){g=wst[p+3];det.reset();setCur(...flat[g])}};
  rec.onend=()=>{if(S.run){sess=cw;setTimeout(go,60)}};rec.onerror=e=>{if(e.error=='not-allowed')msg('Permiso de reconocimiento de voz denegado.');else if(S.local&&(e.error=='language-not-supported'||e.error=='service-not-allowed')){S.local=false;$('#loc').checked=false;try{rec.processLocally=false}catch{}msg('El reconocimiento en el dispositivo no está disponible; uso el del navegador.')}else if(e.error=='phrases-not-supported'){try{rec.phrases=[]}catch{}}else if(e.error=='network')msg('El reconocimiento del navegador necesita internet. Prueba Whisper local.')};
- const go=()=>{const t=!S.noTrack&&$('#dev').value&&stream?stream.getAudioTracks()[0]:undefined;try{t?rec.start(t):rec.start()}catch{try{rec.start()}catch{}}};go()}
+ const go=()=>{const d=DISP(),t=(d||(!S.noTrack&&$('#dev').value))&&stream?stream.getAudioTracks()[0]:undefined;try{t?rec.start(t):rec.start()}catch(e){if(d){msg('Este navegador no puede reconocer el audio de la llamada: cambia el motor a «Whisper local».');return}try{rec.start()}catch{}}};go();if(DISP())msg('Reconociendo el audio de la llamada… lee a tu ritmo.')}
 // ---- prueba previa
 const TW=['mañana','valiente','orgullo','bienvenida','respiro','nombre'];let ti=0;
 function twUI(){const c=$('#tw');c.innerHTML='';TW.forEach((w,i)=>{const b=el('button','chip'+(i==ti?' on':''),w);b.onclick=()=>{ti=i;twUI()};c.append(b)});$('#twd').textContent=syl(TW[ti]).join(' · ')}
@@ -149,7 +152,7 @@ async function tryWord(){if(!stream&&!(await openMic()))return;if(S.run)stop();c
   $('#tm').textContent='Escuchando… di “'+w+'” con calma';test.t=performance.now();test.tr=[];await sl(3000);
   if(!rerr){$('#tm').textContent='Reconociendo…';const fr=await Whisper.flush();if(fr)heard=fr.join(' ');ev=['whisper '+JSON.stringify(Whisper.info())];Whisper.stop()}}
  else{$('#tm').textContent='Escuchando… di “'+w+'” con calma';test.t=performance.now();test.tr=[];let h={heard:'',err:'',ev:[]};
-  if(SR){h=await webHear(w,!S.noTrack&&!!$('#dev').value,3000);if(!h.heard&&!h.err&&!h.ev.includes('audiostart')&&!h.ev.includes('speechstart')){$('#tm').textContent='El navegador no captó audio; reintento con el micrófono predeterminado. Di “'+w+'” de nuevo…';test.t=performance.now();test.tr=[];h=await webHear(w,false,3000);if(h.heard)S.noTrack=true}}else await sl(3000);
+  if(SR){h=await webHear(w,DISP()||(!S.noTrack&&!!$('#dev').value),3000);if(!h.heard&&!h.err&&!h.ev.includes('audiostart')&&!h.ev.includes('speechstart')){$('#tm').textContent='El navegador no captó audio; reintento con el micrófono predeterminado. Di “'+w+'” de nuevo…';test.t=performance.now();test.tr=[];h=await webHear(w,false,3000);if(h.heard)S.noTrack=true}}else await sl(3000);
   heard=h.heard;rerr=h.err;ev=h.ev}
  const tr=test.tr;test=null;$('#tgo').disabled=false;
  {const rs=tr.map(a=>a[1]),pk=Math.max(0,...rs),nz=[...rs].sort((a,b)=>a-b)[Math.floor(rs.length*.2)]||0,mul=1+(11-S.sens)*.5;
@@ -173,6 +176,7 @@ $('#cal').onclick=calibrate;
 document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')$('#next').click()});
 $('#tgo').onclick=tryWord;$('#gain').oninput=e=>{if(gN)gN.gain.value=+e.target.value;$('#gv').textContent=e.target.value+'×'};$('#ns2').onchange=()=>{if(stream)openMic()};
 $('#loc').onchange=async e=>{S.local=false;if(e.target.checked){S.local=await localOK();$('#mnote').textContent=S.local?'Reconocimiento en el dispositivo activo ✓':'Tu navegador no ofrece reconocimiento local para este idioma.';if(!S.local)e.target.checked=false}};
+addEventListener('cv-audio-source-changed',()=>{if(stream&&!S.run)openMic()});
 loadSettings();twUI();fetch('data/ejercicios.json').then(r=>r.json()).then(j=>{LV=j;S.lv=Object.keys(LV)[0];try{$('#mine').value=JSON.parse(localStorage.getItem('va2c')||'[]').join('\n')}catch{}mine()});setTarget(S.tm,true);$('#sv').textContent=S.sens+'/10';setGate();
 
 // ---- Whisper local (js/whisper.js) y emparejamiento de palabras
@@ -210,5 +214,5 @@ $('#eng').addEventListener('change',pre);$('#wm').addEventListener('change',pre)
 $('#theme').onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dk?'light':'dark';try{localStorage.setItem('vat',d.dataset.theme)}catch{}};
 
 // ---- motor avanzado (SwiftF0 + Silero VAD)
-async function advStart(){if(!S.adv||!stream||!window.Adv)return;const n=$('#mnote');try{n.textContent='Cargando motor avanzado…';await Adv.load(p=>n.textContent='Descargando motor avanzado… '+p+'%');await Adv.start(stream,ctx,gN);n.textContent='Motor avanzado activo ✓ (SwiftF0 + Silero VAD)'}catch(e){console.warn(e);S.adv=false;$('#adv').checked=false;n.textContent='No pude cargar el motor avanzado ('+(e.message||e)+'). Sigo con el motor básico.'}}
+async function advStart(){if(!(S.adv||DISP())||!stream||!window.Adv)return;const n=$('#mnote');try{n.textContent='Cargando motor avanzado…';await Adv.load(p=>n.textContent='Descargando motor avanzado… '+p+'%');await Adv.start(stream,ctx,gN);n.textContent='Motor avanzado activo ✓ (SwiftF0 + Silero VAD)'}catch(e){console.warn(e);S.adv=false;$('#adv').checked=false;n.textContent='No pude cargar el motor avanzado ('+(e.message||e)+'). Sigo con el motor básico.'}}
 $('#adv').onchange=e=>{S.adv=e.target.checked;saveSettings();const n=$('#mnote');if(S.adv){if(stream)advStart();else n.textContent='El motor avanzado se activará al permitir el micrófono.'}else{window.Adv&&Adv.stop();n.textContent='Motor básico activo.'}};

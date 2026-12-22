@@ -48,7 +48,12 @@ body.white .b{display:none}
 kbd{background:var(--pn);border:1px solid var(--mu);border-radius:4px;padding:0 5px;font-size:12px}
 @media (prefers-reduced-motion:reduce){#sc{scroll-behavior:auto}}
 #lbn{display:none;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;background:var(--pn);border-radius:12px;padding:10px 14px;margin:8px auto;max-width:720px;font:15px system-ui,sans-serif}
-body.listener #lbn{display:flex}body.listener .bar,body.listener .help{display:none}body.listener #kb{pointer-events:none}
+body.listener #lbn{display:flex}body.listener .bar,body.listener .help{display:none}body.listener #kb{pointer-events:none}body.listener.canplay #kb{pointer-events:auto}
+#jf[hidden],#retry[hidden],#lson[hidden]{display:none!important}
+#hmsg{display:none;background:var(--ac);color:#1d1507;font:700 16px system-ui,sans-serif;padding:8px 14px;border-radius:10px;margin:6px auto;max-width:720px;text-align:center}
+#lbn input[type=text]{background:var(--bg);color:var(--tx);border:1px solid var(--mu);border-radius:6px;padding:5px 8px;font:inherit;width:11ch}
+#pinf{display:none;gap:8px;justify-content:center;align-items:center;margin:8px auto;font:15px system-ui,sans-serif}
+#dgo{white-space:pre-wrap;font:12px system-ui,sans-serif;color:var(--mu);text-align:center;max-width:720px;margin:4px auto}
 #lbn button{background:var(--ac);color:#1d1507;border:0;font-weight:700;padding:8px 14px;font-size:15px}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ac);border-radius:14px;padding:18px 22px;max-width:440px;font:14px/1.5 system-ui,sans-serif}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 8px;font:700 20px Georgia,serif}
@@ -59,14 +64,18 @@ dialog .row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
 dialog hr{border:0;border-top:1px solid var(--mu);opacity:.4;margin:14px 0}
 #dmsg{color:#ff8a7a;min-height:1.4em;margin:4px 0}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script>window.Peer||document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
+<script src="net.js"></script>
 </head>
 <body class="listener nokc">
 <h1>Sala de piano en vivo</h1>
 <p class="sub">Estás escuchando en directo. Pulsa «Activar sonido» y sube el volumen de tu dispositivo.</p>
-<div id="jf" class="g" hidden style="margin:10px auto;width:max-content"><span>Código de la sala</span><input type="text" id="jcode" maxlength="8" placeholder="ABCD2345" autocomplete="off" style="width:11ch"><button id="jbtn">Entrar</button></div>
+<div id="jf" class="g" hidden style="margin:10px auto;width:max-content;max-width:96vw;flex-wrap:wrap"><span>Código de la sala</span><input type="text" id="jcode" maxlength="12" placeholder="ABCD2345" autocomplete="off" style="width:12ch"><button id="jbtn">Entrar</button></div>
 
-<div id="lbn"><span id="lst">Conectando…</span><button id="lson">🔊 Activar sonido</button><label>Volumen <input type="range" id="lvol" min="0" max="100" value="70"></label></div>
+<div id="lbn"><span id="lst">Conectando…</span><button id="lson">🔊 Activar sonido</button><label>Volumen <input type="range" id="lvol" min="0" max="100" value="70"></label><button id="retry" hidden>↻ Reintentar</button><label>Nombre <input type="text" id="nm2" maxlength="24" placeholder="opcional" autocomplete="off"></label><button id="dgv">Diagnóstico</button></div>
+<div id="pinf"><span>Esta sala pide un PIN</span><input type="text" id="pinv" inputmode="numeric" maxlength="8" autocomplete="off" style="width:9ch;background:var(--bg);color:var(--tx);border:1px solid var(--mu);border-radius:6px;padding:6px"><button id="pinb">Entrar</button></div>
+<div id="hmsg" role="status"></div><pre id="dgo"></pre>
 <div class="bar">
  <label class="g">Distribución <select id="lay"><option value="p">Teclas de piano</option><option value="w">Solo teclas blancas</option></select></label>
  <label class="g">Sonido <select id="ins"></select></label>
@@ -106,7 +115,8 @@ dialog hr{border:0;border-top:1px solid var(--mu);opacity:.4;margin:14px 0}
 <script>
 const $=s=>document.querySelector(s);
 let LISTEN=(location.hash.slice(1)||(()=>{try{return sessionStorage.getItem('pvs')}catch(e){return ''}})()||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const send=()=>{};
+let canPlay=false,conn=null,pr=null,tries=0,stopped=false,lastRx=0,hbV=null,rt=null,att=0,pinV='',hmt=null;
+const send=m=>{if(!m||(m.k!='d'&&m.k!='u')||!canPlay||!conn||!conn.open)return;try{conn.send(m)}catch(e){}};
 const NN={es:['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'],en:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']};
 const BL=[1,3,6,8,10],KEYS='1234567890qwertyuiopasdfghjklzxcvbnm';
 const CH=[['Mayor',[0,4,7],''],['Menor',[0,3,7],'m'],['Séptima',[0,4,7,10],'7'],['Mayor 7',[0,4,7,11],'maj7'],['Menor 7',[0,3,7,10],'m7'],['Sus4',[0,5,7],'sus4'],['Sus2',[0,2,7],'sus2'],['Disminuido',[0,3,6],'dim'],['Aumentado',[0,4,8],'aug'],['Quinta (power)',[0,7],'5']];
@@ -211,30 +221,71 @@ function onMsg(m){
   down('n'+m.id,n,Math.max(.1,Math.min(1,+m.v||.8)),{i:INS[m.i]?m.i:st.ins,c:c.length?c:[0],r:Math.max(-24,Math.min(24,+m.r||0))});reveal(n)}
  else if(m.k=='u')up('n'+m.id);
  else if(m.k=='s')setSus(m.v?1:0);
- else if(m.k=='x'){Object.keys(src).forEach(up);setStatus('El pianista cerró la sala.',1)}
+ else if(m.k=='ok'){tries=0;setPlay(!!m.play);setStatus('Conectado. Escuchando en vivo.');$('#retry').hidden=true;$('#pinf').style.display='none'}
+ else if(m.k=='perm')setPlay(!!m.play);
+ else if(m.k=='t'){const e=$('#hmsg');e.textContent=String(m.v||'').slice(0,120);e.style.display='block';clearTimeout(hmt);hmt=setTimeout(()=>e.style.display='none',12000)}
+ else if(m.k=='no'){stopped=true;clearTimeout(rt);killPeer();$('#retry').hidden=false;
+  if(m.why=='pin'){setStatus(pinV?'PIN incorrecto. Inténtalo de nuevo.':'Esta sala pide un PIN.',1);$('#pinf').style.display='flex';$('#pinv').focus()}
+  else if(m.why=='locked')setStatus('El profesional cerró la entrada a la sala. Pídele que la abra y pulsa Reintentar.',1)
+  else setStatus('La sala está llena.',1)}
+ else if(m.k=='kick'){stopped=true;clearTimeout(rt);Object.keys(src).forEach(up);setPlay(0);setStatus('El profesional te sacó de la sala.',1)}
+ else if(m.k=='x'){stopped=true;clearTimeout(rt);Object.keys(src).forEach(up);setPlay(0);setStatus('El pianista cerró la sala.',1);$('#retry').hidden=false}
 }
+function setPlay(on){canPlay=!!on;document.body.classList.toggle('canplay',canPlay);if(!canPlay)Object.keys(ptr).forEach(k=>{up('p'+k);delete ptr[k]});const e=$('#lst');if(canPlay&&!/tocar/.test(e.textContent))e.textContent+=' · Puedes tocar el teclado'}
+function killPeer(){clearInterval(hbV);if(pr){const p=pr;pr=null;try{p.destroy()}catch(e){}}}
+function schedule(w){clearTimeout(rt);rt=setTimeout(link,w)}
+function drop(msg,wait,id){if(stopped||id!==att)return;Object.keys(src).forEach(up);setPlay(0);try{conn&&conn.close()}catch(e){}conn=null;killPeer();$('#retry').hidden=false;setStatus(msg,1);schedule(wait||3000)}
+function link(){
+ if(stopped||!LISTEN)return;clearTimeout(rt);killPeer();const id=++att;tries++;
+ setStatus(tries>1?'Reconectando a la sala… (intento '+tries+')':'Conectando a la sala…');
+ let me;try{me=new Peer(PVNet.peerOpts())}catch(e){return drop('No se pudo iniciar la conexión.',4000,id)}pr=me;
+ const bad=t=>t=='peer-unavailable'?drop('La sala aún no está abierta o se está reconectando. Reintento solo…',4000,id):drop('Problema de conexión ('+t+'). Reintento solo…',Math.min(3000+tries*700,9000),id);
+ me.on('error',e=>{if(pr===me)bad(e.type)});
+ me.on('disconnected',()=>{if(pr===me&&!conn)try{me.reconnect()}catch(e){}});
+ me.on('open',()=>{
+  if(pr!==me)return;
+  const cn=me.connect('pv-'+LISTEN,{reliable:true,serialization:'json'});conn=cn;
+  const to=setTimeout(()=>{if(conn===cn&&!cn.open)drop('No se logró abrir la ruta con el profesional (puede ser una red restrictiva). Reintento solo…',3000,id)},14000);
+  cn.on('open',()=>{clearTimeout(to);lastRx=Date.now();setStatus('Entrando a la sala…');
+   try{cn.send({k:'hi',name:($('#nm2').value||'').trim(),pin:pinV,v:2})}catch(e){}
+   clearInterval(hbV);hbV=setInterval(()=>{if(conn!==cn)return clearInterval(hbV);try{cn.send({k:'p'})}catch(e){}if(Date.now()-lastRx>18000)drop('Se cortó la conexión con la sala. Reconectando…',1500,id)},6000)});
+  cn.on('data',m=>{lastRx=Date.now();onMsg(m)});
+  cn.on('close',()=>{if(conn===cn)drop('Se perdió la conexión con la sala. Reconectando…',2000,id)});
+  cn.on('error',()=>{if(conn===cn)drop('Se perdió la conexión con la sala. Reconectando…',2500,id)});
+ });
+}
+function kick(){stopped=false;tries=0;clearTimeout(rt);link()}
 function startListener(){
  $('#jf').hidden=true;$('#lbn').style.display='';
  try{sessionStorage.setItem('pvs',LISTEN)}catch(e){}
+ try{$('#nm2').value=localStorage.getItem('pv-name')||''}catch(e){}
  history.replaceState(null,'',location.pathname);history.pushState(null,'',location.pathname);
  addEventListener('popstate',()=>history.pushState(null,'',location.pathname));
- $('#lson').onclick=()=>{initAudio();ac.resume().then(()=>$('#lson').hidden=true)};
+ const snd=()=>{initAudio();ac.resume().then(()=>$('#lson').hidden=true)};
+ $('#lson').onclick=snd;
+ ['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,()=>{if(!ac||ac.state!='running')snd()},{passive:true}));
  $('#lvol').oninput=e=>{$('#vol').value=e.target.value;setVol()};
- if(typeof Peer=='undefined'){setStatus('No se pudo cargar el servicio de salas. Revisa tu conexión.',1);return}
- setStatus('Conectando a la sala…');
- const p=new Peer();
- p.on('error',e=>setStatus(e.type=='peer-unavailable'?'No se encontró la sala. Revisa el código o pide a tu profesional que la abra.':'Error de conexión ('+e.type+').',1));
- p.on('open',()=>{
-  const cn=p.connect('pv-'+LISTEN,{reliable:true,serialization:'json'});
-  cn.on('open',()=>setStatus('Conectado. Escuchando en vivo.'));
-  cn.on('data',onMsg);
-  cn.on('close',()=>{Object.keys(src).forEach(up);setStatus('Se perdió la conexión con la sala. Recarga la página para volver a entrar.',1)});
- });
+ $('#retry').onclick=kick;
+ $('#pinb').onclick=()=>{pinV=($('#pinv').value||'').replace(/\D/g,'');kick()};
+ $('#pinv').addEventListener('keydown',e=>{if(e.key=='Enter')$('#pinb').click()});
+ $('#nm2').onchange=()=>{const v=($('#nm2').value||'').trim();try{localStorage.setItem('pv-name',v)}catch(e){}if(conn&&conn.open)try{conn.send({k:'hi',name:v,pin:pinV,v:2})}catch(e){}};
+ $('#dgv').onclick=async()=>{$('#dgo').textContent='Probando tu conexión…';const d=await PVNet.diag();$('#dgo').textContent='Rutas: directas '+d.host+', públicas '+d.srflx+', de relevo '+d.relay+'. '+PVNet.explain(d)};
+ addEventListener('online',()=>{if(!stopped&&!(conn&&conn.open))schedule(300)});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stopped&&!(conn&&conn.open))schedule(300)});
+ if(typeof Peer=='undefined'){setStatus('No se pudo cargar el servicio de salas. Revisa tu conexión y recarga.',1);return}
+ link();
 }
 function showJoin(){
  $('#lbn').style.display='none';$('#jf').hidden=false;
- $('#jbtn').onclick=()=>{const c=$('#jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length==8){LISTEN=c;startListener()}else $('#jcode').style.borderColor='#ff8a7a'};
+ const go=()=>{const c=$('#jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length==8){LISTEN=c;startListener()}else $('#jcode').style.borderColor='#ff8a7a'};
+ $('#jbtn').onclick=go;$('#jcode').addEventListener('keydown',e=>{if(e.key=='Enter')go()});
 }
+// entrada táctil (solo si el profesional lo permite)
+const ptr={};
+function press(k,e){const r=k.getBoundingClientRect();down('p'+e.pointerId,+k.dataset.n,.45+.55*Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))}
+kb.addEventListener('pointerdown',e=>{if(!canPlay)return;const k=e.target.closest('.k');if(!k)return;e.preventDefault();kb.setPointerCapture(e.pointerId);ptr[e.pointerId]=k;press(k,e)});
+kb.addEventListener('pointermove',e=>{if(!ptr[e.pointerId])return;const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.k');if(k&&k!==ptr[e.pointerId]){up('p'+e.pointerId);ptr[e.pointerId]=k;press(k,e)}});
+['pointerup','pointercancel'].forEach(t=>kb.addEventListener(t,e=>{up('p'+e.pointerId);delete ptr[e.pointerId]}));
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
 // inicio: ajusta el ancho para que quepan ~21 teclas blancas visibles (3 octavas)
 kb.style.setProperty('--w',Math.max(30,Math.min(60,Math.floor((sc.clientWidth||900)/21)))+'px');

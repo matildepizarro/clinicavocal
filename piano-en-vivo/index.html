@@ -59,8 +59,19 @@ dialog input[type=text],#rlink,#jcode{background:var(--bg);color:var(--tx);borde
 dialog .row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
 dialog hr{border:0;border-top:1px solid var(--mu);opacity:.4;margin:14px 0}
 #dmsg{color:#ff8a7a;min-height:1.4em;margin:4px 0}
+#rstat{font:600 13px system-ui,sans-serif;margin:2px 0 8px}#rstat.ok{color:#5fd08a}#rstat.warn{color:#ffb454}
+#qrbox{background:#fff;border-radius:8px;padding:6px;width:max-content;margin:6px 0}#qrbox svg{display:block;width:140px;height:140px}
+#vlist .vr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #fff2;font-size:14px}#vlist .vr b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vlist .vr button{padding:2px 8px}
+dialog{max-height:92vh;overflow:auto;max-width:480px;width:calc(100vw - 28px)}
+dialog label{display:block;margin:6px 0}dialog details{margin-top:10px}dialog pre{white-space:pre-wrap;font-size:12px;color:var(--mu)}
+dialog textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--mu);border-radius:6px;padding:6px;font:12px monospace}
+
 </style>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script>window.Peer||document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
+<script src="vendor/qrcode.js"></script>
+<script src="net.js"></script>
 </head>
 <body>
 <h1>Piano Virtual Online</h1>
@@ -91,9 +102,25 @@ dialog hr{border:0;border-top:1px solid var(--mu);opacity:.4;margin:14px 0}
  <div class="g">Exportar <select id="ex"><option value="mid">MIDI (.mid)</option><option value="aud">Audio (.webm)</option><option value="json">Proyecto (.json)</option></select><button id="exb">Descargar</button><label>Abrir <input type="file" id="op" accept=".json" hidden><button id="opb">Proyecto</button></label></div>
 </div>
 <dialog id="dlg"><h2>Sala en vivo</h2>
-<div id="hv"><p>Crea una sala privada y comparte el enlace o el código. Tus pacientes oyen lo que tocas en tiempo real, desde el móvil o el ordenador. Quien tenga el enlace puede entrar mientras la sala esté abierta.</p><button id="mk">Crear sala privada</button></div>
-<div id="rr" hidden><p>Código de la sala</p><div id="rcode"></div><input id="rlink" readonly aria-label="Enlace de la sala"><div class="row"><button id="cpy">Copiar enlace</button><button id="wa">Enviar por WhatsApp</button></div><p>Oyentes conectados: <b id="lcount">0</b></p><button id="cls">Cerrar sala</button></div>
-<hr><p>Los pacientes entran con el enlace (o el código en <b>sala.html</b>). Solo ven el teclado: no tienen acceso a esta pantalla ni al resto de la plataforma.</p>
+<div id="hv"><p>Crea una sala privada y comparte el enlace, el código o el QR. Tus pacientes oyen lo que tocas en tiempo real desde el móvil o el ordenador, y puedes dejar que ellos también toquen.</p>
+<label>PIN opcional (4 a 8 números) <input type="text" id="pin" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="sin PIN"></label>
+<label><input type="checkbox" id="mkplay"> Los pacientes pueden tocar</label>
+<button id="mk">Crear sala privada</button></div>
+<div id="rr" hidden><p>Código de la sala</p><div id="rcode"></div><div id="rstat" class="ok">● Sala activa</div>
+<input id="rlink" readonly aria-label="Enlace de la sala">
+<div class="row"><button id="cpy">Copiar enlace</button><button id="cpc">Copiar código</button><button id="wa">WhatsApp</button></div>
+<div id="qrbox" aria-label="Código QR de la sala"></div>
+<div class="row"><label>PIN <input type="text" id="pin2" inputmode="numeric" maxlength="8" style="width:9ch" placeholder="sin PIN"></label><button id="pinset">Aplicar PIN</button>
+<label><input type="checkbox" id="lock"> Cerrar la entrada</label></div>
+<label>Quién puede tocar <select id="pmode"><option value="0">Solo escuchan</option><option value="1">Todos pueden tocar</option></select></label>
+<p>Conectados: <b id="lcount">0</b></p><div id="vlist"></div>
+<div class="row"><input type="text" id="msgtxt" maxlength="120" placeholder="Mensaje para la sala (ej. «respira y repite»)"><button id="msgsend">Enviar</button></div>
+<button id="cls">Cerrar sala</button></div>
+<hr><p>Los pacientes entran con el enlace, el QR o el código en <b>sala.html</b>. Solo ven el teclado: no tienen acceso a esta pantalla ni al resto de la plataforma.</p>
+<details><summary>Si alguien no logra conectar</summary>
+<p style="font-size:13px">La sala se reconecta sola si se cae la señal. Si un paciente no entra: que recargue el enlace, que pruebe con datos móviles, o revisa tu conexión aquí.</p>
+<button id="dgb">Probar mi conexión</button><pre id="dgo"></pre>
+<label style="font-size:12px">Servidor TURN propio (avanzado, JSON; solo mejora la ruta desde este equipo)<textarea id="turnTxt" rows="3" placeholder='[{"urls":"turn:mi.servidor:3478","username":"u","credential":"p"}]'></textarea></label><button id="turnSave">Guardar TURN</button></details>
 <p id="dmsg"></p><button id="dclose">Cerrar ventana</button></dialog>
 <div id="info" aria-live="polite">&nbsp;</div>
 
@@ -304,25 +331,83 @@ $('#tM').onclick=()=>trans(-1);$('#tP').onclick=()=>trans(1);
 $('#zP').onclick=$('#zP2').onclick=()=>zoom(4);$('#zM').onclick=$('#zM2').onclick=()=>zoom(-4);
 $('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 // ---------- sala en vivo ----------
-const conns=new Set(),AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',base=()=>location.href.split(/[?#]/)[0];
-let peer=null,code='';
-const send=m=>conns.forEach(c=>c.open&&c.send(m));
-function badge(){$('#lvc').textContent=peer&&code?'● '+conns.size:'';$('#lcount').textContent=conns.size}
-function roomUI(on){$('#hv').hidden=on;$('#rr').hidden=!on;if(on){$('#rcode').textContent=code;$('#rlink').value=base().replace(/[^/]*$/,'')+'sala.html#'+code;$('#cpy').textContent='Copiar enlace'}badge()}
-function createRoom(){
- if(peer)return;if(typeof Peer=='undefined'){$('#dmsg').textContent='No se pudo cargar el servicio de salas. Revisa tu conexión a internet.';return}
- $('#dmsg').textContent='';code=Array.from({length:8},()=>AL[Math.random()*AL.length|0]).join('');
- peer=new Peer('pv-'+code);
- peer.on('open',()=>roomUI(1));
- peer.on('error',e=>{const u=e.type=='unavailable-id';peer.destroy();peer=null;code='';if(u)return createRoom();$('#dmsg').textContent='No se pudo crear la sala ('+e.type+'). Inténtalo de nuevo.';roomUI(0)});
- peer.on('connection',c=>{
-  c.on('open',()=>{conns.add(c);c.send({k:'s',v:st.sus});badge()});
-  const gone=()=>{conns.delete(c);badge()};c.on('close',gone);c.on('error',gone);
+const conns=new Map(),AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',base=()=>location.href.split(/[?#]/)[0],MAXV=14;
+let peer=null,code='',opened=false,rtimer=null,hbtimer=null,cidn=0;const room={pin:'',locked:false,play:false};
+const send=m=>conns.forEach((v,c)=>{if(v.ok&&c.open)try{c.send(m)}catch(e){}});
+const sendEx=(m,ex)=>conns.forEach((v,c)=>{if(c!==ex&&v.ok&&c.open)try{c.send(m)}catch(e){}});
+const nOk=()=>[...conns.values()].filter(v=>v.ok).length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function badge(){$('#lvc').textContent=peer&&code?'● '+nOk():'';$('#lcount').textContent=nOk();list()}
+function sig(ok){const e=$('#rstat');e.className=ok?'ok':'warn';e.textContent=ok?'● Sala activa: se puede entrar':'⚠ Reconectando con el servidor… los pacientes que ya están conectados siguen oyendo'}
+function qr(link){try{const q=qrcode(0,'M');q.addData(link);q.make();$('#qrbox').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$('#qrbox').textContent=''}}
+function roomUI(on){$('#hv').hidden=on;$('#rr').hidden=!on;if(on){const link=base().replace(/[^/]*$/,'')+'sala.html#'+code;$('#rcode').textContent=code;$('#rlink').value=link;$('#cpy').textContent='Copiar enlace';$('#pin2').value=room.pin;$('#lock').checked=room.locked;$('#pmode').value=room.play?'1':'0';qr(link)}badge()}
+function list(){const L=$('#vlist');if(!L)return;L.innerHTML=[...conns.entries()].filter(([c,v])=>v.ok).map(([c,v])=>'<div class="vr"><b>'+esc(v.name||('Oyente '+v.cid))+'</b><label style="margin:0"><input type="checkbox" data-play="'+v.cid+'"'+(v.play?' checked':'')+'> tocar</label><button data-kick="'+v.cid+'" aria-label="Sacar de la sala">✕</button></div>').join('')}
+const byCid=id=>[...conns.entries()].find(([c,v])=>String(v.cid)==id);
+function accept(c,v){if(v.ok)return;v.ok=true;try{c.send({k:'ok',play:v.play,pin:!!room.pin});c.send({k:'s',v:st.sus})}catch(e){}badge()}
+function relNotes(c,v){(v.held||new Set()).forEach(id=>{up('n'+id);sendEx({k:'u',id},c)});v.held=new Set()}
+function onConn(c){
+ const v={cid:++cidn,name:'',play:room.play,ok:false,ts:Date.now(),held:new Set()};conns.set(c,v);
+ const t=setTimeout(()=>{if(!v.ok){try{c.send({k:'no',why:'pin'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},200)}},9000);
+ const gone=()=>{clearTimeout(t);relNotes(c,v);conns.delete(c);badge()};
+ c.on('open',()=>{
+  if(room.locked){try{c.send({k:'no',why:'locked'})}catch(e){}return setTimeout(()=>{try{c.close()}catch(e){}},200)}
+  if(nOk()>=MAXV){try{c.send({k:'no',why:'full'})}catch(e){}return setTimeout(()=>{try{c.close()}catch(e){}},200)}
+  if(!room.pin)accept(c,v)});
+ c.on('data',m=>{
+  v.ts=Date.now();if(!m||typeof m!='object')return;
+  if(m.k=='hi'){v.name=String(m.name||'').replace(/[<>]/g,'').slice(0,24);
+   if(!v.ok){if(room.locked){try{c.send({k:'no',why:'locked'})}catch(e){}return}
+    if(room.pin&&String(m.pin||'')!==room.pin){try{c.send({k:'no',why:'pin'})}catch(e){}return}
+    accept(c,v)}else badge()}
+  else if(m.k=='p'){try{c.send({k:'pp'})}catch(e){}}
+  else if((m.k=='d'||m.k=='u')&&v.ok&&v.play){
+   const id=String(m.id||'').slice(0,20).replace(/[^\w.-]/g,'');if(!id)return;const rid='v'+v.cid+'_'+id;
+   if(m.k=='d'){const n=+m.n;if(!Number.isInteger(n)||!keys[n]||v.held.size>20)return;
+    const ch=(Array.isArray(m.c)?m.c:[0]).map(Number).filter(Number.isFinite).slice(0,8),ins=INS[m.i]?m.i:st.ins,vel=Math.max(.1,Math.min(1,+m.v||.8)),tr=Math.max(-24,Math.min(24,+m.r||0));
+    v.held.add(rid);down('n'+rid,n,vel,{i:ins,c:ch.length?ch:[0],r:tr});sendEx({k:'d',id:rid,n,v:vel,i:ins,c:ch.length?ch:[0],r:tr},c)}
+   else if(v.held.has(rid)){v.held.delete(rid);up('n'+rid);sendEx({k:'u',id:rid},c)}}
  });
+ c.on('close',gone);c.on('error',gone);
 }
-function closeRoom(){send({k:'x'});const p=peer;peer=null;code='';conns.clear();roomUI(0);setTimeout(()=>p&&p.destroy(),300)}
+function openPeer(){
+ peer=new Peer('pv-'+code,PVNet.peerOpts());const me=peer;
+ me.on('open',()=>{opened=true;clearInterval(rtimer);rtimer=null;if($('#rr').hidden)roomUI(1);sig(1)});
+ me.on('disconnected',()=>{if(peer!==me)return;sig(0);keep()});
+ me.on('close',()=>{if(peer===me&&code){sig(0);keep()}});
+ me.on('error',e=>{if(peer!==me)return;
+  if(e.type=='unavailable-id'){if(!opened){me.destroy();peer=null;code='';return createRoom(1)}sig(0);try{me.destroy()}catch(x){}peer=null;return keep()}
+  if(!opened){me.destroy();peer=null;code='';$('#dmsg').textContent='No se pudo crear la sala ('+e.type+'). Revisa tu conexión e inténtalo de nuevo.';return roomUI(0)}
+  sig(0);keep()});
+ me.on('connection',onConn);
+}
+function keep(){if(rtimer)return;rtimer=setInterval(tick,3000);tick()}
+function tick(){
+ if(!code)return;
+ if(!peer||peer.destroyed){try{openPeer()}catch(e){}return}
+ if(peer.disconnected){try{peer.reconnect()}catch(e){}}else if(peer.open)sig(1)
+}
+function createRoom(retry){
+ if(peer)return;if(typeof Peer=='undefined'){$('#dmsg').textContent='No se pudo cargar el servicio de salas. Revisa tu conexión a internet.';return}
+ if(!retry){const p=($('#pin').value||'').replace(/\D/g,'');if(p&&p.length<4){$('#dmsg').textContent='El PIN debe tener entre 4 y 8 números.';return}room.pin=p;room.play=$('#mkplay').checked;room.locked=false}
+ $('#dmsg').textContent='';code=Array.from({length:8},()=>AL[Math.random()*AL.length|0]).join('');opened=false;
+ openPeer();
+ clearInterval(hbtimer);hbtimer=setInterval(()=>{const n=Date.now();conns.forEach((v,c)=>{if(n-v.ts>35000){try{c.close()}catch(e){}}});if(code)tick()},8000);
+}
+function closeRoom(){send({k:'x'});clearInterval(rtimer);clearInterval(hbtimer);rtimer=hbtimer=null;const p=peer;peer=null;code='';opened=false;conns.forEach((v,c)=>relNotes(c,v));setTimeout(()=>{conns.forEach((v,c)=>{try{c.close()}catch(e){}});conns.clear();badge()},250);roomUI(0);setTimeout(()=>p&&p.destroy(),400)}
+addEventListener('online',()=>code&&tick());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)tick()});
+$('#vlist').addEventListener('change',e=>{const id=e.target.dataset.play;if(!id)return;const r=byCid(id);if(!r)return;r[1].play=e.target.checked;try{r[0].send({k:'perm',play:r[1].play})}catch(x){}if(!r[1].play)relNotes(r[0],r[1])});
+$('#vlist').addEventListener('click',e=>{const id=e.target.dataset.kick;if(!id)return;const r=byCid(id);if(!r)return;try{r[0].send({k:'kick'})}catch(x){}setTimeout(()=>{try{r[0].close()}catch(x){}},150)});
+$('#pinset').onclick=()=>{const p=($('#pin2').value||'').replace(/\D/g,'');if(p&&p.length<4){$('#dmsg').textContent='El PIN debe tener entre 4 y 8 números.';return}room.pin=p;$('#dmsg').textContent=p?'PIN aplicado a quienes entren desde ahora.':'PIN quitado.'};
+$('#lock').onchange=e=>{room.locked=e.target.checked};
+$('#pmode').onchange=e=>{room.play=e.target.value=='1';conns.forEach((v,c)=>{v.play=room.play;if(v.ok)try{c.send({k:'perm',play:v.play})}catch(x){}if(!v.play)relNotes(c,v)});list()};
+$('#msgsend').onclick=()=>{const t=$('#msgtxt').value.trim().slice(0,120);if(t){send({k:'t',v:t});$('#msgtxt').value=''}};
+$('#msgtxt').addEventListener('keydown',e=>{if(e.key=='Enter')$('#msgsend').click()});
+$('#cpc').onclick=()=>navigator.clipboard.writeText(code).then(()=>$('#cpc').textContent='¡Copiado!',()=>{});
+$('#dgb').onclick=async()=>{$('#dgo').textContent='Probando…';const d=await PVNet.diag();$('#dgo').textContent='Rutas: directas '+d.host+', públicas '+d.srflx+', de relevo '+d.relay+'. '+PVNet.explain(d)};
+try{$('#turnTxt').value=localStorage.getItem('cv-turn')||''}catch(e){}
+$('#turnSave').onclick=()=>{const t=$('#turnTxt').value.trim();try{if(t){const j=JSON.parse(t);if(!Array.isArray(j))throw 0;localStorage.setItem('cv-turn',JSON.stringify(j))}else localStorage.removeItem('cv-turn');$('#dmsg').textContent='TURN guardado. Aplica a las próximas salas.'}catch(e){$('#dmsg').textContent='JSON no válido.'}};
 $('#live').onclick=()=>$('#dlg').showModal();$('#dclose').onclick=()=>$('#dlg').close();
-$('#mk').onclick=createRoom;$('#cls').onclick=closeRoom;
+$('#mk').onclick=()=>createRoom();$('#cls').onclick=closeRoom;
 $('#cpy').onclick=()=>navigator.clipboard.writeText($('#rlink').value).then(()=>$('#cpy').textContent='¡Copiado!',()=>$('#rlink').select());
 $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent('Entra a la sala de piano en vivo: '+$('#rlink').value),'_blank');
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
