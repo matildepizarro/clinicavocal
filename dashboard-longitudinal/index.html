@@ -167,6 +167,8 @@
       <h2 data-i18n="sectionStats">Resumen y análisis</h2>
       <p class="desc" data-i18n="sectionStatsDesc">Cálculos automáticos a partir de los eventos filtrados: no reemplazan la interpretación clínica.</p>
       <div class="stats-grid" id="statsGrid"></div>
+      <h3 style="margin:18px 0 6px;font-size:15px" data-i18n="trendsTitle">Tendencias por medida (todas las herramientas)</h3>
+      <div id="trendsBox" style="overflow-x:auto"></div>
     </div>
 
     <div class="card">
@@ -204,6 +206,7 @@
 </div>
 
 <script src="../assets/shared.js?v=2"></script>
+<script src="sources.js?v=1"></script>
 <script>
 (function(){
   'use strict';
@@ -255,6 +258,7 @@
     });
   });
 
+  if(window.CVDashSources){ events = events.concat(CVDashSources.collect()); }
   events = events.filter(function(e){ return e.patienteKey; });
 
   if(events.length === 0){
@@ -373,7 +377,14 @@
     {key:'esfuerzo', labelKey:'srcEsfuerzo', fallback:'Esfuerzo vocal'},
     {key:'anamnesis', labelKey:'srcAnamnesis', fallback:'Anamnesis vocal'}
   ];
-  var activeSources = { evaluacion:true, esfuerzo:true, anamnesis:true };
+  if(window.CVDashSources){
+    CVDashSources.defs().forEach(function(d){
+      SOURCE_DEFS.push(d);
+      var st = document.createElement('style'); st.textContent = '.src-'+d.key+'{background:'+d.color+'26;color:'+d.color+'}'; document.head.appendChild(st);
+    });
+  }
+  function allActive(){ var o = {}; SOURCE_DEFS.forEach(function(d){ o[d.key] = true; }); return o; }
+  var activeSources = allActive();
   function renderSourceToggles(){
     var wrap = $('sourceToggles');
     wrap.innerHTML = '';
@@ -388,7 +399,7 @@
         refresh();
       });
       label.appendChild(input);
-      label.appendChild(document.createTextNode(tt(s.labelKey, s.fallback)));
+      label.appendChild(document.createTextNode(s.labelKey ? tt(s.labelKey, s.fallback) : s.fallback));
       wrap.appendChild(label);
     });
   }
@@ -396,7 +407,7 @@
 
   $('btnClearFilters').addEventListener('click', function(){
     $('dateFrom').value = ''; $('dateTo').value = '';
-    activeSources = { evaluacion:true, esfuerzo:true, anamnesis:true };
+    activeSources = allActive();
     renderSourceToggles();
     refresh();
   });
@@ -450,9 +461,28 @@
       var counts = {};
       evs.forEach(function(e){ counts[e.source] = (counts[e.source]||0) + 1; });
       SOURCE_DEFS.forEach(function(s){
-        if(counts[s.key]) box(counts[s.key], tt(s.labelKey, s.fallback));
+        if(counts[s.key]) box(counts[s.key], s.labelKey ? tt(s.labelKey, s.fallback) : s.fallback);
       });
     }
+  }
+
+  function renderTrends(evs){
+    var box = $('trendsBox'); if(!box) return;
+    var S = {};
+    evs.forEach(function(e){
+      var ms = (e.metrics||[]).slice(); if(e.metric) ms.push(e.metric);
+      ms.forEach(function(m){ (S[m.series] = S[m.series] || []).push({t:new Date(e.fecha).getTime(), v:m.value}); });
+    });
+    var names = Object.keys(S).filter(function(n){ return S[n].length >= 2; });
+    if(!names.length){ box.innerHTML = '<p style="color:var(--muted,#777);font-size:13px">'+tt('trendsNone','Aún no hay herramientas con 2 o más mediciones para mostrar tendencias.')+'</p>'; return; }
+    var h = '<table class="tl" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">'+tt('trendsMetric','Medida')+'</th><th>n</th><th>'+tt('trendsFirst','Primera')+'</th><th>'+tt('trendsLast','Última')+'</th><th>Δ</th><th></th></tr></thead><tbody>';
+    names.forEach(function(n){
+      var p = S[n].sort(function(a,b){return a.t-b.t;}), f = p[0].v, l = p[p.length-1].v, d = l-f;
+      var mn = Math.min.apply(null,p.map(function(x){return x.v})), mx = Math.max.apply(null,p.map(function(x){return x.v})), W = 90, H = 22;
+      var pts = p.map(function(x,i){ return (2+(W-4)*i/(p.length-1)).toFixed(1)+','+(H-2-(H-4)*((x.v-mn)/((mx-mn)||1))).toFixed(1); }).join(' ');
+      h += '<tr><td>'+n+'</td><td style="text-align:center">'+p.length+'</td><td style="text-align:center">'+(+f.toFixed(1))+'</td><td style="text-align:center">'+(+l.toFixed(1))+'</td><td style="text-align:center">'+(d>0?'▲ +':d<0?'▼ ':'≈ ')+(+d.toFixed(1))+'</td><td><svg width="'+W+'" height="'+H+'"><polyline fill="none" stroke="#d9638f" stroke-width="2" points="'+pts+'"/></svg></td></tr>';
+    });
+    box.innerHTML = h + '</tbody></table>';
   }
 
   var currentEvs = [];
@@ -481,6 +511,7 @@
     });
     renderChart(currentEvs);
     renderStats(currentEvs);
+    renderTrends(currentEvs);
   }
   select.addEventListener('change', refresh);
   select.selectedIndex = 0;
@@ -562,5 +593,6 @@
 </script>
 <script src="../assets/theme-switcher.js?v=2" defer></script>
 <script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=1"></script>
 </body>
 </html>

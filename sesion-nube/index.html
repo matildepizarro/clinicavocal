@@ -189,7 +189,8 @@
   var Meta={get:function(k){return tx('meta','readonly',function(s){return s.get(k)}).then(function(r){return r&&r.v})},set:function(k,v){return tx('meta','readwrite',function(s){return s.put({k:k,v:v})})},clear:function(){return tx('meta','readwrite',function(s){return s.clear()})}};
 
   var cache=[]; // filas locales (no borradas)
-  function reload(){return Rows.all().then(function(r){cache=r;return r})}
+  function summarize(){try{var pats={};cache.forEach(function(r){if(r.kind==='patient'&&!r.deleted)pats[r.id]=r.doc||{}});var out=[];cache.forEach(function(r){if(r.kind!=='rec'||r.deleted||!r.doc||!r.doc.metrics)return;var p=pats[r.pid]||{},m=r.doc.metrics;out.push({patient:p.name||p.code||'',date:r.doc.date,moment:r.doc.moment,mode:r.doc.mode,n:r.doc.n,f0:m.f0Median,f1:m.f1,f2:m.f2,f3:m.f3,cpp:m.cpp,hnr:m.hnr,jitter:m.jitter,shimmer:m.shimmer})});localStorage.setItem('cv-sn-summary',JSON.stringify(out))}catch(e){}}
+  function reload(){return Rows.all().then(function(r){cache=r;summarize();return r})}
   function live(kind){return cache.filter(function(r){return r.kind===kind&&!r.deleted})}
   function saveRow(kind,id,pid,doc){var r={id:id,kind:kind,pid:pid||null,doc:doc,updated_at:new Date().toISOString(),dirty:true,deleted:false};return Rows.put(r).then(reload).then(function(){pending();debSync();return r})}
   function delRow(id){var r=cache.filter(function(x){return x.id===id})[0];if(!r)return Promise.resolve();r.deleted=true;r.dirty=true;r.updated_at=new Date().toISOString();return Rows.put(r).then(reload).then(function(){debSync()})}

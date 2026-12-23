@@ -1,0 +1,74 @@
+/* cv-core.js — un solo script para TODAS las herramientas del Consultorio Vocal.
+   · Carga la nube (cloud.js + cloud-badge.js) para que todo lo que guardas se sincronice cifrado.
+   · «Paciente activo» (chip 👤): se rellena solo en los formularios de cada herramienta y se anota en los
+     registros que no tenían paciente (biofeedback, rango tonal), para poder ver el avance transversal en
+     «Dashboard longitudinal».
+   API: window.CVPatient { get(), set(nombre), known() } */
+(function () {
+  'use strict';
+  var me = document.currentScript, base = me ? me.src.replace(/cv-core\.js.*$/, '') : '../assets/';
+  var K = 'cv-active-patient';
+  function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function add(set, v) { v = (v == null ? '' : String(v)).trim(); if (v) set[v.toLowerCase()] = set[v.toLowerCase()] && set[v.toLowerCase()].length >= v.length ? set[v.toLowerCase()] : v; }
+
+  function known() {
+    var S = {}, i;
+    jget('sesiones_rosa_v1', []).forEach(function (r) { add(S, r.participantId); });
+    jget('evaluacion_vocal_v1', []).forEach(function (r) { add(S, r.paciente); });
+    jget('medicion_esfuerzo_v2', []).forEach(function (r) { add(S, r.participantId); });
+    jget('anamnesis_vocal_v1', []).forEach(function (r) { add(S, r.nombre); });
+    jget('cv-protocolo-v1', []).forEach(function (r) { add(S, r.patient); });
+    Object.keys((jget('cv-formantes-v1', {}).patients) || {}).forEach(function (n) { add(S, n); });
+    Object.keys((jget('cv-ruta-v1', {}).patients) || {}).forEach(function (n) { add(S, n); });
+    jget('cv-sn-summary', []).forEach(function (r) { add(S, r.patient); });
+    return Object.keys(S).map(function (k) { return S[k]; }).sort(function (a, b) { return a.localeCompare(b); });
+  }
+  var P = {
+    get: function () { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } },
+    set: function (n) { try { n = String(n || '').trim(); if (n) localStorage.setItem(K, n); else localStorage.removeItem(K); } catch (e) {} draw(); },
+    known: known
+  };
+  window.CVPatient = P;
+
+  /* ---------- nube ---------- */
+  function load(src, cb) { var s = document.createElement('script'); s.src = base + src; s.async = false; if (cb) s.onload = cb; document.head.appendChild(s); }
+  var path = location.pathname.replace(/\/index\.html$/, '/'), here = (path.match(/\/([^\/]+)\/$/) || [, ''])[1];
+  var PAGE_KEYS = {
+    'bitacora-sesiones': ['sesiones_rosa_v1', 'session_templates_v1'], 'protocolo-evaluacion': ['cv-protocolo-v1', 'cv-formantes-v1'],
+    'resonancia-formantes': ['cv-formantes-v1'], 'ruta-afirmativa': ['cv-ruta-v1'], 'banco-frases': ['cv-frases-v1'],
+    'evaluacion-vocal': ['evaluacion_vocal_v1'], 'esfuerzo-vocal': ['medicion_esfuerzo_v2'], 'anamnesis-vocal': ['anamnesis_vocal_v1'],
+    'higiene-vocal': ['higiene_vocal_v1'], 'rango-tonal-afirmativo': ['rango_tonal_afirmativo_v1'], 'biofeedback-vocal': ['bfv_history_v1', 'bfv_target_v1'],
+    'dashboard-longitudinal': DEFAULT_ALL()
+  };
+  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1']; }
+  window.CV_RELOAD_KEYS = PAGE_KEYS[here] || [];
+  if (!window.CVCloud) load('cloud.js?v=2');
+  load('cloud-badge.js?v=2');
+
+  /* ---------- chip de paciente activo ---------- */
+  var chip;
+  function draw() { if (!chip) return; var n = P.get(); chip.textContent = '👤 ' + (n || 'Paciente'); chip.title = n ? 'Paciente activo: ' + n + ' (clic para cambiar)' : 'Elige el paciente activo: se rellena solo en las herramientas'; }
+  function ask() {
+    var list = known(), cur = P.get();
+    var v = window.prompt('Paciente activo (nombre o ID).\n' + (list.length ? 'Conocidos: ' + list.slice(0, 15).join(', ') + (list.length > 15 ? '…' : '') + '\n' : '') + 'Déjalo vacío para quitarlo.', cur);
+    if (v === null) return; P.set(v); fill(true);
+  }
+  var FILL = {
+    'bitacora-sesiones': ['#participantId'], 'esfuerzo-vocal': ['#participantId'], 'evaluacion-vocal': ['#idvPaciente', '#grbasPaciente', '#tmfPaciente'],
+    'anamnesis-vocal': ['#fNombre'], 'resonancia-formantes': ['#patient'], 'protocolo-evaluacion': ['#patient'], 'ruta-afirmativa': ['#patient']
+  };
+  function fill(force) {
+    var n = P.get(), sels = FILL[here]; if (!n || !sels) return;
+    sels.forEach(function (q) {
+      var el = document.querySelector(q); if (!el || (el.value && !force)) return;
+      el.value = n; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  function ui() {
+    chip = document.createElement('a'); chip.id = 'cvPatientChip'; chip.href = '#'; chip.setAttribute('role', 'button');
+    chip.style.cssText = 'position:fixed;top:44px;right:10px;z-index:9000;font:600 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#333;border:1px solid rgba(0,0,0,.15);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    chip.addEventListener('click', function (e) { e.preventDefault(); ask(); });
+    document.body.appendChild(chip); draw(); setTimeout(function () { fill(false); }, 400);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+})();

@@ -1,11 +1,12 @@
 /* cloud-badge.js — chip ☁️ y sincronización automática de las herramientas con la nube privada.
-   Se incluye al final de las páginas de datos (bitácora, protocolo, resonancia, ruta, frases).
+   Lo carga cv-core.js en todas las herramientas.
    · Al abrir: trae lo más nuevo de la nube y, si cambió algo que esta página usa, recarga UNA vez.
    · Cada 25 s y al salir: sube los cambios locales.
    · Si no hay nube configurada, el chip no aparece. */
 (function () {
   'use strict';
   if (!window.CVCloud || !CVCloud.configured()) return;
+  if (document.getElementById('cvCloudChip')) return;
   var chip = document.createElement('a');
   chip.id = 'cvCloudChip'; chip.href = new URL('../sesion-nube/index.html#cuenta', document.currentScript ? document.currentScript.src : location.href).href;
   chip.setAttribute('aria-live', 'polite');
@@ -23,7 +24,8 @@
       if (r.conflicts.length) { set('⚠️ Conflicto', 'Hay datos distintos aquí y en la nube: resuélvelo en Historial en la nube'); return; }
       set('☁️ ✓', 'Sincronizado ' + new Date().toLocaleTimeString());
       if (r.pulled.length && first) {
-        var mine = r.pulled.filter(function (k) { return KEYS.indexOf(k) >= 0; });
+        var RK = window.CV_RELOAD_KEYS || KEYS;
+        var mine = r.pulled.filter(function (k) { return RK.indexOf(k) >= 0; });
         var g = 0; try { g = +sessionStorage.getItem('cv-cloud-rl') || 0; } catch (e) {}
         if (mine.length && Date.now() - g > 20000) { try { sessionStorage.setItem('cv-cloud-rl', String(Date.now())); } catch (e) {} location.reload(); }
       }

@@ -1,6 +1,11 @@
 /* Consultorio Vocal — diccionario de traducción del Dashboard longitudinal */
 window.CV_I18N_DICT = {
   es: {
+    trendsTitle: 'Tendencias por medida (todas las herramientas)',
+    trendsNone: 'Aún no hay medidas con 2 o más mediciones para mostrar tendencias.',
+    trendsMetric: 'Medida',
+    trendsFirst: 'Primera',
+    trendsLast: 'Última',
     filterFrom: 'Desde',
     filterTo: 'Hasta',
     btnClearFilters: 'Limpiar filtros',
@@ -42,6 +47,11 @@ window.CV_I18N_DICT = {
     footerNote: 'Herramienta de cruce de datos ya existentes — no reemplaza el juicio clínico ni valida instrumentos.'
   },
   pt: {
+    trendsTitle: 'Tendências por medida (todas as ferramentas)',
+    trendsNone: 'Ainda não há medidas com 2 ou mais medições para mostrar tendências.',
+    trendsMetric: 'Medida',
+    trendsFirst: 'Primeira',
+    trendsLast: 'Última',
     filterFrom: 'Desde',
     filterTo: 'Ate',
     btnClearFilters: 'Limpar filtros',
@@ -83,6 +93,11 @@ window.CV_I18N_DICT = {
     footerNote: 'Ferramenta de cruzamento de dados já existentes — não substitui o julgamento clínico nem valida instrumentos.'
   },
   en: {
+    trendsTitle: 'Trends by measure (all tools)',
+    trendsNone: 'No measure has 2 or more readings yet to show trends.',
+    trendsMetric: 'Measure',
+    trendsFirst: 'First',
+    trendsLast: 'Last',
     filterFrom: 'From',
     filterTo: 'To',
     btnClearFilters: 'Clear filters',

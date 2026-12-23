@@ -32,3 +32,12 @@ Permite abrir pacientes, historial y grabaciones desde cualquier equipo. Es **tu
 - Los proyectos gratuitos se pausan tras una semana sin uso: se reactivan desde el panel de Supabase.
 - Haz respaldos: usa *⬇ CSV* en el historial y los respaldos JSON de cada herramienta.
 - En equipos compartidos no marques «Recordar en este equipo» y usa «Borrar datos de este equipo» al terminar.
+
+## Todo el consultorio en la nube (avance transversal)
+
+- `assets/cv-core.js` se carga en las herramientas con datos (bitácora, protocolo, resonancia, ruta, frases, evaluación, esfuerzo, anamnesis, higiene, rango tonal, biofeedback y dashboard). Sincroniza **cifrado** todo lo que guardan y muestra los chips ☁️ y 👤.
+- **Paciente activo (👤):** se elige una vez y se rellena solo en los formularios; biofeedback y rango tonal lo anotan en cada registro.
+- **Dashboard longitudinal:** junta por paciente todas las herramientas (incluye los /a/ de inicio y final de *Sesión en la nube*) y muestra tendencias primera → última de cada medida.
+- La URL del proyecto está incluida en `assets/cloud.js` (`DEFAULT_CFG`). Con la clave publicable también incluida, un equipo nuevo solo necesita correo, contraseña y clave de cifrado. La clave publicable es pública por diseño; **nunca** pongas aquí la «Secret key».
+- Los pacientes se unen por el texto del nombre/ID: usa siempre el mismo nombre en todas las herramientas (el chip 👤 ayuda).
+- Los /a/ de *Sesión en la nube* se resumen en cada equipo al abrir esa herramienta una vez.
