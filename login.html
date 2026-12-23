@@ -13,7 +13,8 @@
 @media (prefers-color-scheme:dark){:root{--bg1:#1d1a2e;--bg2:#15283a;--tx:#ece8fb;--mu:#a49fc0;--card:rgba(40,36,64,.7);--bd:rgba(255,255,255,.12)}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:linear-gradient(135deg,var(--bg1),var(--bg2));display:grid;place-items:center;overflow:hidden;padding:16px}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:linear-gradient(135deg,var(--bg1),var(--bg2));display:grid;place-items:center;overflow:auto;padding:16px}
 .blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
 .b1{width:46vmax;height:46vmax;background:#c9b6f2;left:-14vmax;top:-12vmax}
 .b2{width:40vmax;height:40vmax;background:#a9dcf5;right:-12vmax;bottom:-12vmax;animation-delay:-6s}
@@ -75,13 +76,24 @@ button.go:disabled{opacity:.6;cursor:wait;transform:none}
       <input id="p" name="password" type="password" autocomplete="current-password" required>
       <button type="button" class="eye" id="eye" aria-label="Mostrar contraseña">👁️</button>
     </div>
+    <div id="cloudBox" hidden>
+      <p class="sub" style="margin:16px 0 0;font-weight:600">☁️ Tu nube de pacientes (solo la primera vez en este equipo)</p>
+      <label for="cEmail">Correo de tu cuenta</label>
+      <input id="cEmail" name="cloud-email" type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="cPass">Contraseña de la cuenta</label>
+      <input id="cPass" name="cloud-pass" type="password" autocomplete="new-password">
+      <label for="cKey">Clave de cifrado</label>
+      <input id="cKey" name="cloud-key" type="password" autocomplete="new-password">
+    </div>
     <label class="rem"><input type="checkbox" id="rem"> Recordarme en este equipo (7 días)</label>
     <button class="go" id="go" type="submit">Entrar</button>
     <div id="msg" role="alert" aria-live="assertive"></div>
+    <button type="button" id="skip" class="go" hidden style="background:transparent;color:var(--mu);border:1.5px solid rgba(155,123,217,.35);margin-top:8px">Continuar sin la nube</button>
   </form>
   <div class="foot">© Matilde Pizarro Toro · Uso exclusivo con autorización</div>
 </main>
 <script src="assets/auth-gate.js"></script>
+<script src="assets/cloud.js?v=2"></script>
 <script>
 (function(){
   var SALT='cv-consultorio-vocal-2026', ITER=150000, A=window.CVAuth;
@@ -103,6 +115,11 @@ button.go:disabled{opacity:.6;cursor:wait;transform:none}
     var bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(SALT),iterations:ITER},key,256);
     return hex(bits);
   }
+  var C=window.CVCloud;
+  function cloudNeeded(){return !!(C&&C.configured()&&!(C.loggedIn()&&C.unlocked()))}
+  if(C){C.ready.then(function(){if(cloudNeeded()){$('#cloudBox').hidden=false;var c=C.user();if(c&&c.email)$('#cEmail').value=c.email}})}
+  function go2(){$('#card').style.transition='opacity .35s,transform .35s';$('#card').style.opacity=0;$('#card').style.transform='scale(.97)';setTimeout(function(){location.replace(nextUrl())},300)}
+  $('#skip').onclick=go2;
   var fails=0, lockUntil=0;
   try{fails=+sessionStorage.getItem('cv-fails')||0;lockUntil=+sessionStorage.getItem('cv-lock')||0}catch(e){}
   $('#eye').onclick=function(){var p=$('#p'),s=p.type==='password';p.type=s?'text':'password';this.setAttribute('aria-label',s?'Ocultar contraseña':'Mostrar contraseña')};
@@ -117,8 +134,16 @@ button.go:disabled{opacity:.6;cursor:wait;transform:none}
     if(h===A.HASH){
       try{sessionStorage.removeItem('cv-fails');sessionStorage.removeItem('cv-lock')}catch(e){}
       A.save($('#rem').checked);
-      $('#card').style.transition='opacity .35s,transform .35s';$('#card').style.opacity=0;$('#card').style.transform='scale(.97)';
-      setTimeout(function(){location.replace(nextUrl())},300);
+      var em=$('#cEmail').value.trim(),cp=$('#cPass').value,ck=$('#cKey').value;
+      if(!$('#cloudBox').hidden&&em&&cp&&ck){
+        msg.textContent='Conectando con tu nube…';
+        try{
+          if(!C.loggedIn())await C.login(em,cp);
+          try{await C.unlock(ck,{remember:true})}
+          catch(e2){if(e2&&e2.code==='NOKEY'){if(!confirm('Aún no existe una clave de cifrado en tu nube. ¿Crearla ahora con la que escribiste? (si la pierdes, los datos no se pueden recuperar)')) throw new Error('Cancelado.');await C.unlock(ck,{create:true,remember:true})}else throw e2}
+        }catch(err){go.disabled=false;msg.textContent='Entraste al portal, pero la nube falló: '+(err&&err.message||err)+'. Corrígelo o continúa sin la nube.';$('#skip').hidden=false;return}
+      }
+      go2();
     }else{
       fails++;if(fails>=5){lockUntil=Date.now()+Math.min(300,15*Math.pow(2,fails-5))*1000}
       try{sessionStorage.setItem('cv-fails',fails);sessionStorage.setItem('cv-lock',lockUntil)}catch(e){}
