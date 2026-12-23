@@ -18,7 +18,7 @@ const pages = [
   '/anamnesis-vocal/index.html',
   '/biblioteca-educativa/index.html',
   '/biofeedback-vocal/index.html',
-  '/lectura-afirmativa/index.html', '/piano-en-vivo/index.html', '/resonancia-formantes/index.html', '/protocolo-evaluacion/index.html', '/ruta-afirmativa/index.html', '/banco-frases/index.html',
+  '/lectura-afirmativa/index.html', '/piano-en-vivo/index.html', '/resonancia-formantes/index.html', '/protocolo-evaluacion/index.html', '/ruta-afirmativa/index.html', '/banco-frases/index.html', '/sesion-nube/index.html',
   '/rango-tonal-afirmativo/index.html',
   '/dashboard-longitudinal/index.html'
 ];

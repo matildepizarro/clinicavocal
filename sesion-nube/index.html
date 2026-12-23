@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Historial en la nube y /a/ de cada sesión</title>
+<meta name="description" content="Graba una /a/ al inicio y al final de cada sesión (presencial o por videollamada), analízala y guárdala cifrada en tu nube privada." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%236fa8dc'/%3E%3Cpath d='M7 16a4 4 0 010-8 5 5 0 019.6 1A3.5 3.5 0 0116.5 16z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
+<script src="../assets/formant-engine.js?v=1"></script>
+<script src="../assets/voice-analysis.js?v=1"></script>
+<script src="../assets/cloud.js?v=1"></script>
+<style>
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+  .tabs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:999px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  section.tab[hidden],#newPat[hidden]{display:none}
+  .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+  .rec{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+  .rec h3{margin:0 0 6px}
+  .rec.saved{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+  .meter{height:10px;border-radius:6px;background:var(--card-2);overflow:hidden;margin:6px 0}
+  .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s}
+  .rd{font:600 34px "IBM Plex Mono",monospace;color:var(--accent)}
+  .rec canvas{width:100%;height:190px;border-radius:10px;background:#fff;margin-top:8px}
+  .mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:8px}
+  .mt div{background:var(--card-2);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--muted)}
+  .mt b{display:block;font:600 16px "IBM Plex Mono",monospace;color:var(--ink)}
+  .st{font-size:12.5px;margin-top:6px}
+  .st.ok{color:var(--ok)}.st.warn{color:var(--warn)}
+  .hint{font-size:12.5px;color:var(--warn);margin-top:6px}
+  table.h{width:100%;border-collapse:collapse;font-size:13px}
+  table.h th,table.h td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+  table.h th:first-child,table.h td:first-child{text-align:left}
+  table.h tr.sel{background:var(--card-2)}table.h tbody tr{cursor:pointer}
+  .up{color:var(--ok)}.dn{color:var(--warn)}
+  pre.sql{background:var(--card-2);border-radius:10px;padding:10px;font-size:11.5px;overflow:auto;max-height:260px;white-space:pre-wrap}
+  .badge{display:inline-block;border-radius:999px;padding:2px 10px;font:600 12px inherit;background:var(--card-2)}
+  .badge.ok{background:color-mix(in srgb,var(--ok) 20%,var(--card));color:var(--ok)}
+  .badge.bad{background:color-mix(in srgb,var(--warn) 20%,var(--card));color:var(--warn)}
+  details.card summary{cursor:pointer;font-weight:600}
+  @media print{.tabs,#cvCloudChip{display:none}}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">☁️ Historial en la nube y /a/ de cada sesión</h1>
+  <p data-i18n="heroSub">Graba una /a/ sostenida al inicio y al final de cada sesión, presencial o por Meet/Zoom, con análisis tipo Praat. Todo se guarda solo y, si conectas tu nube privada, se cifra en tu navegador y queda disponible en cualquier equipo.</p>
+</header>
+<div class="tabs" role="tablist">
+  <button data-t="sesion" class="on" data-i18n="tabSes">🎙️ Sesión</button>
+  <button data-t="historial" data-i18n="tabHist">📈 Historial</button>
+  <button data-t="cuenta" data-i18n="tabAcc">☁️ Cuenta y nube</button>
+</div>
+
+<!-- ===== SESIÓN ===== -->
+<section class="tab" id="t-sesion">
+  <div class="card">
+    <div class="row">
+      <div class="f" style="flex:2 1 220px"><label class="l" for="pat" data-i18n="lblPat">Paciente</label><select id="pat"></select></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn ghost" id="btnNewPat" data-i18n="btnNewPat">＋ Nuevo paciente</button></div>
+      <div class="f"><label class="l" for="ses" data-i18n="lblSes">Sesión</label><select id="ses"></select></div>
+      <div class="f"><label class="l" for="mode" data-i18n="lblMode">Modalidad</label><select id="mode"><option value="presencial" data-i18n="mPres">Presencial</option><option value="meet">Google Meet</option><option value="zoom">Zoom</option><option value="otra" data-i18n="mOther">Otra</option></select></div>
+      <div class="f"><label class="l" for="sdate" data-i18n="lblDate">Fecha</label><input type="date" id="sdate"></div>
+    </div>
+    <div id="newPat" hidden class="row" style="margin-top:10px">
+      <div class="f"><label class="l" for="npCode" data-i18n="lblCode">Código</label><input id="npCode" type="text" placeholder="P-014"></div>
+      <div class="f" style="flex:2 1 200px"><label class="l" for="npName" data-i18n="lblName">Nombre (se guarda cifrado)</label><input id="npName" type="text" autocomplete="off"></div>
+      <div class="f" style="flex:2 1 200px"><label class="l" for="npNote" data-i18n="lblNote">Notas</label><input id="npNote" type="text" autocomplete="off"></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn" id="btnSavePat" data-i18n="btnSavePat">Guardar paciente</button></div>
+    </div>
+    <div class="note" id="srcNote"></div>
+  </div>
+
+  <div class="recs">
+    <div class="rec" id="rec-inicio">
+      <h3 data-i18n="recStart">▶ /a/ del INICIO</h3>
+      <div class="note" data-i18n="recGuide">Respira, di una /a/ larga y pareja, a tu volumen y tono cómodos, unos 4 a 6 segundos.</div>
+      <div class="row"><button class="btn big" data-rec="inicio" data-i18n="btnRec">🎙️ Grabar /a/</button><button class="btn ghost" data-stop="inicio" hidden data-i18n="btnStop">⏹ Terminar</button><button class="btn ghost" data-play="inicio" hidden>▶</button></div>
+      <div class="meter"><i></i></div><div class="rd">—</div>
+      <canvas hidden></canvas><div class="mt"></div><div class="hint"></div><div class="st"></div>
+    </div>
+    <div class="rec" id="rec-fin">
+      <h3 data-i18n="recEnd">⏹ /a/ del FINAL</h3>
+      <div class="note" data-i18n="recGuide2">Igual que al inicio, para poder comparar. Hazla al terminar la sesión.</div>
+      <div class="row"><button class="btn big" data-rec="fin" data-i18n="btnRec">🎙️ Grabar /a/</button><button class="btn ghost" data-stop="fin" hidden data-i18n="btnStop">⏹ Terminar</button><button class="btn ghost" data-play="fin" hidden>▶</button></div>
+      <div class="meter"><i></i></div><div class="rd">—</div>
+      <canvas hidden></canvas><div class="mt"></div><div class="hint"></div><div class="st"></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:12px" data-i18n="approxNote">Jitter, shimmer y HNR son estimaciones propias para comparar a una misma persona entre sesiones; no son equivalentes a los de Praat ni reemplazan un análisis clínico. Usa siempre el mismo micrófono y la misma distancia.</div>
+</section>
+
+<!-- ===== HISTORIAL ===== -->
+<section class="tab" id="t-historial" hidden>
+  <div class="card">
+    <div class="row">
+      <div class="f" style="flex:2 1 220px"><label class="l" for="hpat" data-i18n="lblPat">Paciente</label><select id="hpat"></select></div>
+      <div class="f"><label class="l" for="hmet" data-i18n="lblMetric">Medida</label><select id="hmet"></select></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnCsv" data-i18n="btnCsv">⬇ CSV</button> <button class="btn ghost sm" id="btnPrint" data-i18n="btnPrint">🖨️ Imprimir</button></div>
+    </div>
+    <canvas id="hchart" style="width:100%;height:230px;margin-top:10px"></canvas>
+    <div class="note" id="hlegend"></div>
+    <div class="scroll-x"><table class="h" id="htable"></table></div>
+  </div>
+  <div class="card" id="hdetail" hidden></div>
+</section>
+
+<!-- ===== CUENTA ===== -->
+<section class="tab" id="t-cuenta" hidden>
+  <div class="card">
+    <h2 data-i18n="accTitle">Estado</h2>
+    <div class="row"><span class="badge" id="bCfg"></span><span class="badge" id="bLog"></span><span class="badge" id="bKey"></span><span class="badge" id="bPend"></span></div>
+    <div class="note" data-i18n="accNote">Sin nube, todo queda guardado en este equipo y funciona igual. Con nube, tus datos se cifran aquí antes de subirse: el servidor solo ve texto ilegible. Los datos sensibles de salud merecen consentimiento informado del paciente y una clave de cifrado que solo tú conozcas.</div>
+  </div>
+  <div class="card">
+    <h2>1 · <span data-i18n="accCfg">Conectar tu proyecto Supabase</span></h2>
+    <div class="row">
+      <div class="f" style="flex:2 1 260px"><label class="l" for="cUrl">Project URL</label><input id="cUrl" type="text" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>
+      <div class="f" style="flex:2 1 260px"><label class="l" for="cKey">anon public key</label><input id="cKey" type="text" autocomplete="off"></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn" id="btnCfg" data-i18n="btnSaveCfg">Guardar</button></div>
+    </div>
+    <details class="card" style="margin-top:10px"><summary data-i18n="sqlSum">Cómo crear el proyecto (5 pasos) y el SQL</summary>
+      <ol style="font-size:13.5px;line-height:1.6">
+        <li data-i18n="s1">Crea una cuenta gratis en supabase.com y un proyecto nuevo (guarda la contraseña de la base).</li>
+        <li data-i18n="s2">En «SQL Editor», pega el SQL de abajo y pulsa Run.</li>
+        <li data-i18n="s3">En Authentication → Providers → Email, desactiva «Allow new users to sign up». En Authentication → Users, crea tu usuario (correo y contraseña).</li>
+        <li data-i18n="s4">En Project Settings → API, copia «Project URL» y la clave «anon public» y pégalas arriba.</li>
+        <li data-i18n="s5">Inicia sesión aquí y elige tu clave de cifrado (no la olvides: no se puede recuperar).</li>
+      </ol>
+      <button class="btn ghost sm" id="btnCopySql" data-i18n="btnCopySql">Copiar SQL</button>
+      <pre class="sql" id="sqlBox"></pre>
+    </details>
+  </div>
+  <div class="card">
+    <h2>2 · <span data-i18n="accLogin">Iniciar sesión</span></h2>
+    <div class="row">
+      <div class="f"><label class="l" for="lEmail" data-i18n="lblEmail">Correo</label><input id="lEmail" type="email" autocomplete="username"></div>
+      <div class="f"><label class="l" for="lPass" data-i18n="lblPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password"></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn" id="btnLogin" data-i18n="btnLogin">Entrar</button> <button class="btn ghost" id="btnLogout" data-i18n="btnLogout">Salir</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>3 · <span data-i18n="accKey">Clave de cifrado</span></h2>
+    <div class="row">
+      <div class="f"><label class="l" for="kPass" data-i18n="lblKey">Clave de cifrado</label><input id="kPass" type="password" autocomplete="off"></div>
+      <div class="f" style="flex:0 0 auto"><label class="ck" style="margin:0 0 6px"><input type="checkbox" id="kRem"> <span data-i18n="lblRem">Recordar en este equipo</span></label><button class="btn" id="btnUnlock" data-i18n="btnUnlock">Desbloquear</button></div>
+    </div>
+    <div class="note" id="keyNote" data-i18n="keyNote">La primera vez te pedirá repetirla para crearla. En otros equipos, usa la misma.</div>
+  </div>
+  <div class="card">
+    <h2>4 · <span data-i18n="accSync">Sincronizar</span></h2>
+    <div class="row"><button class="btn" id="btnSync" data-i18n="btnSync">☁️ Sincronizar ahora</button><button class="btn ghost" id="btnWipe" data-i18n="btnWipe">Borrar datos de este equipo</button></div>
+    <div class="note" id="syncMsg"></div>
+    <div id="confBox"></div>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var C=window.CVCloud,V=window.CVVoice,$=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var tt=function(k,fb){var v=window.CV_I18N?window.CV_I18N.t(k):k;return (v&&v!==k)?v:(fb||k)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  function toast(m,bad){var t=document.createElement('div');t.className='toast';t.textContent=m;if(bad)t.style.background='#b3402e';document.body.appendChild(t);setTimeout(function(){t.remove()},3400)}
+
+  /* ============ almacenamiento local (IndexedDB) ============ */
+  var db=null;
+  function idb(){return db?Promise.resolve(db):new Promise(function(res,rej){var r=indexedDB.open('cv-sesion-nube',1);r.onupgradeneeded=function(){var d=r.result;d.createObjectStore('rows',{keyPath:'id'});d.createObjectStore('audio',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=function(){db=r.result;res(db)};r.onerror=function(){rej(r.error)}})}
+  function tx(st,mode,fn){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction(st,mode),s=t.objectStore(st),out=fn(s);t.oncomplete=function(){res(out&&out.result!==undefined?out.result:undefined)};t.onerror=function(){rej(t.error)}})})}
+  var Rows={all:function(){return tx('rows','readonly',function(s){return s.getAll()})},get:function(id){return tx('rows','readonly',function(s){return s.get(id)})},put:function(r){return tx('rows','readwrite',function(s){return s.put(r)})},clear:function(){return tx('rows','readwrite',function(s){return s.clear()})}};
+  var Aud={get:function(id){return tx('audio','readonly',function(s){return s.get(id)})},put:function(r){return tx('audio','readwrite',function(s){return s.put(r)})},all:function(){return tx('audio','readonly',function(s){return s.getAll()})},clear:function(){return tx('audio','readwrite',function(s){return s.clear()})}};
+  var Meta={get:function(k){return tx('meta','readonly',function(s){return s.get(k)}).then(function(r){return r&&r.v})},set:function(k,v){return tx('meta','readwrite',function(s){return s.put({k:k,v:v})})},clear:function(){return tx('meta','readwrite',function(s){return s.clear()})}};
+
+  var cache=[]; // filas locales (no borradas)
+  function reload(){return Rows.all().then(function(r){cache=r;return r})}
+  function live(kind){return cache.filter(function(r){return r.kind===kind&&!r.deleted})}
+  function saveRow(kind,id,pid,doc){var r={id:id,kind:kind,pid:pid||null,doc:doc,updated_at:new Date().toISOString(),dirty:true,deleted:false};return Rows.put(r).then(reload).then(function(){pending();debSync();return r})}
+  function delRow(id){var r=cache.filter(function(x){return x.id===id})[0];if(!r)return Promise.resolve();r.deleted=true;r.dirty=true;r.updated_at=new Date().toISOString();return Rows.put(r).then(reload).then(function(){debSync()})}
+
+  /* ============ sincronización de filas y audios ============ */
+  var syncT=null,syncing=false;
+  function debSync(){clearTimeout(syncT);syncT=setTimeout(function(){syncAll(true)},1500)}
+  function canCloud(){return C.configured()&&C.loggedIn()&&C.unlocked()}
+  function recPath(id){return C.uid()+'/'+id+'.bin'}
+  function syncAll(quiet){
+    if(syncing||!canCloud()){pending();return Promise.resolve(false)}
+    syncing=true;var info={up:0,down:0,aud:0};
+    return reload().then(function(){
+      var dirty=cache.concat([]).filter(function(r){return r.dirty});
+      return Aud.all().then(function(auds){
+        var pend=auds.filter(function(a){return !a.uploaded});
+        return pend.reduce(function(p,a){return p.then(function(){return C.encBytes(a.wav).then(function(e){return C.uploadAudio(recPath(a.id),e)}).then(function(){a.uploaded=true;info.aud++;return Aud.put(a)})})},Promise.resolve());
+      }).then(function(){
+        if(!dirty.length)return;
+        var rows=dirty.map(function(r){var d=Object.assign({},r.doc);if(r.kind==='rec')d.path=recPath(r.id);return {id:r.id,kind:r.kind,pid:r.pid,docObj:d,deleted:r.deleted}});
+        return C.push(rows).then(function(){info.up=rows.length;return Promise.all(dirty.map(function(r){r.dirty=false;return Rows.put(r)}))});
+      });
+    }).then(function(){return Meta.get('since')}).then(function(since){
+      return C.pull(since,['patient','session','rec']).then(function(rows){
+        var maxTs=since||'';
+        return rows.reduce(function(p,r){return p.then(function(){
+          if(r.updated_at>maxTs)maxTs=r.updated_at;
+          if(r.bad)return;
+          var loc=cache.filter(function(x){return x.id===r.id})[0];
+          if(loc&&loc.dirty)return;
+          info.down++;
+          return Rows.put({id:r.id,kind:r.kind,pid:r.pid,doc:r.docObj||{},updated_at:r.updated_at,dirty:false,deleted:!!r.deleted});
+        })},Promise.resolve()).then(function(){return maxTs?Meta.set('since',maxTs):0});
+      });
+    }).then(reload).then(function(){syncing=false;pending();refreshAll();if(!quiet)toast(tt('syncOk','Sincronizado')+' ('+info.up+'↑ '+info.down+'↓ '+info.aud+'♪)');setMsg('✓ '+new Date().toLocaleTimeString()+' · '+info.up+'↑ '+info.down+'↓ '+info.aud+'♪');return true})
+    .catch(function(e){syncing=false;pending();setMsg('✗ '+(e&&e.message||e));if(!quiet)toast(tt('syncFail','No se pudo sincronizar: ')+(e&&e.message||e),true);return false});
+  }
+  function setMsg(t){var e=$('#syncMsg');if(e)e.textContent=t}
+  function pending(){
+    return Promise.all([Rows.all(),Aud.all()]).then(function(a){var n=a[0].filter(function(r){return r.dirty}).length+a[1].filter(function(x){return !x.uploaded}).length;var b=$('#bPend');b.textContent=n?('💾 '+n+' '+tt('pendWord','pendientes de subir')):('✓ '+tt('allSynced','todo subido'));b.className='badge '+(n?'bad':'ok');return n});
+  }
+
+  /* ============ pestañas ============ */
+  function showTab(t){$$('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});['sesion','historial','cuenta'].forEach(function(x){$('#t-'+x).hidden=x!==t});if(t==='historial')renderHist();try{history.replaceState(null,'','#'+t)}catch(e){}}
+  $$('.tabs button').forEach(function(b){b.onclick=function(){showTab(b.dataset.t)}});
+
+  /* ============ cuenta ============ */
+  function acc(){
+    var cf=C.configured();$('#bCfg').textContent=cf?('✓ '+tt('stCfg','Proyecto conectado')):('○ '+tt('stNoCfg','Sin proyecto'));$('#bCfg').className='badge '+(cf?'ok':'bad');
+    $('#bLog').textContent=C.loggedIn()?('✓ '+(C.user()&&C.user().email||tt('stLog','Sesión iniciada'))):('○ '+tt('stNoLog','Sin iniciar sesión'));$('#bLog').className='badge '+(C.loggedIn()?'ok':'bad');
+    $('#bKey').textContent=C.unlocked()?('🔓 '+tt('stKey','Cifrado activo')):('🔒 '+tt('stLocked','Bloqueado'));$('#bKey').className='badge '+(C.unlocked()?'ok':'bad');
+    $('#cUrl').value=C.cfg().url||'';$('#cKey').value=C.cfg().key||'';
+    var cl=C.conflicts();$('#confBox').innerHTML=cl.map(function(c){return '<div class="note"><b>'+esc(c.key)+'</b>: '+tt('confTxt','hay cambios distintos aquí y en la nube.')+' <button class="btn ghost sm" data-res="local" data-k="'+esc(c.key)+'">'+tt('keepLocal','Quedarme con lo de este equipo')+'</button> <button class="btn ghost sm" data-res="cloud" data-k="'+esc(c.key)+'">'+tt('keepCloud','Quedarme con lo de la nube')+'</button></div>'}).join('');
+    $$('[data-res]').forEach(function(b){b.onclick=function(){C.resolve(b.dataset.k,b.dataset.res).then(function(){acc();toast('✓')})}});
+    pending();
+  }
+  $('#btnCfg').onclick=function(){C.setCfg({url:$('#cUrl').value,key:$('#cKey').value});acc();toast('✓ '+tt('saved','Guardado'))};
+  $('#btnLogin').onclick=function(){
+    if(!C.configured()){toast(tt('needCfg','Primero guarda la URL y la clave del proyecto.'),true);return}
+    C.login($('#lEmail').value.trim(),$('#lPass').value).then(function(){$('#lPass').value='';acc();toast('✓');if(!C.unlocked())$('#kPass').focus()}).catch(function(e){toast(tt('loginFail','No se pudo entrar: ')+e.message,true)})};
+  $('#btnLogout').onclick=function(){C.logout();acc()};
+  $('#btnUnlock').onclick=function(){
+    var p=$('#kPass').value;if(p.length<8){toast(tt('keyShort','Usa una clave de al menos 8 caracteres.'),true);return}
+    C.unlock(p,{remember:$('#kRem').checked}).then(function(){$('#kPass').value='';acc();syncAll();debSync()}).catch(function(e){
+      if(e.code==='NOKEY'){var again=prompt(tt('keyAgain','Esta es la primera vez en esta nube. Repite la clave de cifrado para crearla (si la pierdes, los datos no se recuperan):'));if(again!==p){toast(tt('keyMismatch','Las claves no coinciden.'),true);return}
+        return C.unlock(p,{create:true,remember:$('#kRem').checked}).then(function(){$('#kPass').value='';acc();syncAll();toast('✓ '+tt('keyCreated','Clave creada'))}).catch(function(e2){toast(e2.message,true)})}
+      toast(e.message,true)})};
+  $('#btnSync').onclick=function(){if(!canCloud()){toast(tt('needLogin','Inicia sesión y desbloquea la clave para sincronizar.'),true);return}
+    syncAll().then(function(){return C.syncKeys()}).then(function(r){acc();if(r.conflicts.length)toast(tt('hasConf','Hay conflictos por resolver.'),true);else setMsg($('#syncMsg').textContent+' · '+tt('toolsSync','herramientas')+': '+r.pushed.length+'↑ '+r.pulled.length+'↓')}).catch(function(e){toast(e.message,true)})};
+  $('#btnWipe').onclick=function(){if(!confirm(tt('wipeConf','¿Borrar los pacientes, sesiones y audios guardados en ESTE equipo? Lo que ya está en la nube no se borra. Lo no subido se perderá.')))return;Promise.all([Rows.clear(),Aud.clear(),Meta.clear()]).then(reload).then(function(){refreshAll();acc();toast('✓')})};
+  $('#btnCopySql').onclick=function(){navigator.clipboard.writeText($('#sqlBox').textContent).then(function(){toast('✓')},function(){})};
+
+  /* ============ paciente / sesión ============ */
+  var CUR={pid:'',sid:''};
+  function patLabel(p){var d=p.doc||{};return (d.code?d.code+' · ':'')+(d.name||'—')}
+  function fillPat(sel,keep){var ps=live('patient').sort(function(a,b){return patLabel(a).localeCompare(patLabel(b))});sel.innerHTML=ps.length?ps.map(function(p){return '<option value="'+p.id+'">'+esc(patLabel(p))+'</option>'}).join(''):'<option value="">'+tt('noPat','— crea un paciente —')+'</option>';if(keep&&ps.some(function(p){return p.id===keep}))sel.value=keep}
+  function sessionsOf(pid){return live('session').filter(function(s){return s.pid===pid}).sort(function(a,b){return (a.doc.n||0)-(b.doc.n||0)})}
+  function fillSes(){
+    var ss=sessionsOf(CUR.pid),h=ss.map(function(s){return '<option value="'+s.id+'">'+tt('sesWord','Sesión')+' '+s.doc.n+' · '+esc(s.doc.date||'')+'</option>'}).join('');
+    var next=ss.length?Math.max.apply(null,ss.map(function(s){return s.doc.n||0}))+1:1;
+    $('#ses').innerHTML=h+'<option value="new">＋ '+tt('newSes','Nueva sesión')+' ('+next+')</option>';
+    $('#ses').value=CUR.sid&&ss.some(function(s){return s.id===CUR.sid})?CUR.sid:(ss.length?ss[ss.length-1].id:'new');
+    onSes();
+  }
+  function onSes(){
+    var v=$('#ses').value;CUR.sid=v==='new'?'':v;
+    var s=CUR.sid&&cache.filter(function(x){return x.id===CUR.sid})[0];
+    if(s){$('#mode').value=s.doc.mode||'presencial';$('#sdate').value=s.doc.date||''}else{$('#sdate').value=new Date().toISOString().slice(0,10)}
+    showRecs();
+  }
+  function ensureSession(){
+    if(CUR.sid)return Promise.resolve(CUR.sid);
+    if(!CUR.pid){toast(tt('needPat','Primero elige o crea un paciente.'),true);return Promise.reject(new Error('nopat'))}
+    var ss=sessionsOf(CUR.pid),n=ss.length?Math.max.apply(null,ss.map(function(s){return s.doc.n||0}))+1:1,id='s_'+C.newId();
+    return saveRow('session',id,CUR.pid,{n:n,date:$('#sdate').value||new Date().toISOString().slice(0,10),mode:$('#mode').value}).then(function(){CUR.sid=id;fillSes();$('#ses').value=id;return id});
+  }
+  $('#pat').onchange=function(){CUR.pid=$('#pat').value;CUR.sid='';fillSes()};
+  $('#ses').onchange=onSes;
+  $('#mode').onchange=$('#sdate').onchange=function(){var s=CUR.sid&&cache.filter(function(x){return x.id===CUR.sid})[0];if(s){var d=Object.assign({},s.doc,{mode:$('#mode').value,date:$('#sdate').value});saveRow('session',s.id,s.pid,d)}};
+  $('#btnNewPat').onclick=function(){$('#newPat').hidden=!$('#newPat').hidden;$('#npCode').focus()};
+  $('#btnSavePat').onclick=function(){var code=$('#npCode').value.trim(),name=$('#npName').value.trim();if(!code&&!name){toast(tt('needName','Escribe un código o un nombre.'),true);return}
+    var id='p_'+C.newId();saveRow('patient',id,id,{code:code,name:name,notes:$('#npNote').value.trim(),created:Date.now()}).then(function(){$('#npCode').value=$('#npName').value=$('#npNote').value='';$('#newPat').hidden=true;CUR.pid=id;CUR.sid='';refreshAll();toast('✓ '+tt('saved','Guardado'))})};
+
+  /* ============ grabación ============ */
+  var REC={on:false,moment:'',chunks:[],len:0,node:null,ctx:null,stream:null,t0:0,an:null};
+  var players={};
+  function srcNote(){var m=window.CVAudioSource&&CVAudioSource.mode&&CVAudioSource.mode();$('#srcNote').textContent=m==='display'?('🎧 '+tt('srcCall','Fuente: audio de la llamada (Meet/Zoom). Se graba la voz del paciente tal como llega por la videollamada.')):('🎤 '+tt('srcMic','Fuente: micrófono de este equipo. Para grabar a alguien por Meet/Zoom, usa el botón 🎧 y comparte la pestaña con audio.'))}
+  window.addEventListener('cv-audio-source-changed',srcNote);
+  function level(buf){var s=0;for(var i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)}
+  function startRec(moment){
+    if(REC.on)return;
+    ensureSession().then(function(){
+      return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+    }).then(function(stream){
+      var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();if(ctx.state==='suspended')ctx.resume();
+      var src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain();mute.gain.value=0;
+      REC={on:true,moment:moment,chunks:[],len:0,node:node,ctx:ctx,stream:stream,t0:performance.now(),an:CVFormant.createAnalyzer({minDb:-65}),ring:new Float32Array(2048),rp:0};
+      var box=$('#rec-'+moment);$('[data-rec]',box).hidden=true;$('[data-stop]',box).hidden=false;$('[data-play]',box).hidden=true;$('canvas',box).hidden=true;$('.mt',box).innerHTML='';$('.hint',box).textContent='';$('.st',box).textContent='';
+      node.onaudioprocess=function(e){
+        if(!REC.on)return;var d=e.inputBuffer.getChannelData(0),c=new Float32Array(d);REC.chunks.push(c);REC.len+=c.length;
+        var lv=level(c);$('.meter i',box).style.width=Math.min(100,lv*400)+'%';
+        // F0 en vivo
+        var r=REC.ring;for(var i=0;i<c.length;i++){r[REC.rp++%2048]=c[i]}
+        if(REC.rp>=2048){var fr=new Float32Array(2048),k;for(k=0;k<2048;k++)fr[k]=r[(REC.rp+k)%2048];var a=REC.an.analyze(fr,ctx.sampleRate);$('.rd',box).textContent=a.voiced?Math.round(a.f0)+' Hz':'—'}
+        var sec=REC.len/ctx.sampleRate;$('.st',box).textContent='● '+sec.toFixed(1)+' s';
+        if(sec>=8)stopRec();
+      };
+      src.connect(node);node.connect(mute);mute.connect(ctx.destination);
+    }).catch(function(e){if(e&&e.message==='nopat')return;toast(tt('micFail','No se pudo abrir el audio: ')+(e&&e.message||e),true)});
+  }
+  function stopRec(){
+    if(!REC.on)return;var R=REC,moment=R.moment,fs=R.ctx.sampleRate;REC.on=false;
+    try{R.node.disconnect()}catch(e){}try{R.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}try{R.ctx.close()}catch(e){}
+    var x=new Float32Array(R.len),o=0;R.chunks.forEach(function(c){x.set(c,o);o+=c.length});
+    var box=$('#rec-'+moment);$('[data-rec]',box).hidden=false;$('[data-stop]',box).hidden=true;$('.meter i',box).style.width='0';
+    if(R.len/fs<1){$('.hint',box).textContent=tt('tooShort','Muy corta: graba al menos 2 segundos.');return}
+    $('.st',box).textContent=tt('analyzing','Analizando…');
+    setTimeout(function(){finishRec(moment,x,fs)},30);
+  }
+  var HINT={clip:'hClip',short:'hShort',novoice:'hNoVoice',unstable:'hUnstable',quiet:'hQuiet'};
+  var HINTES={clip:'Se saturó: baja la ganancia o aléjate del micrófono.',short:'Tramo estable corto: sostén la /a/ más tiempo.',novoice:'No se detectó voz estable.',unstable:'El tono varió mucho: intenta una /a/ más pareja.',quiet:'Volumen bajo: acércate o sube la ganancia.'};
+  function fmt(v,d){return isFinite(v)?(+v).toFixed(d==null?1:d):'—'}
+  function showRes(moment,x,fs,res,savedState){
+    var box=$('#rec-'+moment),cv=$('canvas',box);cv.hidden=false;V.draw(cv,x,fs,res);
+    var M=[['F0',fmt(res.f0Median,0),'Hz'],['F0 DE',fmt(res.f0Sd,1),'Hz'],['F1',fmt(res.f1,0),'Hz'],['F2',fmt(res.f2,0),'Hz'],['F3',fmt(res.f3,0),'Hz'],['CPP',fmt(res.cpp,1),'dB'],['HNR',fmt(res.hnr,1),'dB'],['Jitter',fmt(res.jitter,2),'%'],['Shimmer',fmt(res.shimmer,2),'%'],[tt('lvl','Nivel'),fmt(res.dbMean,0),'dB']];
+    $('.mt',box).innerHTML=M.map(function(m){return '<div>'+m[0]+'<b>'+m[1]+' <small>'+m[2]+'</small></b></div>'}).join('');
+    $('.rd',box).textContent=isFinite(res.f0Median)?Math.round(res.f0Median)+' Hz':'—';
+    $('.hint',box).textContent=(res.flags||[]).map(function(f){return tt(HINT[f],HINTES[f])}).join(' ');
+    $('[data-play]',box).hidden=false;
+    box.classList.toggle('saved',!!savedState);
+  }
+  function stState(moment,txt,cls){var e=$('.st',$('#rec-'+moment));e.textContent=txt;e.className='st '+(cls||'')}
+  function finishRec(moment,x,fs){
+    var res=V.analyze(x,fs);
+    var small=res.contour;res.contour=null;
+    var met={f0Median:res.f0Median,f0Sd:res.f0Sd,f0Mean:res.f0Mean,f1:res.f1,f2:res.f2,f3:res.f3,cpp:res.cpp,hnr:res.hnr,jitter:res.jitter,shimmer:res.shimmer,dbMean:res.dbMean,segDur:res.seg?res.seg[1]-res.seg[0]:null,flags:res.flags};
+    res.contour=small;
+    Object.keys(met).forEach(function(k){if(typeof met[k]==='number'&&!isFinite(met[k]))met[k]=null});
+    var id='r_'+CUR.sid+'_'+moment,sess=cache.filter(function(s){return s.id===CUR.sid})[0],wav=V.wav(x,fs);
+    showRes(moment,x,fs,res,false);players[moment]={x:x,fs:fs};
+    var mode=window.CVAudioSource&&CVAudioSource.mode&&CVAudioSource.mode();
+    Aud.put({id:id,wav:wav,uploaded:false}).then(function(){
+      return saveRow('rec',id,CUR.pid,{sid:CUR.sid,moment:moment,date:new Date().toISOString(),metrics:met,fs:fs,dur:x.length/fs,vowel:'a',src:mode==='display'?'llamada':'mic',mode:$('#mode').value,n:sess?sess.doc.n:null});
+    }).then(function(){
+      stState(moment,'💾 '+tt('savedLocal','Guardado en este equipo'),'warn');
+      return syncAll(true).then(function(ok){if(ok){return pending().then(function(n){stState(moment,n?('💾 '+tt('savedLocal','Guardado en este equipo')):('☁️ '+tt('savedCloud','Guardado en la nube (cifrado)')),n?'warn':'ok');$('#rec-'+moment).classList.add('saved')})}else if(!canCloud()){stState(moment,'💾 '+tt('savedLocal','Guardado en este equipo')+' · '+tt('noCloudHint','conecta la nube en «Cuenta» para respaldarlo'),'warn')}})
+    });
+  }
+  function playBuf(x,fs){var AC=window.AudioContext||window.webkitAudioContext,c=new AC(),b=c.createBuffer(1,x.length,fs);b.copyToChannel(x,0);var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();s.onended=function(){c.close()}}
+  $$('[data-rec]').forEach(function(b){b.onclick=function(){startRec(b.dataset.rec)}});
+  $$('[data-stop]').forEach(function(b){b.onclick=stopRec});
+  $$('[data-play]').forEach(function(b){b.onclick=function(){var p=players[b.dataset.play];if(p)playBuf(p.x,p.fs)}});
+
+  function getWav(id){
+    return Aud.get(id).then(function(a){if(a)return V.fromWav(a.wav);
+      if(!canCloud())throw new Error(tt('noAudio','Audio no disponible: conecta la nube.'));
+      var r=cache.filter(function(x){return x.id===id})[0];if(!r)throw new Error('?');
+      var path=(r.doc&&r.doc.path)||recPath(id);
+      return C.downloadAudio(path).then(function(ab){return C.decBytes(ab)}).then(function(pt){return Aud.put({id:id,wav:pt,uploaded:true}).then(function(){return V.fromWav(pt)})});
+    });
+  }
+  function showRecs(){
+    ['inicio','fin'].forEach(function(m){
+      var box=$('#rec-'+m);box.classList.remove('saved');$('canvas',box).hidden=true;$('.mt',box).innerHTML='';$('.hint',box).textContent='';$('.st',box).textContent='';$('.rd',box).textContent='—';$('[data-play]',box).hidden=true;players[m]=null;
+      if(!CUR.sid)return;var id='r_'+CUR.sid+'_'+m,r=cache.filter(function(x){return x.id===id&&!x.deleted})[0];if(!r)return;
+      getWav(id).then(function(w){var res=V.analyze(w.x,w.fs);players[m]={x:w.x,fs:w.fs};showRes(m,w.x,w.fs,res,true);stState(m,r.dirty?('💾 '+tt('savedLocal','Guardado en este equipo')):('☁️ '+tt('savedCloud','Guardado en la nube (cifrado)')),r.dirty?'warn':'ok')}).catch(function(e){$('.st',box).textContent=e.message})
+    });
+  }
+
+  /* ============ historial ============ */
+  var METS=[['f0Median','F0 (Hz)',0],['f2','F2 (Hz)',0],['f1','F1 (Hz)',0],['f3','F3 (Hz)',0],['cpp','CPP (dB)',1],['hnr','HNR (dB)',1],['jitter','Jitter (%)',2],['shimmer','Shimmer (%)',2],['f0Sd','F0 DE (Hz)',1],['dbMean','Nivel (dB)',0]];
+  function recsOf(sid){var o={};live('rec').filter(function(r){return r.doc.sid===sid}).forEach(function(r){o[r.doc.moment]=r});return o}
+  function renderHist(){
+    var sel=$('#hpat');fillPat(sel,CUR.pid);if(!$('#hmet').options.length)$('#hmet').innerHTML=METS.map(function(m){return '<option value="'+m[0]+'">'+m[1]+'</option>'}).join('');
+    var pid=sel.value;CUR.pid=pid||CUR.pid;
+    var ss=pid?sessionsOf(pid):[],met=$('#hmet').value||'f0Median',mi=METS.filter(function(m){return m[0]===met})[0];
+    var rows=ss.map(function(s){var r=recsOf(s.id);return {s:s,i:r.inicio,f:r.fin}});
+    function val(r){return r&&r.doc.metrics&&r.doc.metrics[met]!=null?r.doc.metrics[met]:null}
+    // tabla
+    var h='<thead><tr><th>'+tt('sesWord','Sesión')+'</th><th>'+tt('lblDate','Fecha')+'</th><th>'+tt('lblMode','Modalidad')+'</th><th>'+mi[1]+' '+tt('inicioShort','inicio')+'</th><th>'+tt('finShort','final')+'</th><th>Δ</th></tr></thead><tbody>';
+    rows.forEach(function(r){var a=val(r.i),b=val(r.f),d=a!=null&&b!=null?b-a:null;h+='<tr data-sid="'+r.s.id+'"><td><b>'+r.s.doc.n+'</b></td><td>'+esc(r.s.doc.date||'')+'</td><td>'+esc(r.s.doc.mode||'')+'</td><td>'+(a==null?'—':a.toFixed(mi[2]))+'</td><td>'+(b==null?'—':b.toFixed(mi[2]))+'</td><td>'+(d==null?'—':'<span class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'')+d.toFixed(mi[2])+'</span>')+'</td></tr>'});
+    $('#htable').innerHTML=h+'</tbody>';
+    $$('#htable tbody tr').forEach(function(tr){tr.onclick=function(){showDetail(tr.dataset.sid)}});
+    chart(rows.map(function(r){return val(r.i)}),rows.map(function(r){return val(r.f)}),rows.map(function(r){return r.s.doc.n}));
+    $('#hlegend').innerHTML='<span style="color:#13a37f">● '+tt('inicioShort','inicio')+'</span> &nbsp; <span style="color:#6d5efc">● '+tt('finShort','final')+'</span>';
+  }
+  function chart(A,B,labels){
+    var c=$('#hchart'),dpr=window.devicePixelRatio||1,W=c.clientWidth||600,H=c.clientHeight||230;c.width=W*dpr;c.height=H*dpr;var g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    var all=A.concat(B).filter(function(v){return v!=null});g.font='11px sans-serif';g.fillStyle='#888';
+    if(!all.length){g.fillText(tt('noData','Aún no hay datos para esta medida'),20,H/2);return}
+    var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(hi-lo<1e-6){lo-=1;hi+=1}var pad=(hi-lo)*.15;lo-=pad;hi+=pad;
+    var x0=40,n=labels.length,X=function(i){return n<2?(x0+(W-x0-10))/2:x0+i/(n-1)*(W-x0-14)},Y=function(v){return 10+(1-(v-lo)/(hi-lo))*(H-34)};
+    g.strokeStyle='rgba(128,128,128,.25)';for(var k=0;k<=3;k++){var yy=10+k*(H-34)/3;g.beginPath();g.moveTo(x0,yy);g.lineTo(W-6,yy);g.stroke();g.fillText((hi-(hi-lo)*k/3).toFixed(hi-lo<10?1:0),2,yy+4)}
+    labels.forEach(function(l,i){g.fillText(l,X(i)-3,H-6)});
+    [[A,'#13a37f'],[B,'#6d5efc']].forEach(function(s){g.strokeStyle=s[1];g.fillStyle=s[1];g.lineWidth=2;g.beginPath();var st=false;s[0].forEach(function(v,i){if(v==null)return;if(!st){g.moveTo(X(i),Y(v));st=true}else g.lineTo(X(i),Y(v))});g.stroke();s[0].forEach(function(v,i){if(v==null)return;g.beginPath();g.arc(X(i),Y(v),3.5,0,7);g.fill()})});
+  }
+  function showDetail(sid){
+    var s=cache.filter(function(x){return x.id===sid})[0],r=recsOf(sid),d=$('#hdetail');d.hidden=false;
+    d.innerHTML='<h2>'+tt('sesWord','Sesión')+' '+s.doc.n+' · '+esc(s.doc.date||'')+'</h2><div class="recs" id="dRecs"></div>';
+    ['inicio','fin'].forEach(function(m){
+      var rr=r[m],box=document.createElement('div');box.className='rec';box.innerHTML='<h3>'+(m==='inicio'?tt('recStartS','Inicio'):tt('recEndS','Final'))+'</h3>'+(rr?'<canvas style="display:block"></canvas><div class="mt"></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-p>▶</button><button class="btn ghost sm" data-d>🗑</button></div><div class="st"></div>':'<div class="note">—</div>');$('#dRecs').appendChild(box);
+      if(!rr)return;
+      getWav(rr.id).then(function(w){var res=V.analyze(w.x,w.fs);V.draw($('canvas',box),w.x,w.fs,res);var mm=rr.doc.metrics||{};$('.mt',box).innerHTML=[['F0',mm.f0Median,0],['F2',mm.f2,0],['CPP',mm.cpp,1],['HNR',mm.hnr,1],['Jitter',mm.jitter,2],['Shimmer',mm.shimmer,2]].map(function(q){return '<div>'+q[0]+'<b>'+(q[1]==null?'—':(+q[1]).toFixed(q[2]))+'</b></div>'}).join('');$('[data-p]',box).onclick=function(){playBuf(w.x,w.fs)}}).catch(function(e){$('.st',box).textContent=e.message});
+      $('[data-d]',box).onclick=function(){if(confirm(tt('delRec','¿Eliminar esta grabación?')))delRow(rr.id).then(function(){renderHist();showDetail(sid)})};
+    });
+    d.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  $('#hpat').onchange=function(){CUR.pid=$('#hpat').value;$('#hdetail').hidden=true;renderHist()};$('#hmet').onchange=renderHist;
+  $('#btnPrint').onclick=function(){window.print()};
+  $('#btnCsv').onclick=function(){var pid=$('#hpat').value,p=cache.filter(function(x){return x.id===pid})[0],lines=[['paciente','sesion','fecha','modalidad','momento'].concat(METS.map(function(m){return m[0]})).join(';')];
+    sessionsOf(pid).forEach(function(s){var r=recsOf(s.id);['inicio','fin'].forEach(function(m){if(!r[m])return;var mm=r[m].doc.metrics||{};lines.push([p?patLabel(p).replace(/;/g,','):'',s.doc.n,s.doc.date,s.doc.mode,m].concat(METS.map(function(q){return mm[q[0]]==null?'':String(mm[q[0]]).replace('.',',')})).join(';'))})});
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='historial-voz.csv';a.click()};
+
+  function refreshAll(){fillPat($('#pat'),CUR.pid);CUR.pid=$('#pat').value||'';fillSes();if(!$('#t-historial').hidden)renderHist()}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    $('#sqlBox').textContent=SQLTEXT;
+    srcNote();
+    Promise.all([C.ready,reload()]).then(function(){acc();refreshAll();var h=(location.hash||'').slice(1);if(['sesion','historial','cuenta'].indexOf(h)>=0)showTab(h);if(canCloud())syncAll(true)});
+    window.addEventListener('cv-lang-changed',function(){srcNote();acc();refreshAll()});
+    addEventListener('online',function(){debSync()});
+  });
+  var SQLTEXT=`-- Consultorio Vocal · nube privada (pega esto en Supabase → SQL Editor → Run)
+create table if not exists public.records (
+  id text primary key,
+  owner uuid not null default auth.uid(),
+  kind text not null,
+  pid text,
+  doc text not null,                       -- siempre texto cifrado desde el navegador
+  deleted boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+create index if not exists records_owner_upd on public.records (owner, updated_at);
+alter table public.records enable row level security;
+drop policy if exists "solo lo mio" on public.records;
+create policy "solo lo mio" on public.records for all to authenticated
+  using (owner = auth.uid()) with check (owner = auth.uid());
+create or replace function public.touch_updated() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+drop trigger if exists records_touch on public.records;
+create trigger records_touch before insert or update on public.records
+  for each row execute function public.touch_updated();
+
+-- almacenamiento privado de audios (archivos cifrados)
+insert into storage.buckets (id, name, public) values ('audio', 'audio', false) on conflict (id) do nothing;
+drop policy if exists "audio solo mio" on storage.objects;
+create policy "audio solo mio" on storage.objects for all to authenticated
+  using (bucket_id = 'audio' and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id = 'audio' and (storage.foldername(name))[1] = auth.uid()::text);`;
+})();
+</script>
+<script src="../assets/cloud-badge.js" defer></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+</body>
+</html>

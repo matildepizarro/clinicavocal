@@ -6,7 +6,7 @@ const pages = [
   '/biofeedback-vocal/index.html', '/bitacora-sesiones/index.html',
   '/dashboard-longitudinal/index.html', '/esfuerzo-vocal/index.html',
   '/evaluacion-vocal/index.html', '/higiene-vocal/index.html', '/praat-web/index.html',
-  '/lectura-afirmativa/index.html', '/piano-en-vivo/index.html', '/resonancia-formantes/index.html', '/protocolo-evaluacion/index.html', '/ruta-afirmativa/index.html', '/banco-frases/index.html', '/rango-tonal-afirmativo/index.html', '/respiracion-cuadrada/index.html',
+  '/lectura-afirmativa/index.html', '/piano-en-vivo/index.html', '/resonancia-formantes/index.html', '/protocolo-evaluacion/index.html', '/ruta-afirmativa/index.html', '/banco-frases/index.html', '/sesion-nube/index.html', '/rango-tonal-afirmativo/index.html', '/respiracion-cuadrada/index.html',
   '/sesion-diaria/index.html', '/vocalizador/index.html'
 ];
 
