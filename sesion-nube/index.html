@@ -443,6 +443,9 @@ create table if not exists public.records (
   updated_at timestamptz not null default now()
 );
 create index if not exists records_owner_upd on public.records (owner, updated_at);
+-- permisos de la API (los proyectos nuevos de Supabase ya no los dan solos)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.records to authenticated;
 alter table public.records enable row level security;
 drop policy if exists "solo lo mio" on public.records;
 create policy "solo lo mio" on public.records for all to authenticated
