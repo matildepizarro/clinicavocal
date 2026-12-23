@@ -22,7 +22,7 @@
     'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'higiene_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1', 'bfv_target_v1'];
   /* Proyecto de nube por defecto (la clave publicable es PÚBLICA por diseño; la protegen las políticas RLS y el cifrado).
      Con esto, en un equipo nuevo solo hace falta correo, contraseña y clave de cifrado. Se puede reemplazar desde Cuenta y nube. */
-  var DEFAULT_CFG = { url: 'https://gkmgbnikrubnlsjfaxss.supabase.co', key: '' };
+  var DEFAULT_CFG = { url: 'https://gkmgbnikrubnlsjfaxss.supabase.co', key: 'sb_publishable_qW8X-MjkVRZS2vDrteeJjQ_bzVgRmER' };
   var _key = null, _cfg = (function () { var c = jget(K_CFG, {}); return (c.url && c.key) ? c : DEFAULT_CFG; })(), _ses = jget(K_SES, null);
 
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
