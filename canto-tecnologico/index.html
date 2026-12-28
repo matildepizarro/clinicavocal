@@ -20,6 +20,7 @@
 <script src="i18n-dict.js"></script>
 <script src="../assets/i18n-engine.js?v=2"></script>
 <script src="../assets/audio-source.js?v=1"></script>
+<script src="../assets/mic-picker.js?v=1"></script>
 <script src="data.js?v=1"></script>
 <style>
   .modes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
@@ -66,6 +67,7 @@
     <div class="f" style="flex:0 0 auto"><button class="btn" id="btnMic" data-i18n="btnMic">🎙️ Activar entrada</button></div>
     <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnStage" data-i18n="btnStage">⛶ Modo escenario</button></div>
   </div>
+  <div id="micHost" class="noprint"></div>
   <div class="l noprint" data-i18n="lblMode" style="margin-top:8px">Ejercicio del laboratorio</div>
   <div class="modes noprint" id="modes" role="tablist"></div>
   <div class="row noprint" id="optsAfin">

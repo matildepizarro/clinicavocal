@@ -20,6 +20,7 @@
 <script src="i18n-dict.js"></script>
 <script src="../assets/i18n-engine.js?v=2"></script>
 <script src="../assets/audio-source.js?v=1"></script>
+<script src="../assets/mic-picker.js?v=1"></script>
 <script src="../assets/formant-engine.js?v=1"></script>
 <script src="../assets/voice-analysis.js?v=1"></script>
 <script src="../assets/cloud.js?v=1"></script>
@@ -85,6 +86,7 @@
       <div class="f" style="flex:0 0 auto"><button class="btn" id="btnSavePat" data-i18n="btnSavePat">Guardar paciente</button></div>
     </div>
     <div class="note" id="srcNote"></div>
+    <div id="micHost"></div>
   </div>
 
   <div class="recs">
@@ -299,11 +301,12 @@
   var players={};
   function srcNote(){var m=window.CVAudioSource&&CVAudioSource.mode&&CVAudioSource.mode();$('#srcNote').textContent=m==='display'?('🎧 '+tt('srcCall','Fuente: audio de la llamada (Meet/Zoom). Se graba la voz del paciente tal como llega por la videollamada.')):('🎤 '+tt('srcMic','Fuente: micrófono de este equipo. Para grabar a alguien por Meet/Zoom, usa el botón 🎧 y comparte la pestaña con audio.'))}
   window.addEventListener('cv-audio-source-changed',srcNote);
+  if(window.CVMic)CVMic.mount('#micHost');
   function level(buf){var s=0;for(var i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)}
   function startRec(moment){
     if(REC.on)return;
     ensureSession().then(function(){
-      return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+      return CVMic.getStream()
     }).then(function(stream){
       var AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();if(ctx.state==='suspended')ctx.resume();
       var src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain();mute.gain.value=0;

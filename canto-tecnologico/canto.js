@@ -18,7 +18,7 @@
   var ac, an, stream, tbuf, fbuf, fs = 48000, micOn = false;
   function startAudio() {
     if (micOn) return Promise.resolve();
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
+    return (window.CVMic ? CVMic.getStream() : navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })).then(function (s) {
       stream = s; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); fs = ac.sampleRate;
       var src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0; src.connect(an);
       tbuf = new Float32Array(4096); fbuf = new Float32Array(2048); micOn = true;
@@ -330,6 +330,7 @@
   function init() {
     fillRoots(); buildModes(); buildReadouts(); routinesUI(); hist(); size(); setMode('afin');
     if (window.CVPatient && CVPatient.get()) $('#singer').value = CVPatient.get();
+    if (window.CVMic) CVMic.mount('#micHost', { onChange: function () { if (micOn) { stopAudio(); startAudio().catch(function () { status('errMic'); }); } } });
     $('#btnMic').onclick = function () { if (micOn) { stopAudio(); status('idle'); } else startAudio().catch(function () { status('errMic'); }); };
     $('#btnTone').onclick = function () { if (mode === 'afin') playGuide(pattern()); else playRef(); };
     $('#btnRec').onclick = function () { if (take && take.state !== 'done') endTake(false); else startTake(); };
