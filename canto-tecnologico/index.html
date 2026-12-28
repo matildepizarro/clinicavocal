@@ -49,6 +49,24 @@
   #runT{font:600 34px "IBM Plex Mono",monospace;color:var(--accent)}
   .tl li{margin:6px 0;line-height:1.5}
   .htab{width:100%;border-collapse:collapse;font-size:13px}.htab td,.htab th{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left}
+  #how{background:var(--card-2);border-radius:14px;padding:10px 14px;margin:8px 0}
+  #how summary{cursor:pointer;font-weight:700;font-size:14px}
+  #how h3{margin:8px 0 4px;font-size:17px}
+  #how ol{margin:4px 0 6px 18px;padding:0;line-height:1.55;font-size:14.5px}
+  #how .goal{font-size:13.5px;color:var(--muted);margin:4px 0 8px}
+  #fx{display:flex;align-items:center;gap:12px;justify-content:center;min-height:64px;margin:8px 0;font-weight:700}
+  #fxE{font-size:44px;line-height:1;transition:font-size .08s}
+  #fxT{font-size:20px;color:var(--ink)}
+  #lab.stage #fxT{font-size:30px}
+  #game{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--muted);margin:6px 0}
+  #game b{color:var(--accent)}
+  #lvls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .lv{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:5px 10px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+  .lv.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .lv[disabled]{opacity:.45;cursor:not-allowed}
+  .starsRow{font-size:34px;text-align:center;margin:6px 0;animation:pop .5s ease}
+  .starsRow small{display:block;font-size:14px;color:var(--ink);font-weight:700}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
   .sticky-rec{position:sticky;bottom:8px;z-index:20}
   @media print{.noprint{display:none!important}}
 </style>
@@ -82,6 +100,13 @@
     <label class="rem"><input type="checkbox" id="haptic"> <span data-i18n="lblHaptic">Vibrar al acertar</span></label>
     <label class="rem"><input type="checkbox" id="ghost" checked> <span data-i18n="lblGhost">Comparar con la toma anterior</span></label>
   </div>
+  <div id="game" class="noprint"><span>⭐ <b id="gStars">0</b> <span data-i18n="gStars">estrellas</span></span><span>🔥 <b id="gStreak">0</b> <span data-i18n="gStreak">días seguidos</span></span></div>
+  <div id="lvlBox" class="noprint" hidden><div class="l" data-i18n="lvlTitle">Niveles de afinación</div><div id="lvls"></div></div>
+  <details id="how" open class="noprint"><summary data-i18n="howShow">¿Qué hago?</summary>
+    <h3 id="howT"></h3><ol id="howL"></ol><p class="goal" id="howG"></p>
+    <button class="btn sm" id="btnDemo" data-i18n="howDemo">▶ Ver y escuchar un ejemplo</button>
+  </details>
+  <div id="fx" aria-live="polite"><span id="fxE">🎤</span><span id="fxT"></span></div>
   <canvas id="cv" width="1000" height="300" aria-label="Gráfico en vivo"></canvas>
   <div id="meter" aria-hidden="true"><b></b><i></i></div>
   <div class="rds" id="rds"></div>

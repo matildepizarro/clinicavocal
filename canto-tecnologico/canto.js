@@ -70,7 +70,7 @@
     mode = m; take = null; cur = null; $('#btnSave').disabled = true; $('#result').hidden = true;
     if (pat) $('#pat').value = pat;
     buildModes(); $('#optsAfin').hidden = m !== 'afin'; $('#optsRoot2').hidden = (m === 'afin' || m === 'brillo');
-    $('#btnTone').hidden = (m === 'brillo'); buildReadouts(); draw();
+    $('#btnTone').hidden = (m === 'brillo'); $('#lvlBox').hidden = m !== 'afin'; selLvl = (!pat && selLvl && m === 'afin') ? selLvl : 0; renderHow(); lvlUI(); setFx('🎤', ''); buildReadouts(); draw();
     if (micOn) status('listening');
   }
   var RD = {
@@ -114,7 +114,7 @@
     if (db > -55) { f.sfr = 10 * Math.log10((hi + 1e-20) / (lo + 1e-20)); f.pk = pki * bh; }
     live.push(f); while (live.length > 400) live.shift();
     if (take) takeFrame(f);
-    readouts(f); draw();
+    readouts(f); fxUpdate(f); draw();
   }
   function curTarget(t) { // nota objetivo del patrón en el instante t de la toma
     if (!take || !take.P) return null; var P = take.P, r = t - P.cd, i;
@@ -220,7 +220,8 @@
       R.sum = fmt(tt('sumPasaje'), { lo: noteName(lo), hi: noteName(hi), n: br.length });
       R.html = '<p><b>' + tt('pRange') + ': ' + noteName(lo) + ' – ' + noteName(hi) + '</b> (' + (hi - lo).toFixed(0) + ' st) · ' + tt('pSmooth') + ': ' + sp + ' %</p><p>' + tt('pBreaks') + ': ' + (br.length ? '<span class="mid">' + br.map(function (b) { return b.n; }).join(', ') + '</span>' : '<span class="ok">' + tt('pNoBreaks') + '</span>') + '</p>';
     }
-    cur = R; $('#result').hidden = false; $('#result').innerHTML = R.html; $('#btnSave').disabled = false;
+    R.stars = starsFor(R); var msg = award(R); chime(R.stars);
+    cur = R; $('#result').hidden = false; $('#result').innerHTML = starsHtml(R, msg) + R.html; $('#btnSave').disabled = false;
   }
 
   /* ---------- dibujo ---------- */
@@ -281,11 +282,11 @@
 
   /* ---------- historial ---------- */
   var KEY = 'cv-canto-v1';
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || { results: [] }; } catch (e) { return { results: [] }; } }
+  function load() { var d; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} d = d || {}; d.results = d.results || []; d.game = d.game || { stars: 0, days: [], lvl: 1 }; return d; }
   function store(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function singer() { return ($('#singer').value || '').trim(); }
   function save() {
-    if (!cur) return; var s = singer(); if (!s) { $('#singer').focus(); status(null, '⚠ ' + tt('lblSinger')); return; }
+    if (!cur) return; var s = singer(); if (!s) { $('#singer').focus(); status(null, '⚠ ' + tt('needSinger')); return; }
     var d = load(); d.results.push({ id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: new Date().toISOString(), singer: s, mode: cur.mode, ex: take && take.label || '', met: cur.met, sum: cur.sum }); store(d);
     if (window.CVPatient) CVPatient.set(s); $('#btnSave').disabled = true; status('saved'); hist();
   }
@@ -326,6 +327,67 @@
     location.href = '../bitacora-sesiones/index.html';
   }
 
+
+  /* ---------- instrucciones, ejemplos, retroalimentación y juego ---------- */
+  var LV = [{ p: 'hold', bpm: 72 }, { p: 'five', bpm: 60 }, { p: 'five', bpm: 90 }, { p: 'arp', bpm: 90 }, { p: 'stac', bpm: 100 }], selLvl = 0, fxHold = 0;
+  function renderHow() {
+    $('#howT').textContent = tt('h_' + mode + '_t'); $('#howL').innerHTML = [1, 2, 3].map(function (i) { return '<li>' + esc(tt('h_' + mode + '_' + i)) + '</li>'; }).join('');
+    $('#howG').textContent = tt('howGoal') + ': ' + tt('h_' + mode + '_g');
+  }
+  function setFx(e, t, px) { $('#fxE').textContent = e; $('#fxT').textContent = t; $('#fxE').style.fontSize = (px || 44) + 'px'; }
+  function fxUpdate(f) {
+    var voiced = f.f0 > 0;
+    if (mode === 'afin') {
+      if (!voiced) return setFx('🎤', tt('fxWait'));
+      var tg = take && take.state === 'run' ? curTarget(f.t - take.t0) : null, c = tg ? foldC((f.m - tg.m) * 100) : (f.m - Math.round(f.m)) * 100, a = Math.abs(c);
+      if (a < 25) setFx('🟢', tt('fxGreen')); else if (a < 50) setFx('🟡', tt('fxYellow') + ' ' + (c > 0 ? tt('fxDown') : tt('fxUp'))); else setFx('🔴', c > 0 ? tt('fxDown') : tt('fxUp'));
+    } else if (mode === 'vibrato') {
+      var v = vib(live.filter(function (q) { return q.t > f.t - 1.7; }), 0.025);
+      if (!voiced && !v) return setFx('🎤', tt('fxWait')); if (!v) return setFx('🎵', '…');
+      if (v.ext < 20 || v.rate === 0) setFx('➖', tt('fxVibNone')); else if (v.rate < 4.5) setFx('🐢', tt('fxVibSlow')); else if (v.rate > 7.5) setFx('🐇', tt('fxVibFast')); else setFx('🌊', tt('fxVibOk'), 56);
+    } else if (mode === 'messa') {
+      var px = Math.max(24, Math.min(90, 24 + (f.db + 70) * 1.4)); setFx('🎈', (take && take.state === 'run' ? ((f.t - take.t0 - take.cd) < DUR.messa / 2 ? '↗ ' : '↘ ') : '') + tt('fxBalloon') + ' ' + (f.db > -80 ? f.db.toFixed(0) + ' dB' : ''), px);
+    } else if (mode === 'brillo') {
+      var sz = isFinite(f.sfr) ? Math.max(26, Math.min(96, 26 + (f.sfr + 50) * 1.4)) : 26; setFx('☀️', tt('fxSun') + (isFinite(f.sfr) ? ' ' + f.sfr.toFixed(0) + ' dB' : ''), sz);
+    } else {
+      var lv = live.filter(function (q) { return q.f0 > 0 && q.t > f.t - 0.3; });
+      if (lv.length >= 2 && Math.abs(lv[lv.length - 1].m - lv[lv.length - 2].m) >= 2.5 && lv[lv.length - 1].t - lv[lv.length - 2].t < 0.15) fxHold = f.t + 1.5;
+      if (f.t < fxHold) setFx('💥', tt('fxBreak')); else if (voiced) setFx('🌉', tt('fxSmooth')); else setFx('🎤', tt('fxWait'));
+    }
+  }
+  function demo() {
+    var c = ctx(), t = c.currentTime + 0.1, r = +(mode === 'afin' ? $('#root').value : $('#root2').value) || 60, f0 = m2f(r), i;
+    if (mode === 'afin') { playGuide(pattern(), t); }
+    else if (mode === 'vibrato') { var o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g2 = c.createGain(); o.type = 'triangle'; o.frequency.value = f0; l.frequency.value = 5.5; lg.gain.value = f0 * 0.023; l.connect(lg); lg.connect(o.frequency); g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(0.2, t + 0.1); g2.gain.setValueAtTime(0.2, t + 3.8); g2.gain.linearRampToValueAtTime(0, t + 4); o.connect(g2); g2.connect(c.destination); o.start(t); l.start(t); o.stop(t + 4.1); l.stop(t + 4.1); }
+    else if (mode === 'messa') { var o2 = c.createOscillator(), g3 = c.createGain(); o2.type = 'triangle'; o2.frequency.value = f0; g3.gain.setValueAtTime(0.001, t); g3.gain.linearRampToValueAtTime(0.3, t + 3); g3.gain.linearRampToValueAtTime(0.001, t + 6); o2.connect(g3); g3.connect(c.destination); o2.start(t); o2.stop(t + 6.1); }
+    else if (mode === 'pasaje') { var o3 = c.createOscillator(), g4 = c.createGain(); o3.type = 'triangle'; o3.frequency.setValueAtTime(f0, t); o3.frequency.exponentialRampToValueAtTime(f0 * 2, t + 2.5); o3.frequency.exponentialRampToValueAtTime(f0, t + 5); g4.gain.value = 0.2; o3.connect(g4); g4.connect(c.destination); o3.start(t); o3.stop(t + 5.1); }
+    else { [700, 4200].forEach(function (cut, k) { var o4 = c.createOscillator(), fl = c.createBiquadFilter(), g5 = c.createGain(); o4.type = 'sawtooth'; o4.frequency.value = f0 / 2; fl.type = 'lowpass'; fl.frequency.value = cut; g5.gain.setValueAtTime(0, t + k * 2); g5.gain.linearRampToValueAtTime(0.25, t + k * 2 + 0.1); g5.gain.setValueAtTime(0.25, t + k * 2 + 1.7); g5.gain.linearRampToValueAtTime(0, t + k * 2 + 1.9); o4.connect(fl); fl.connect(g5); g5.connect(c.destination); o4.start(t + k * 2); o4.stop(t + k * 2 + 2); }); }
+    status(null, tt('demoNow') + (mode === 'brillo' ? ' ' + tt('demoBright') : ''));
+  }
+  function starsFor(R) {
+    var m = R.met;
+    if (R.mode === 'afin') return m.pct50 >= 85 ? 3 : m.pct50 >= 70 ? 2 : m.pct50 >= 50 ? 1 : 0;
+    if (R.mode === 'vibrato') { var rOk = m.rate >= 4.5 && m.rate <= 7.5, eOk = m.ext >= 25 && m.ext <= 120; return rOk && eOk ? 3 : (rOk || eOk) ? 2 : m.ext >= 10 ? 1 : 0; }
+    if (R.mode === 'messa') { var n = (m.peakPct >= 35 && m.peakPct <= 65 ? 1 : 0) + (Math.abs(m.drift) < 30 ? 1 : 0) + (m.rise >= 8 ? 1 : 0); return n === 3 ? 3 : n === 2 ? 2 : 1; }
+    if (R.mode === 'brillo') return m.sfr >= -20 ? 3 : m.sfr >= -30 ? 2 : 1;
+    return m.breaks === 0 && m.smooth >= 90 ? 3 : (m.breaks <= 1 && m.smooth >= 75) ? 2 : 1;
+  }
+  function award(R) {
+    var d = load(), g = d.game, today = new Date().toISOString().slice(0, 10), msg = '';
+    if (R.stars > 0) { g.stars += R.stars; var a = new Date(), ds = []; if (g.days.indexOf(today) < 0) g.days.push(today); g.days = g.days.slice(-60); }
+    if (R.mode === 'afin' && selLvl && selLvl === g.lvl && R.met.pct50 >= 70 && g.lvl < LV.length) { g.lvl++; msg = tt('lvlUnlocked'); }
+    store(d); gameUI(); lvlUI(); return msg;
+  }
+  function streak(days) { var set = {}, n = 0, dt = new Date(); days.forEach(function (x) { set[x] = 1; }); for (;;) { var k = dt.toISOString().slice(0, 10); if (set[k]) { n++; dt.setDate(dt.getDate() - 1); } else if (n === 0) { dt.setDate(dt.getDate() - 1); if (!set[dt.toISOString().slice(0, 10)]) break; } else break; } return n; }
+  function gameUI() { var g = load().game; $('#gStars').textContent = g.stars; $('#gStreak').textContent = streak(g.days); }
+  function lvlUI() {
+    var g = load().game, L = ['lv1', 'lv2', 'lv3', 'lv4', 'lv5'];
+    $('#lvls').innerHTML = L.map(function (k, i) { var open = i + 1 <= g.lvl; return '<button class="lv' + (selLvl === i + 1 ? ' sel' : '') + '" data-l="' + (i + 1) + '"' + (open ? '' : ' disabled title="' + esc(tt('lvlLocked')) + '"') + '>' + (open ? (i + 1) + '. ' : '🔒 ') + tt(k) + '</button>'; }).join('');
+    $('#lvls').querySelectorAll('.lv').forEach(function (b) { b.onclick = function () { var n = +b.getAttribute('data-l'), v = LV[n - 1]; selLvl = n; $('#pat').value = v.p; $('#bpm').value = v.bpm; lvlUI(); draw(); }; });
+  }
+  function chime(n) { try { var c = ctx(), t = c.currentTime + 0.05, f = [523, 659, 784]; for (var i = 0; i < n; i++) tone(f[i], t + i * 0.14, 0.25, 0.14, 'sine'); } catch (e) {} }
+  function starsHtml(R, msg) { var n = R.stars; return '<div class="starsRow">' + '⭐'.repeat(n) + '<span style="opacity:.25">' + '⭐'.repeat(3 - n) + '</span><small>' + tt('star' + n) + (msg ? ' ' + msg : '') + '</small></div>'; }
+
   /* ---------- init ---------- */
   function init() {
     fillRoots(); buildModes(); buildReadouts(); routinesUI(); hist(); size(); setMode('afin');
@@ -335,6 +397,8 @@
     $('#btnTone').onclick = function () { if (mode === 'afin') playGuide(pattern()); else playRef(); };
     $('#btnRec').onclick = function () { if (take && take.state !== 'done') endTake(false); else startTake(); };
     $('#btnClear').onclick = function () { if (take && take.state !== 'done') endTake(true); take = null; cur = null; $('#result').hidden = true; $('#btnSave').disabled = true; draw(); };
+    $('#btnDemo').onclick = demo; gameUI(); lvlUI(); renderHow();
+    $('#pat').onchange = $('#bpm').onchange = function () { selLvl = 0; lvlUI(); };
     $('#btnSave').onclick = save; $('#hFilter').onchange = hist; $('#hCsv').onclick = csv;
     $('#btnStage').onclick = function () { var l = $('#lab'); l.classList.toggle('stage'); if (l.classList.contains('stage') && l.requestFullscreen) l.requestFullscreen().catch(function () {}); else if (document.fullscreenElement) document.exitFullscreen(); setTimeout(function () { size(); draw(); }, 200); };
     document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) $('#lab').classList.remove('stage'); setTimeout(function () { size(); draw(); }, 200); });
@@ -342,7 +406,7 @@
     $('#runPause').onclick = function () { if (run && !run.done) run.on = !run.on; }; $('#runOpen').onclick = runOpenLab; $('#runBit').onclick = runBit;
     $('#runClose').onclick = function () { run = null; $('#run').hidden = true; };
     window.addEventListener('resize', function () { size(); draw(); });
-    window.addEventListener('cv-lang-changed', function () { buildModes(); buildReadouts(); routinesUI(); hist(); if (run) goStep(run.i); $('#btnMic').textContent = tt(micOn ? 'btnMicOn' : 'btnMic'); });
+    window.addEventListener('cv-lang-changed', function () { renderHow(); lvlUI(); buildModes(); buildReadouts(); routinesUI(); hist(); if (run) goStep(run.i); $('#btnMic').textContent = tt(micOn ? 'btnMicOn' : 'btnMic'); });
     window.addEventListener('cv-audio-source-changed', function () { if (micOn) { stopAudio(); startAudio().catch(function () {}); } });
     window.addEventListener('storage', function (e) { if (e.key === KEY) hist(); });
     setInterval(frame, 25); status('idle'); draw();
