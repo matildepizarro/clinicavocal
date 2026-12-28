@@ -207,3 +207,4 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 
 ## Estudio de canto en vivo
 - `canto-tecnologico/`: laboratorio de afinación con patrones (puntaje por nota), vibrato (tasa y amplitud), messa di voce, brillo 2–4 kHz y pasaje/sirena con detección de quiebres; 5 programas de sesión; historial `cv-canto-v1` (nube) y fuente en el Dashboard longitudinal. Medidas orientativas.
+- Estudio de canto: +4 ejercicios (eco de melodías, intervalos, ataque limpio, aguante) y 3 patrones (escala rápida, octavas, terceras); programa «Juegos de oído y control».

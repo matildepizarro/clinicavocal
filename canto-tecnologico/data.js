@@ -31,10 +31,21 @@ window.CANTO_STEPS = {
   check:  { dur: 1, mode: null, t: { es: 'Chequeo de fatiga (0–10)', pt: 'Checagem de fadiga (0–10)', en: 'Fatigue check (0–10)' },
     d: { es: 'Pregunta: esfuerzo, sequedad, ronquera, dolor (0–10). Anótalo en la bitácora; si hay dolor, detener.', pt: 'Pergunte: esforço, secura, rouquidão, dor (0–10). Anote no diário; se houver dor, pare.', en: 'Ask: effort, dryness, hoarseness, pain (0–10). Log it; if there is pain, stop.' } }
 };
+Object.assign(window.CANTO_STEPS, {
+  eco:    { dur: 3, mode: 'eco', t: { es: 'Eco: repite la melodía', pt: 'Eco: repita a melodia', en: 'Echo: repeat the melody' },
+    d: { es: 'Escucha una melodía corta y repítela de memoria. Entrena el oído interno: oír antes de cantar.', pt: 'Ouça uma melodia curta e repita de memória. Treina o ouvido interno: ouvir antes de cantar.', en: 'Listen to a short melody and repeat it from memory. Trains the inner ear: hear before you sing.' } },
+  inter:  { dur: 3, mode: 'inter', t: { es: 'Intervalos', pt: 'Intervalos', en: 'Intervals' },
+    d: { es: 'Escucha la nota base y canta la nota que está un intervalo más arriba. Empieza por terceras y quintas.', pt: 'Ouça a nota base e cante a nota um intervalo acima. Comece por terças e quintas.', en: 'Hear the root note and sing the note an interval above. Start with thirds and fifths.' } },
+  attack: { dur: 3, mode: 'ataque', t: { es: 'Ataque limpio', pt: 'Ataque limpo', en: 'Clean onset' },
+    d: { es: 'Cuatro entradas a la misma nota desde el silencio. Meta: caer en el tono sin deslizarte desde abajo.', pt: 'Quatro entradas na mesma nota a partir do silêncio. Meta: cair no tom sem deslizar por baixo.', en: 'Four entries on the same note from silence. Goal: land on pitch without scooping from below.' } },
+  mpt:    { dur: 2, mode: 'mpt', t: { es: 'Aguante: nota larga', pt: 'Fôlego: nota longa', en: 'Endurance: long note' },
+    d: { es: 'Sostén una nota cómoda lo más parejo posible. Mide segundos y estabilidad; intenta superar tu récord sin forzar.', pt: 'Sustente uma nota confortável o mais estável possível. Mede segundos e estabilidade; tente superar seu recorde sem forçar.', en: 'Hold a comfortable note as steadily as you can. Measures seconds and stability; try to beat your record without straining.' } }
+});
 window.CANTO_ROUTINES = {
   warm:  { icon: '🔥', steps: ['resp', 'humm', 'straw', 'trill', 'vowels'], t: { es: 'Calentamiento 12 min', pt: 'Aquecimento 12 min', en: '12-min warm-up' } },
   tech:  { icon: '🎛️', steps: ['straw', 'vowels', 'arp', 'messa', 'vibr', 'pass', 'bright'], t: { es: 'Técnica 19 min', pt: 'Técnica 19 min', en: '19-min technique' } },
   sovt:  { icon: '🫧', steps: ['resp', 'straw', 'water', 'trill', 'cool'], t: { es: 'Sesión SOVT 11 min', pt: 'Sessão SOVT 11 min', en: '11-min SOVT session' } },
   tele:  { icon: '🎧', steps: ['resp', 'straw', 'vowels', 'stac', 'song', 'cool'], t: { es: 'Teleconsulta 16 min', pt: 'Teleconsulta 16 min', en: '16-min teleconsult' } },
+  ear:   { icon: '🎮', steps: ['resp', 'eco', 'inter', 'attack', 'mpt', 'cool'], t: { es: 'Juegos de oído y control 14 min', pt: 'Jogos de ouvido e controle 14 min', en: '14-min ear and control games' } },
   cool:  { icon: '🌙', steps: ['cool', 'humm', 'check'], t: { es: 'Cierre y enfriamiento 5 min', pt: 'Encerramento 5 min', en: '5-min cool-down' } }
 };

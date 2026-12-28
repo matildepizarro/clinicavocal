@@ -90,12 +90,14 @@
   <div class="modes noprint" id="modes" role="tablist"></div>
   <div class="row noprint" id="optsAfin">
     <div class="f"><label class="l" for="root" data-i18n="lblRoot">Nota base</label><select id="root"></select></div>
-    <div class="f"><label class="l" for="pat" data-i18n="lblPat">Patrón</label><select id="pat"><option value="hold" data-i18n="pHold">Nota sostenida</option><option value="five" data-i18n="pFive">Escala</option><option value="arp" data-i18n="pArp">Arpegio</option><option value="stac" data-i18n="pStac">Staccato</option></select></div>
+    <div class="f"><label class="l" for="pat" data-i18n="lblPat">Patrón</label><select id="pat"><option value="hold" data-i18n="pHold">Nota sostenida</option><option value="five" data-i18n="pFive">Escala</option><option value="arp" data-i18n="pArp">Arpegio</option><option value="stac" data-i18n="pStac">Staccato</option><option value="run" data-i18n="pRun">Escala rápida</option><option value="oct" data-i18n="pOct">Octavas</option><option value="third" data-i18n="pThird">Terceras</option></select></div>
     <div class="f"><label class="l" for="bpm" data-i18n="lblBpm">Tempo (bpm)</label><input id="bpm" type="number" min="40" max="140" value="72"></div>
   </div>
   <div class="row noprint" id="optsRoot2" hidden>
     <div class="f"><label class="l" for="root2" data-i18n="lblRoot">Nota base</label><select id="root2"></select></div>
   </div>
+  <div class="row noprint" id="optsEco" hidden><div class="f"><label class="l" for="ecoN" data-i18n="lblEcoN">Largo de la melodía</label><select id="ecoN"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></div></div>
+  <div class="row noprint" id="optsInter" hidden><div class="f"><label class="l" for="interSel" data-i18n="lblInter">Intervalo</label><select id="interSel"><option value="rand" data-i18n="iRand">Al azar</option><option value="2" data-i18n="iv2">2ª mayor</option><option value="3" data-i18n="iv3">3ª menor</option><option value="4" data-i18n="iv4">3ª mayor</option><option value="5" data-i18n="iv5">4ª justa</option><option value="7" data-i18n="iv7">5ª justa</option><option value="9" data-i18n="iv9">6ª mayor</option><option value="12" data-i18n="iv12">Octava</option></select></div></div>
   <div class="row noprint" style="margin:6px 0">
     <label class="rem"><input type="checkbox" id="haptic"> <span data-i18n="lblHaptic">Vibrar al acertar</span></label>
     <label class="rem"><input type="checkbox" id="ghost" checked> <span data-i18n="lblGhost">Comparar con la toma anterior</span></label>
