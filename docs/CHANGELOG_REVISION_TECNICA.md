@@ -204,3 +204,6 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 ## Nube transversal
 - `cv-core.js`: nube + paciente activo en 12 herramientas; `DEFAULT_KEYS` ampliado (evaluación, esfuerzo, anamnesis, higiene, rango tonal, biofeedback).
 - Dashboard longitudinal: +7 fuentes (`sources.js`) y tabla de tendencias.
+
+## Estudio de canto en vivo
+- `canto-tecnologico/`: laboratorio de afinación con patrones (puntaje por nota), vibrato (tasa y amplitud), messa di voce, brillo 2–4 kHz y pasaje/sirena con detección de quiebres; 5 programas de sesión; historial `cv-canto-v1` (nube) y fuente en el Dashboard longitudinal. Medidas orientativas.

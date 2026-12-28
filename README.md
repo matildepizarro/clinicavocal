@@ -10,7 +10,7 @@
 
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-4fb894?style=flat-square)](#-licencia--license--licença)
 [![Sin backend](https://img.shields.io/badge/backend-cero%20servidores-5bb3e0?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
-[![14 herramientas](https://img.shields.io/badge/herramientas-20-e0a5c8?style=flat-square)](#-las-20-herramientas)
+[![14 herramientas](https://img.shields.io/badge/herramientas-21-e0a5c8?style=flat-square)](#-las-21-herramientas)
 [![3 idiomas](https://img.shields.io/badge/idiomas-ES%20%C2%B7%20PT%20%C2%B7%20EN-e0a5c8?style=flat-square)](#-idioma--language--idioma)
 [![Accesible](https://img.shields.io/badge/accesibilidad-lector%20por%20voz-9b8bd4?style=flat-square)](#-accesibilidad--accessibility--acessibilidade)
 [![PWA offline](https://img.shields.io/badge/PWA-funciona%20sin%20internet-f5b98a?style=flat-square)](#-arquitectura-técnica--tech-stack--arquitetura-técnica)
@@ -41,7 +41,7 @@ en menos de cinco minutos con GitHub Pages.
 > en su propio consultorio, ahora disponible para toda la comunidad
 > fonoaudiológica hispanohablante, lusófona y anglófona.*
 
-### 🧰 Las 20 herramientas
+### 🧰 Las 21 herramientas
 
 | Herramienta | Qué resuelve en tu día a día clínico |
 |---|---|
@@ -60,6 +60,7 @@ en menos de cinco minutos con GitHub Pages.
 | 🎹 **Piano en vivo** | Piano virtual con acordes, escalas, metrónomo, grabación y exportación (MIDI/audio/JSON). «Sala en vivo»: los pacientes oyen lo que tocas en tiempo real desde el móvil con un enlace (WebRTC vía PeerJS; no se transmite voz ni datos clínicos). |
 | 🌈 **Resonancia en vivo** | Formantes F1–F3, tono, espectro LPC y espacio vocálico en tiempo real, con metas individuales sobre la línea base de cada paciente y captura de vocales. Acepta el audio de Meet/Zoom (🎧). |
 | ☁️ **Historial en la nube y /a/ de sesión** | /a/ al inicio y al final de cada sesión (presencial o Meet/Zoom) con análisis tipo Praat; pacientes, historial y audios cifrados en tu navegador y guardados en tu propio proyecto Supabase; sincroniza también las demás herramientas. Guía: `docs/NUBE_SUPABASE.md`. |
+| 🎤 **Estudio de canto en vivo** | Laboratorio para cantantes con retroalimentación visual en tiempo real (afinación con patrones, vibrato, messa di voce, brillo y pasaje) y 5 programas de sesión (calentamiento, técnica, SOVT, teleconsulta y cierre); funciona con micrófono o con el audio de Meet/Zoom. |
 | 📝 **Banco de frases y textos** | Frases y textos por contexto y nivel, modo de práctica con cronómetro y palabras por minuto, favoritas y frases propias. |
 | 🧭 **Ruta de acompañamiento afirmativo** | 12 sesiones y 3 refuerzos con qué hacer y qué registrar en cada sesión (voz femenina, masculina y neutra), carga de ejercicios en la bitácora y gráfico de evolución. |
 | 📋 **Protocolo de evaluación** | CAPE-V, GRBAS, medidas acústicas en vivo (F0, formantes, CPP, LTAS, rango), tiempos máximos de fonación y razón s/z, VHI-10 y puntajes de TWVQ/GENDER-Q, con comparación entre evaluaciones e informe imprimible. |
@@ -139,6 +140,7 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
 ├── sesion-nube/                            ← Historial en la nube y /a/ de sesión (Supabase, cifrado)
+├── canto-tecnologico/                      ← Estudio de canto en vivo
 ├── banco-frases/                           ← Banco de frases y textos
 ├── ruta-afirmativa/                        ← Ruta de acompañamiento vocal afirmativo (12 sesiones)
 ├── protocolo-evaluacion/                   ← Protocolo de evaluación vocal
@@ -223,7 +225,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 > usa no próprio consultório, agora disponível para toda a comunidade
 > fonoaudiológica de língua portuguesa, espanhola e inglesa.*
 
-### 🧰 As 20 ferramentas
+### 🧰 As 21 ferramentas
 
 | Ferramenta | O que resolve no seu dia a dia clínico |
 |---|---|
@@ -242,6 +244,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 | 🎹 **Piano ao vivo** | Piano virtual com acordes, escalas, metrônomo, gravação e exportação (MIDI/áudio/JSON). «Sala ao vivo»: os pacientes ouvem o que você toca em tempo real pelo celular com um link (WebRTC via PeerJS; sem voz nem dados clínicos). |
 | 🌈 **Ressonância ao vivo** | Formantes F1–F3, tom, espectro LPC e espaço vocálico em tempo real, com metas individuais sobre a linha de base de cada paciente. Aceita áudio do Meet/Zoom (🎧). |
 | ☁️ **Histórico na nuvem e /a/ da sessão** | /a/ no início e no fim de cada sessão (presencial ou Meet/Zoom) com análise tipo Praat; pacientes, histórico e áudios cifrados no navegador e guardados no seu próprio projeto Supabase. Guia: `docs/NUBE_SUPABASE.md`. |
+| 🎤 **Estúdio de canto ao vivo** | Laboratório para cantores com retorno visual em tempo real (afinação com padrões, vibrato, messa di voce, brilho e passagem) e 5 programas de sessão; funciona com microfone ou com o áudio do Meet/Zoom. |
 | 📝 **Banco de frases e textos** | Frases e textos por contexto e nível, modo de prática com cronômetro e palavras por minuto, favoritas e frases próprias. |
 | 🧭 **Rota de acompanhamento afirmativo** | 12 sessões e 3 reforços com o que fazer e registrar em cada sessão (voz feminina, masculina e neutra), carga de exercícios no diário e gráfico de evolução. |
 | 📋 **Protocolo de avaliação** | CAPE-V, GRBAS, medidas acústicas ao vivo, tempos máximos de fonação, razão s/z, VHI-10 e pontuações de TWVQ/GENDER-Q, com comparação entre avaliações e relatório imprimível. |
@@ -318,6 +321,7 @@ HTML, CSS e JavaScript estático, funciona em qualquer hospedagem estática
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
 ├── sesion-nube/                            ← Historial en la nube y /a/ de sesión (Supabase, cifrado)
+├── canto-tecnologico/                      ← Estudio de canto en vivo
 ├── banco-frases/                           ← Banco de frases y textos
 ├── ruta-afirmativa/                        ← Ruta de acompañamiento vocal afirmativo (12 sesiones)
 ├── protocolo-evaluacion/                   ← Protocolo de evaluación vocal
@@ -397,7 +401,7 @@ the web in under five minutes with GitHub Pages.
 > speech-language-pathology community — Spanish-, Portuguese- and
 > English-speaking alike.*
 
-### 🧰 The 20 tools
+### 🧰 The 21 tools
 
 | Tool | What it solves in your clinical day-to-day |
 |---|---|
@@ -416,6 +420,7 @@ the web in under five minutes with GitHub Pages.
 | 🎹 **Live Piano** | Virtual piano with chords, scales, metronome, recording and export (MIDI/audio/JSON). "Live room": patients hear what you play in real time on their phone via a link (WebRTC through PeerJS; no voice or clinical data is sent). |
 | 🌈 **Live Resonance** | Formants F1–F3, pitch, LPC spectrum and vowel space in real time, with individual goals over each patient’s baseline. Accepts Meet/Zoom audio (🎧). |
 | ☁️ **Cloud history and session /a/** | /a/ at the start and end of each session (in person or Meet/Zoom) with Praat-style analysis; patients, history and audio encrypted in the browser and stored in your own Supabase project. Guide: `docs/NUBE_SUPABASE.md`. |
+| 🎤 **Live singing studio** | A lab for singers with real-time visual feedback (pitch patterns, vibrato, messa di voce, ring and passaggio) and 5 session programs; works with the microphone or Meet/Zoom audio. |
 | 📝 **Phrase and text bank** | Phrases and texts by context and level, practice mode with timer and words per minute, favorites and custom phrases. |
 | 🧭 **Affirming voice pathway** | 12 sessions plus 3 boosters with what to do and record each session (feminine, masculine, neutral), loading exercises into the session log and a progress chart. |
 | 📋 **Evaluation Protocol** | CAPE-V, GRBAS, live acoustic measures, maximum phonation times, s/z ratio, VHI-10 and TWVQ/GENDER-Q scores, with comparison between evaluations and a printable report. |
@@ -494,6 +499,7 @@ directly in a browser.
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
 ├── sesion-nube/                            ← Historial en la nube y /a/ de sesión (Supabase, cifrado)
+├── canto-tecnologico/                      ← Estudio de canto en vivo
 ├── banco-frases/                           ← Banco de frases y textos
 ├── ruta-afirmativa/                        ← Ruta de acompañamiento vocal afirmativo (12 sesiones)
 ├── protocolo-evaluacion/                   ← Protocolo de evaluación vocal

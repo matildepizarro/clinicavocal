@@ -21,6 +21,7 @@
     Object.keys((jget('cv-formantes-v1', {}).patients) || {}).forEach(function (n) { add(S, n); });
     Object.keys((jget('cv-ruta-v1', {}).patients) || {}).forEach(function (n) { add(S, n); });
     jget('cv-sn-summary', []).forEach(function (r) { add(S, r.patient); });
+    (jget('cv-canto-v1', {}).results || []).forEach(function (r) { add(S, r.singer); });
     return Object.keys(S).map(function (k) { return S[k]; }).sort(function (a, b) { return a.localeCompare(b); });
   }
   var P = {
@@ -37,10 +38,10 @@
     'bitacora-sesiones': ['sesiones_rosa_v1', 'session_templates_v1'], 'protocolo-evaluacion': ['cv-protocolo-v1', 'cv-formantes-v1'],
     'resonancia-formantes': ['cv-formantes-v1'], 'ruta-afirmativa': ['cv-ruta-v1'], 'banco-frases': ['cv-frases-v1'],
     'evaluacion-vocal': ['evaluacion_vocal_v1'], 'esfuerzo-vocal': ['medicion_esfuerzo_v2'], 'anamnesis-vocal': ['anamnesis_vocal_v1'],
-    'higiene-vocal': ['higiene_vocal_v1'], 'rango-tonal-afirmativo': ['rango_tonal_afirmativo_v1'], 'biofeedback-vocal': ['bfv_history_v1', 'bfv_target_v1'],
+    'higiene-vocal': ['higiene_vocal_v1'], 'rango-tonal-afirmativo': ['rango_tonal_afirmativo_v1'], 'biofeedback-vocal': ['bfv_history_v1', 'bfv_target_v1'], 'canto-tecnologico': ['cv-canto-v1'],
     'dashboard-longitudinal': DEFAULT_ALL()
   };
-  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1']; }
+  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1', 'cv-canto-v1']; }
   window.CV_RELOAD_KEYS = PAGE_KEYS[here] || [];
   if (!window.CVCloud) load('cloud.js?v=2');
   load('cloud-badge.js?v=2');
@@ -55,7 +56,7 @@
   }
   var FILL = {
     'bitacora-sesiones': ['#participantId'], 'esfuerzo-vocal': ['#participantId'], 'evaluacion-vocal': ['#idvPaciente', '#grbasPaciente', '#tmfPaciente'],
-    'anamnesis-vocal': ['#fNombre'], 'resonancia-formantes': ['#patient'], 'protocolo-evaluacion': ['#patient'], 'ruta-afirmativa': ['#patient']
+    'anamnesis-vocal': ['#fNombre'], 'resonancia-formantes': ['#patient'], 'protocolo-evaluacion': ['#patient'], 'ruta-afirmativa': ['#patient'], 'canto-tecnologico': ['#singer']
   };
   function fill(force) {
     var n = P.get(), sels = FILL[here]; if (!n || !sels) return;

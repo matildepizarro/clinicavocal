@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Estudio de canto en vivo — ejercicios para cantantes</title>
+<meta name="description" content="Laboratorio de canto con retroalimentación visual en tiempo real y programas de sesión para cantantes." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0559e'/%3E%3Cpath d='M12 5a2.5 2.5 0 0 0-2.5 2.5v4a2.5 2.5 0 0 0 5 0v-4A2.5 2.5 0 0 0 12 5zm-5 6.5a5 5 0 0 0 10 0M12 17v2' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<script src="../assets/audio-source.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<style>
+  .modes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .mode{cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:600 13px inherit;font-family:inherit}
+  .mode.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #cv{width:100%;height:300px;display:block;border-radius:14px;background:#1f1a2b;touch-action:none}
+  #lab.stage #cv{height:min(62vh,560px)}
+  .rds{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+  .rd{background:var(--card-2);border-radius:12px;padding:8px 10px;text-align:center}
+  .rd .k{font-size:11px;color:var(--muted);font-weight:600}
+  .rd .v{font:600 24px "IBM Plex Mono",monospace;color:var(--accent)}
+  #lab.stage .rd .v{font-size:38px}
+  #status{font-size:13.5px;color:var(--muted);min-height:20px;margin:4px 0}
+  #meter{height:10px;border-radius:6px;background:var(--card-2);position:relative;margin:6px 0 2px;overflow:hidden}
+  #meter i{position:absolute;top:0;bottom:0;width:4px;left:50%;background:var(--accent);transform:translateX(-50%);transition:left .05s}
+  #meter b{position:absolute;top:0;bottom:0;left:45%;width:10%;background:rgba(47,158,110,.25)}
+  #result table{width:100%;border-collapse:collapse;font-size:13.5px}
+  #result td,#result th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .ok{color:var(--ok);font-weight:600}.mid{color:#c9892f;font-weight:600}.bad{color:var(--warn);font-weight:600}
+  .rt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .rcard{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .rcard:hover{border-color:var(--accent)}
+  .rcard b{display:block;font-size:15px}.rcard span{font-size:12.5px;color:var(--muted)}
+  #run{border:2px solid var(--accent);border-radius:16px;padding:14px;margin-top:12px}
+  [hidden]{display:none!important}
+  #runT{font:600 34px "IBM Plex Mono",monospace;color:var(--accent)}
+  .tl li{margin:6px 0;line-height:1.5}
+  .htab{width:100%;border-collapse:collapse;font-size:13px}.htab td,.htab th{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left}
+  .sticky-rec{position:sticky;bottom:8px;z-index:20}
+  @media print{.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">🎤 Estudio de canto en vivo</h1>
+  <p data-i18n="heroSub">Laboratorio con retroalimentación visual en tiempo real.</p>
+</header>
+
+<section class="card" id="lab">
+  <div class="row noprint">
+    <div class="f" style="flex:1 1 200px"><label class="l" for="singer" data-i18n="lblSinger">Cantante / paciente</label><input id="singer" type="text" data-i18n-placeholder="phSinger" placeholder="nombre o ID" autocomplete="off"></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn" id="btnMic" data-i18n="btnMic">🎙️ Activar entrada</button></div>
+    <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnStage" data-i18n="btnStage">⛶ Modo escenario</button></div>
+  </div>
+  <div class="l noprint" data-i18n="lblMode" style="margin-top:8px">Ejercicio del laboratorio</div>
+  <div class="modes noprint" id="modes" role="tablist"></div>
+  <div class="row noprint" id="optsAfin">
+    <div class="f"><label class="l" for="root" data-i18n="lblRoot">Nota base</label><select id="root"></select></div>
+    <div class="f"><label class="l" for="pat" data-i18n="lblPat">Patrón</label><select id="pat"><option value="hold" data-i18n="pHold">Nota sostenida</option><option value="five" data-i18n="pFive">Escala</option><option value="arp" data-i18n="pArp">Arpegio</option><option value="stac" data-i18n="pStac">Staccato</option></select></div>
+    <div class="f"><label class="l" for="bpm" data-i18n="lblBpm">Tempo (bpm)</label><input id="bpm" type="number" min="40" max="140" value="72"></div>
+  </div>
+  <div class="row noprint" id="optsRoot2" hidden>
+    <div class="f"><label class="l" for="root2" data-i18n="lblRoot">Nota base</label><select id="root2"></select></div>
+  </div>
+  <div class="row noprint" style="margin:6px 0">
+    <label class="rem"><input type="checkbox" id="haptic"> <span data-i18n="lblHaptic">Vibrar al acertar</span></label>
+    <label class="rem"><input type="checkbox" id="ghost" checked> <span data-i18n="lblGhost">Comparar con la toma anterior</span></label>
+  </div>
+  <canvas id="cv" width="1000" height="300" aria-label="Gráfico en vivo"></canvas>
+  <div id="meter" aria-hidden="true"><b></b><i></i></div>
+  <div class="rds" id="rds"></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="row noprint sticky-rec" id="ctl">
+    <button class="btn" id="btnTone" data-i18n="btnTone">🔊 Escuchar la guía</button>
+    <button class="btn" id="btnRec" data-i18n="btnRec">● Iniciar toma</button>
+    <button class="btn ghost" id="btnClear" data-i18n="btnClear">Limpiar</button>
+    <button class="btn ghost" id="btnSave" data-i18n="btnSave" disabled>💾 Guardar resultado</button>
+  </div>
+  <p class="note noprint" data-i18n="tipHead" style="margin-top:10px">Usa audífonos.</p>
+  <div id="result" hidden></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secProg">Programas de sesión</h2>
+  <p class="note" data-i18n="progSub"></p>
+  <div class="rt" id="routines"></div>
+  <div id="run" hidden>
+    <div class="row"><b id="runTitle"></b><span class="note" id="runCnt"></span></div>
+    <div id="runT">00:00</div>
+    <p id="runDesc" style="font-size:15px;line-height:1.55"></p>
+    <div class="row">
+      <button class="btn ghost sm" id="runPrev" data-i18n="runPrev">◀</button>
+      <button class="btn ghost sm" id="runPause" data-i18n="runPause">⏯</button>
+      <button class="btn ghost sm" id="runNext" data-i18n="runNext">▶</button>
+      <button class="btn sm" id="runOpen" data-i18n="runOpen">Abrir en el laboratorio</button>
+      <button class="btn ghost sm" id="runBit" data-i18n="runBit">📋 Enviar a la bitácora</button>
+      <button class="btn ghost sm" id="runClose" data-i18n="runClose">Cerrar programa</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 data-i18n="secHist">Historial y progreso</h2>
+  <div class="row noprint"><div class="f" style="flex:0 1 240px"><select id="hFilter"></select></div><button class="btn ghost sm" id="hCsv" data-i18n="hCsv">⬇️ CSV</button></div>
+  <div id="hist" style="overflow-x:auto"></div>
+</section>
+
+<section class="card">
+  <h2 data-i18n="secTech">Tecnología que conviene usar en 2026</h2>
+  <ul class="tl"><li data-i18n-html="tech1"></li><li data-i18n-html="tech2"></li><li data-i18n-html="tech3"></li><li data-i18n-html="tech4"></li></ul>
+</section>
+</div>
+<script src="canto.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=1"></script>
+</body>
+</html>

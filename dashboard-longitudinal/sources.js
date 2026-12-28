@@ -11,9 +11,10 @@
     ruta: { es: 'Ruta afirmativa', pt: 'Rota afirmativa', en: 'Affirming route' },
     rango: { es: 'Rango tonal', pt: 'Extensão tonal', en: 'Pitch range' },
     biofeedback: { es: 'Biofeedback vocal', pt: 'Biofeedback vocal', en: 'Vocal biofeedback' },
+    canto: { es: 'Estudio de canto', pt: 'Estúdio de canto', en: 'Singing studio' },
     nube: { es: 'Vocal /a/ (sesión en la nube)', pt: 'Vogal /a/ (sessão na nuvem)', en: 'Vowel /a/ (cloud session)' }
   };
-  var COLORS = { bitacora: '#4fa3a5', resonancia: '#d9638f', protocolo: '#c9892f', ruta: '#7a8f3c', rango: '#3c7fc9', biofeedback: '#a05bd0', nube: '#e0566a' };
+  var COLORS = { bitacora: '#4fa3a5', resonancia: '#d9638f', protocolo: '#c9892f', ruta: '#7a8f3c', rango: '#3c7fc9', biofeedback: '#a05bd0', nube: '#e0566a', canto: '#d96a2b' };
   function lab(k) { return LAB[k][L]; }
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function key(s) { return (s || '').toString().trim().toLowerCase(); }
@@ -61,6 +62,10 @@
     jget('cv-sn-summary', []).forEach(function (r) {
       out.push(ev('nube', r.patient, iso(r.date), (r.moment === 'inicio' ? 'Inicio' : 'Final') + (r.n ? ' · ses. ' + r.n : ''), 'F0 ' + Math.round(r.f0 || 0) + ' · F1 ' + Math.round(r.f1 || 0) + ' · F2 ' + Math.round(r.f2 || 0) + (r.cpp != null ? ' · CPP ' + r.cpp.toFixed(1) : ''),
         [{ series: 'F0 /a/ (Hz)', value: r.f0 }, { series: 'F1 /a/ sesión', value: r.f1 }, { series: 'F2 /a/ sesión', value: r.f2 }, { series: 'CPP (dB)', value: r.cpp }, { series: 'HNR (dB)', value: r.hnr }]));
+    });
+    var CS = { afin: [['pct50', 'Afinación: % en ±50 c']], vibrato: [['rate', 'Vibrato: tasa (Hz)'], ['ext', 'Vibrato: amplitud (c)']], messa: [['rise', 'Messa di voce: subida (dB)']], brillo: [['sfr', 'Brillo 2–4 kHz (dB)']], pasaje: [['range', 'Pasaje: extensión (st)'], ['breaks', 'Pasaje: quiebres']] };
+    (jget('cv-canto-v1', {}).results || []).forEach(function (r) {
+      out.push(ev('canto', r.singer, iso(r.ts), r.mode, r.sum, (CS[r.mode] || []).map(function (c) { return { series: c[1], value: num(r.met && r.met[c[0]]) }; })));
     });
     return out.filter(function (e) { return e.patienteKey; });
   }
