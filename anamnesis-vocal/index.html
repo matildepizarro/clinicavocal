@@ -171,6 +171,13 @@
       <div class="chips" id="habitosChips"></div>
     </div>
 
+    <details class="card" id="afDetails">
+      <summary style="cursor:pointer;font-weight:700" data-i18n="afSec">Voz afirmativa y contexto (opcional)</summary>
+      <p class="sm" style="color:var(--muted)" data-i18n="afNote">Úsalo solo si la persona consulta por su voz en un proceso de afirmación de género. Es la persona quien define su meta; nada de esto es un diagnóstico.</p>
+      <div id="afBox"></div>
+      <div class="warn" style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(220,150,0,.12)" id="afWarn" hidden data-i18n="afWarn">⚠ Dolor o dificultad para respirar importante: derivar a medicina. No se pide dejar el binder; se revisan pausas y horas con el equipo de salud.</div>
+    </details>
+
     <div class="card">
       <h2 data-i18n="secObservaciones">Observaciones clínicas iniciales</h2>
       <label class="f-label" for="fObservaciones" style="position:absolute;left:-9999px" data-i18n="secObservaciones">Observaciones clínicas iniciales</label>
@@ -583,6 +590,49 @@ const PROTOCOLO_SELECT_IDS = [
   'pApoyoRespiratorio','pResonancia','pSonoridad','pRegistro','pAtaqueVocal','pQuiebresTonales','pCalidadVocal',
   'pFluidez','pInteligibilidad','pVelocidad','pArticulacion','pTipoVoz'
 ];
+
+/* ---------- Voz afirmativa y contexto (ampliación según revisión de evidencia) ---------- */
+const AF_FIELDS = [
+  {id:'pron', t:'str', k:'afPron', f:'Nombre y pronombres que desea que se usen'},
+  {id:'metas', t:'txt', k:'afMetas', f:'Meta de voz, en sus palabras (comodidad, seguridad, control, voz andrógina…)'},
+  {id:'hormIni', t:'date', k:'afHormIni', f:'Hormonas: fecha de inicio'},
+  {id:'hormCtl', t:'sel', k:'afHormCtl', f:'Hormonas: con control médico', o:[['','—'],['si','Con control médico'],['no','Sin control médico'],['na','No usa']]},
+  {id:'hormCambios', t:'txt', k:'afHormCambios', f:'Hormonas: cambios de dosis o de voz que nota'},
+  {id:'binderH', t:'num', k:'afBinderH', f:'Binder: horas al día'},
+  {id:'binderSint', t:'sel', k:'afBinderSint', f:'Binder: respiración o dolor', o:[['','—'],['ninguno','Sin molestias'],['leve','Molestias leves'],['importante','Dolor o dificultad respiratoria importante']]},
+  {id:'cirugias', t:'txt', k:'afCirugias', f:'Cirugías e intubaciones (con fecha aprox.)'},
+  {id:'entrena', t:'txt', k:'afEntrena', f:'Entrenamiento vocal previo y recursos que ha usado'},
+  {id:'sintomas', t:'chips', k:'afSintomas', f:'Síntomas actuales', o:[['fatiga','Fatiga'],['inestab','Inestabilidad'],['quiebres','Quiebres'],['tension','Tensión'],['proyec','Cuesta proyectar'],['ronq','Ronquera'],['joven','Suena más joven de lo que desea']]},
+  {id:'sueno', t:'str', k:'afSueno', f:'Reflujo, tabaco, sueño y audición (lo relevante)'},
+  {id:'canto', t:'txt', k:'afCanto', f:'Voz cantada: tesitura cómoda y quiebres (si canta)'},
+  {id:'demandas', t:'txt', k:'afDemandas', f:'Demandas vocales concretas (tarea, duración, ruido) y si logra cumplirlas'},
+  {id:'compens', t:'txt', k:'afCompens', f:'Estrategias de compensación (voz forzada grave, tos, hablar menos, evitar el teléfono)'},
+  {id:'adapt', t:'txt', k:'afAdapt', f:'Adaptaciones necesarias (autismo, TDAH, discapacidad)'}
+];
+(function(){
+  const box = document.getElementById('afBox');
+  function build(){
+    box.innerHTML = AF_FIELDS.map(f=>{
+      const L = `<label class="f-label" for="af_${f.id}">${escapeHtml(tt(f.k,f.f))}</label>`;
+      if(f.t==='txt') return `<div>${L}<textarea id="af_${f.id}"></textarea></div>`;
+      if(f.t==='str') return `<div>${L}<input type="text" id="af_${f.id}"></div>`;
+      if(f.t==='num') return `<div>${L}<input type="number" min="0" max="24" step="0.5" id="af_${f.id}"></div>`;
+      if(f.t==='date') return `<div>${L}<input type="date" id="af_${f.id}"></div>`;
+      if(f.t==='sel') return `<div>${L}<select id="af_${f.id}">${f.o.map(o=>`<option value="${o[0]}">${escapeHtml(tt('afo_'+f.id+'_'+o[0], o[1]))}</option>`).join('')}</select></div>`;
+      return `<div><span class="f-label">${escapeHtml(tt(f.k,f.f))}</span><div class="chips">${f.o.map(o=>`<label class="chip"><input type="checkbox" data-afc="${f.id}" value="${o[0]}"> ${escapeHtml(tt('afo_'+f.id+'_'+o[0], o[1]))}</label>`).join('')}</div></div>`;
+    }).join('');
+    document.getElementById('af_binderSint').addEventListener('change', warn);
+  }
+  function warn(){ document.getElementById('afWarn').hidden = document.getElementById('af_binderSint').value !== 'importante'; }
+  window.afReset = function(){ AF_FIELDS.forEach(f=>{ if(f.t==='chips') document.querySelectorAll('[data-afc="'+f.id+'"]').forEach(c=>c.checked=false); else document.getElementById('af_'+f.id).value=''; }); warn(); };
+  window.afRead = function(){
+    const o = {}; let any = false;
+    AF_FIELDS.forEach(f=>{ if(f.t==='chips'){ o[f.id] = [...document.querySelectorAll('[data-afc="'+f.id+'"]:checked')].map(c=>c.value); if(o[f.id].length) any = true; } else { o[f.id] = document.getElementById('af_'+f.id).value; if(o[f.id]) any = true; } });
+    return any ? o : null;
+  };
+  build();
+  window.addEventListener('cv-lang-changed', ()=>{ const keep = window.afRead(); build(); if(keep) AF_FIELDS.forEach(f=>{ if(f.t==='chips') (keep[f.id]||[]).forEach(v=>{ const c=document.querySelector('[data-afc="'+f.id+'"][value="'+v+'"]'); if(c) c.checked=true; }); else document.getElementById('af_'+f.id).value = keep[f.id]||''; }); warn(); });
+})();
 function resetForm(){
   ['fNombre','fEdad','fOcupacion','fDerivadoPor','fMotivo','fDuracion','fAntecedentesOtros','fObservaciones'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fFecha').value = new Date().toISOString().slice(0,10);
@@ -595,6 +645,7 @@ function resetForm(){
   resetYesNoGroup(YN_ANTECEDENTES_MORBIDOS); resetYesNoGroup(YN_HABITOS_COMPORTAMIENTO);
   resetYesNoGroup(YN_HABITOS_IRRITANTES); resetYesNoGroup(YN_SINTOMAS);
   document.getElementById('protocoloDetails').open = false;
+  if(window.afReset) window.afReset(); document.getElementById('afDetails').open = false;
 }
 resetForm();
 
@@ -619,6 +670,7 @@ document.getElementById('saveBtn').addEventListener('click', ()=>{
     habitos: habitosSel,
     observaciones: document.getElementById('fObservaciones').value,
     instalacionQueja: document.getElementById('fInstalacionQueja').value,
+    afirmativa: window.afRead(),
     protocolo: {
       identificacion: { rut: v('fRut'), domicilio: v('fDomicilio'), telefono: v('fTelefono'), email: v('fEmail'), actSecundaria: v('fActSecundaria'), prevision: v('fPrevision') },
       eventoAsociado: v('fEventoAsociado'),
@@ -701,7 +753,7 @@ document.getElementById('exportPdfBtn').addEventListener('click', async ()=>{
     pdf.setDrawColor(230); pdf.line(margin, y, pageWidth-margin, y); y += 8;
     pdf.setTextColor(20); pdf.setFontSize(10);
     const rows = [
-      [tt('labelNombre','Nombre o ID'), r.nombre], [tt('labelEdad','Edad'), r.edad || '—'],
+      [tt('labelNombre','Nombre o ID'), r.nombre], ...(r.afirmativa&&r.afirmativa.pron?[[tt('afPron','Nombre y pronombres'), r.afirmativa.pron]]:[]), [tt('labelEdad','Edad'), r.edad || '—'],
       [tt('labelOcupacion','Ocupación / uso vocal'), r.ocupacion || '—'], [tt('labelDerivadoPor','Derivado por'), r.derivadoPor || '—'],
       [tt('labelInicioSintomas','Inicio de los síntomas'), r.inicio], [tt('labelDuracionSintomas','Duración'), r.duracion || '—'],
       [tt('labelSeveridadPercibida','Severidad percibida'), r.severidad + '/10']
@@ -727,6 +779,7 @@ document.getElementById('exportPdfBtn').addEventListener('click', async ()=>{
     block(tt('labelOtrosAntecedentes','Otros antecedentes médicos relevantes')+':', r.antecedentesOtros);
     block(tt('secHabitos','Hábitos y factores de riesgo vocal')+':', r.habitos.join(', ') || tt('ninguno','Ninguno marcado'));
     block(tt('secObservaciones','Observaciones clínicas iniciales')+':', r.observaciones);
+    if(r.afirmativa){ const a=r.afirmativa; AF_FIELDS.forEach(f=>{ const val = Array.isArray(a[f.id])? a[f.id].map(x=>{const o=f.o.find(q=>q[0]===x);return o?tt('afo_'+f.id+'_'+o[0],o[1]):x}).join(', ') : (f.t==='sel'? ((f.o.find(q=>q[0]===a[f.id])||[])[1]||'') : a[f.id]); if(val && f.id!=='pron') block(tt(f.k,f.f)+':', String(val)); }); }
 
     if(r.protocolo){
       const p = r.protocolo;
