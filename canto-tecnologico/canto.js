@@ -90,6 +90,38 @@
     $('#rName').onclick = function () { setRoot(+$('#root').value, true); };
     var m = 60; try { m = +localStorage.getItem('cv-canto-root') || 60; } catch (e) {} setRoot(m, false);
   }
+
+  /* ---------- calibración: nota cómoda de la persona ---------- */
+  var calOn = false;
+  function calPatient() { return (singer() || (window.CVPatient && CVPatient.get()) || ''); }
+  function calUI() {
+    var p = window.CVPatient && CVPatient.cal.get(calPatient()), el = $('#calInfo'); if (!el) return;
+    el.textContent = p ? tt('calSaved').replace('{n}', noteName(p.midi)).replace('{hz}', Math.round(p.f0)).replace('{d}', p.ts.slice(0, 10)) : tt('calNone');
+    $('#btnCal').textContent = tt(calOn ? 'calBusy' : (p ? 'calAgain' : 'calBtn'));
+  }
+  function applyCal(play) { var p = window.CVPatient && CVPatient.cal.get(calPatient()); if (p) setRoot(p.midi, !!play); calUI(); return !!p; }
+  function calibrate(done) {
+    if (calOn) return; calOn = true; calUI();
+    var go = function () {
+      var vals = [], t0 = performance.now(), D = 4000;
+      setFx('🎯', tt('calSing'), 44);
+      var iv = setInterval(function () {
+        var el = performance.now() - t0, last = live[live.length - 1];
+        if (el > 700 && last && last.f0 > 0 && nowT() - last.t < 0.12) vals.push(last.f0);
+        var left = Math.max(0, Math.ceil((D - el) / 1000)); setFx(vals.length > 8 ? '🎵' : '🎯', tt('calSing') + ' ' + left, 44);
+        if (el < D) return; clearInterval(iv); calOn = false;
+        if (vals.length < 25) { setFx('🤔', tt('calFail'), 40); calUI(); if (done) done(false); return; }
+        vals.sort(function (a, b) { return a - b; });
+        var med = vals[Math.floor(vals.length / 2)], lo = vals[Math.floor(vals.length * 0.1)], hi = vals[Math.floor(vals.length * 0.9)], m = Math.round(f2m(med));
+        // el tono cómodo debe ser estable; si varió más de 3 semitonos, repetir
+        if (f2m(hi) - f2m(lo) > 3) { setFx('🤔', tt('calShaky'), 40); calUI(); if (done) done(false); return; }
+        var who = calPatient(); CVPatient.cal.set(who, { midi: m, f0: med, src: 'canto' });
+        setRoot(m, true); setFx('✅', tt('calOk').replace('{n}', noteName(m)), 44); calUI(); try { chime(2); } catch (e) {}
+        if (done) done(true);
+      }, 100);
+    };
+    if (!micOn) startAudio().then(go, function () { calOn = false; calUI(); status('errMic'); }); else go();
+  }
   function setMode(m, pat) {
     if (take && take.state !== 'done') endTake(true);
     mode = m; take = null; cur = null; $('#btnSave').disabled = true; $('#result').hidden = true;
@@ -391,7 +423,7 @@
   }
   function runStart() { // botón ▶ Comenzar / Pausar / Seguir
     if (!run) return;
-    if (run.phase === 'ready' || run.phase === 'done') { run.i = run.phase === 'done' ? 0 : run.i; run.stars = 0; run.doneSec = 0; run.auto = $('#runAuto').checked; document.body.classList.add('running'); $('#mini').hidden = false; ctx(); if (run.auto && !micOn) startAudio().catch(function () { status('errMic'); }); beginPhase(+$('#runPrep').value > 0 ? 'prep' : 'work'); return; }
+    if (run.phase === 'ready' || run.phase === 'done') { run.i = run.phase === 'done' ? 0 : run.i; run.stars = 0; run.doneSec = 0; run.auto = $('#runAuto').checked; document.body.classList.add('running'); $('#mini').hidden = false; ctx(); var go0 = function () { beginPhase(+$('#runPrep').value > 0 ? 'prep' : 'work'); }; if (run.auto && !run.calTried && !calOn && window.CVPatient && !CVPatient.cal.get(calPatient())) { run.calTried = true; calibrate(function () { if (run && run.phase !== 'prep' && run.phase !== 'work') runStart(); }); return; } if (run.auto && !micOn) startAudio().catch(function () { status('errMic'); }); go0(); return; }
     if (run.on) { run.left = Math.max(0, (run.endAt - performance.now()) / 1000); run.on = false; if (take && take.state !== 'done') endTake(true); try { speechSynthesis.cancel(); } catch (e) {} }
     else { run.endAt = performance.now() + run.left * 1000; run.on = true; }
     renderRun();
@@ -583,6 +615,9 @@
   function init() {
     fillRoots(); buildModes(); buildReadouts(); routinesUI(); hist(); size(); setMode('afin');
     if (window.CVPatient && CVPatient.get()) $('#singer').value = CVPatient.get();
+    $('#btnCal').onclick = function () { calibrate(); };
+    $('#singer').addEventListener('change', function () { applyCal(false); }); $('#singer').addEventListener('input', calUI);
+    window.addEventListener('cv-cal-changed', calUI); setTimeout(function () { applyCal(false); }, 450);
     if (window.CVMic) CVMic.mount('#micHost', { onChange: function () { if (micOn) { stopAudio(); startAudio().catch(function () { status('errMic'); }); } } });
     $('#btnMic').onclick = function () { if (micOn) { stopAudio(); status('idle'); } else startAudio().catch(function () { status('errMic'); }); };
     $('#btnTone').onclick = function () { if (mode === 'afin') playGuide(pattern()); else playRef(); };
@@ -597,7 +632,7 @@
     $('#runPlay').onclick = runStart; $('#miniPlay').onclick = runStart; $('#miniNext').onclick = function () { if (run) jump(run.i + 1); }; $('#miniClose').onclick = runClose; $('#runClose').onclick = runClose;
     $('#runOpen').onclick = runOpenLab; $('#runBit').onclick = runBit;
     window.addEventListener('resize', function () { size(); draw(); });
-    window.addEventListener('cv-lang-changed', function () { fillRoots(); if (run) { showStep(); renderRun(); } renderHow(); lvlUI(); buildModes(); buildReadouts(); routinesUI(); hist(); $('#btnMic').textContent = tt(micOn ? 'btnMicOn' : 'btnMic'); });
+    window.addEventListener('cv-lang-changed', function () { fillRoots(); applyCal(false); if (run) { showStep(); renderRun(); } renderHow(); lvlUI(); buildModes(); buildReadouts(); routinesUI(); hist(); $('#btnMic').textContent = tt(micOn ? 'btnMicOn' : 'btnMic'); });
     window.addEventListener('cv-audio-source-changed', function () { if (micOn) { stopAudio(); startAudio().catch(function () {}); } });
     window.addEventListener('storage', function (e) { if (e.key === KEY) hist(); });
     setInterval(frame, 25); setInterval(function () { if (dm) draw(); }, 40); status('idle'); draw();

@@ -29,6 +29,19 @@
     set: function (n) { try { n = String(n || '').trim(); if (n) localStorage.setItem(K, n); else localStorage.removeItem(K); } catch (e) {} draw(); },
     known: known
   };
+  /* Calibración de la nota cómoda: perfil por persona {midi, f0, ts}. Lo usan los ejercicios que piden un tono de partida. */
+  var CK = 'cv-voice-cal-v1';
+  function ckey(n) { return String(n || '').trim().toLowerCase() || '_'; }
+  P.cal = {
+    get: function (n) { var p = (jget(CK, {}).profiles || {})[ckey(n || P.get())]; return p && p.midi ? p : null; },
+    set: function (n, o) {
+      var d = jget(CK, {}); d.profiles = d.profiles || {}; var nm = String(n || P.get() || '').trim();
+      d.profiles[ckey(nm)] = { name: nm, midi: o.midi, f0: o.f0, lo: o.lo || null, hi: o.hi || null, ts: new Date().toISOString(), src: o.src || '' };
+      try { localStorage.setItem(CK, JSON.stringify(d)); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('cv-cal-changed', { detail: { name: nm } })); } catch (e) {}
+    },
+    hz: function (n) { var p = P.cal.get(n); return p ? p.f0 : 0; }
+  };
   window.CVPatient = P;
 
   /* ---------- nube ---------- */
@@ -38,13 +51,13 @@
     'bitacora-sesiones': ['sesiones_rosa_v1', 'session_templates_v1'], 'protocolo-evaluacion': ['cv-protocolo-v1', 'cv-formantes-v1'],
     'resonancia-formantes': ['cv-formantes-v1'], 'ruta-afirmativa': ['cv-ruta-v1'], 'banco-frases': ['cv-frases-v1'],
     'evaluacion-vocal': ['evaluacion_vocal_v1'], 'esfuerzo-vocal': ['medicion_esfuerzo_v2'], 'anamnesis-vocal': ['anamnesis_vocal_v1'],
-    'higiene-vocal': ['higiene_vocal_v1'], 'rango-tonal-afirmativo': ['rango_tonal_afirmativo_v1'], 'biofeedback-vocal': ['bfv_history_v1', 'bfv_target_v1'], 'canto-tecnologico': ['cv-canto-v1'],
+    'higiene-vocal': ['higiene_vocal_v1'], 'rango-tonal-afirmativo': ['rango_tonal_afirmativo_v1'], 'biofeedback-vocal': ['bfv_history_v1', 'bfv_target_v1'], 'canto-tecnologico': ['cv-canto-v1', 'cv-voice-cal-v1'],
     'dashboard-longitudinal': DEFAULT_ALL()
   };
-  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1', 'cv-canto-v1']; }
+  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1', 'cv-canto-v1', 'cv-voice-cal-v1']; }
   window.CV_RELOAD_KEYS = PAGE_KEYS[here] || [];
-  if (!window.CVCloud) load('cloud.js?v=2');
-  load('cloud-badge.js?v=2');
+  if (!window.CVCloud) load('cloud.js?v=3');
+  load('cloud-badge.js?v=3');
 
   /* ---------- chip de paciente activo ---------- */
   var chip;
