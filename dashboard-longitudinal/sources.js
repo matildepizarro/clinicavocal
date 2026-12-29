@@ -11,10 +11,11 @@
     ruta: { es: 'Ruta afirmativa', pt: 'Rota afirmativa', en: 'Affirming route' },
     rango: { es: 'Rango tonal', pt: 'Extensão tonal', en: 'Pitch range' },
     biofeedback: { es: 'Biofeedback vocal', pt: 'Biofeedback vocal', en: 'Vocal biofeedback' },
+    meta: { es: 'Mi voz, mi meta', pt: 'Minha voz, minha meta', en: 'My voice, my goal' },
     canto: { es: 'Estudio de canto', pt: 'Estúdio de canto', en: 'Singing studio' },
     nube: { es: 'Vocal /a/ (sesión en la nube)', pt: 'Vogal /a/ (sessão na nuvem)', en: 'Vowel /a/ (cloud session)' }
   };
-  var COLORS = { bitacora: '#4fa3a5', resonancia: '#d9638f', protocolo: '#c9892f', ruta: '#7a8f3c', rango: '#3c7fc9', biofeedback: '#a05bd0', nube: '#e0566a', canto: '#d96a2b' };
+  var COLORS = { bitacora: '#4fa3a5', resonancia: '#d9638f', protocolo: '#c9892f', ruta: '#7a8f3c', rango: '#3c7fc9', biofeedback: '#a05bd0', nube: '#e0566a', canto: '#d96a2b', meta: '#8a6fd1' };
   function lab(k) { return LAB[k][L]; }
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function key(s) { return (s || '').toString().trim().toLowerCase(); }
@@ -66,6 +67,14 @@
     var CS = { afin: [['pct50', 'Afinación: % en ±50 c']], vibrato: [['rate', 'Vibrato: tasa (Hz)'], ['ext', 'Vibrato: amplitud (c)']], messa: [['rise', 'Messa di voce: subida (dB)']], brillo: [['sfr', 'Brillo 2–4 kHz (dB)']], pasaje: [['range', 'Pasaje: extensión (st)'], ['breaks', 'Pasaje: quiebres']], eco: [['pct50', 'Eco: % de notas acertadas']], inter: [['pct50', 'Intervalos: % acertado']], ataque: [['scoop', 'Ataque: desliz inicial (c)'], ['settleMs', 'Ataque: tiempo en afinar (ms)']], mpt: [['sec', 'Aguante: segundos'], ['sd', 'Aguante: estabilidad (c)']] };
     (jget('cv-canto-v1', {}).results || []).forEach(function (r) {
       out.push(ev('canto', r.singer, iso(r.ts), r.mode, r.sum, (CS[r.mode] || []).map(function (c) { return { series: c[1], value: num(r.met && r.met[c[0]]) }; })));
+    });
+    (jget('cv-meta-v1', [])).forEach(function (r) {
+      var av = r.sits && r.sits.length ? r.sits.reduce(function (a, x) { return a + (+x.a || 0); }, 0) / r.sits.length : null;
+      var m = [{ series: 'Avance hacia mi meta (1–10)', value: r.progSet === false ? null : num(r.prog) }, { series: 'Evitación media de situaciones (0–10)', value: av }, { series: 'Esfuerzo al practicar (0–10)', value: num(r.effort) }];
+      if (r.selfFem != null && r.idealFem != null) m.push({ series: 'Distancia feminidad (ideal−hoy)', value: r.idealFem - r.selfFem });
+      if (r.selfMasc != null && r.idealMasc != null) m.push({ series: 'Distancia masculinidad (ideal−hoy)', value: r.idealMasc - r.selfMasc });
+      if (r.qInst && r.qScore != null) m.push({ series: 'Cuestionario ' + r.qInst, value: num(r.qScore) });
+      out.push(ev('meta', r.patient, iso(r.ts), 'Meta', (r.goal || '').slice(0, 90), m));
     });
     return out.filter(function (e) { return e.patienteKey; });
   }

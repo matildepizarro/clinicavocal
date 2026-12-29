@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Mi voz, mi meta — acompañamiento centrado en la persona</title>
+<meta name="description" content="La persona define su meta de voz con sus palabras, compara su voz actual con la ideal en dos escalas separadas y registra su avance." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;user-select:none}
+  .opt input{accent-color:var(--accent)}
+  .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sl{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 44px;gap:10px;align-items:center;margin:8px 0}
+  .sl .ends{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .sl .val{font:600 15px "IBM Plex Mono",monospace;text-align:right}
+  .sit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sit .n{flex:1 1 40%}
+  .sit input[type=range]{flex:1 1 40%}
+  .hist .e{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .hist .e h4{margin:0 0 4px;font-size:15px}
+  .hist .chg{display:inline-block;background:var(--card-2);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--muted)}
+  .safe{border-left:4px solid #d9a02a;background:rgba(217,160,42,.12);padding:10px 14px;border-radius:10px;font-size:14px}
+  .gapb{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+  .gapb b{font-family:"IBM Plex Mono",monospace}
+  .trow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .trow input{flex:1 1 160px}
+  textarea{min-height:64px}
+  @media print{.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">🧭 Mi voz, mi meta</h1>
+  <p data-i18n="heroSub">La persona es quien define qué quiere de su voz. Aquí escribe su meta con sus palabras, compara su voz actual con la que desea y registra su avance a su ritmo.</p>
+</header>
+<div class="safe noprint" data-i18n="safe">Si algo duele, aprieta o cansa, se para y se avisa a la profesional. Cambiar la meta no es retroceder: es parte del proceso.</div>
+
+<section class="card noprint">
+  <div class="row">
+    <div class="f" style="flex:2 1 240px"><label class="l" for="patient" data-i18n="lblPatient">Nombre o ID (y pronombres si lo desea)</label><input id="patient" type="text" list="pl" autocomplete="off" data-i18n-placeholder="phPatient" placeholder="nombre o ID"><datalist id="pl"></datalist></div>
+    <div class="f" style="flex:1 1 160px"><label class="l" for="date" data-i18n="lblDate">Fecha</label><input id="date" type="date"></div>
+    <div class="f" style="flex:1 1 160px"><label class="l" for="sesN" data-i18n="lblSes">N.º de sesión</label><input id="sesN" type="number" min="0" max="200"></div>
+  </div>
+  <div id="goalAsk" class="note" hidden></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secGoal">1 · Mi meta, en mis palabras</h2>
+  <div class="l" data-i18n="lblGoalTypes">¿Qué busco? (puedes marcar varias)</div>
+  <div class="fl" id="gTypes"></div>
+  <div class="f"><label class="l" for="goal" data-i18n="lblGoal">Mi meta</label><textarea id="goal" data-i18n-placeholder="phGoal" placeholder="Con mis palabras: cómo quiero sonar y para qué"></textarea></div>
+  <div class="f"><label class="l" for="done" data-i18n="lblDone">Sabré que llegué cuando…</label><textarea id="done" data-i18n-placeholder="phDone" placeholder="Algo que yo pueda reconocer, no una cifra ajena"></textarea></div>
+  <div class="f"><label class="l" for="gStat" data-i18n="lblGStat">Hoy, mi meta…</label><select id="gStat"><option value="new" data-i18n="gs_new">es nueva</option><option value="same" data-i18n="gs_same">sigue igual</option><option value="adj" data-i18n="gs_adj">la ajusté un poco</option><option value="chg" data-i18n="gs_chg">cambió</option></select></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secScales">2 · Mi voz hoy y mi voz ideal</h2>
+  <p class="note" data-i18n="scalesNote">Son dos escalas separadas: una voz puede ser a la vez más o menos femenina y más o menos masculina. No hay un punto «correcto»; una voz andrógina o neutra también es una meta válida.</p>
+  <div id="scales"></div>
+  <div class="gapb" id="gapb"></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secSit">3 · Situaciones que me importan</h2>
+  <p class="note" data-i18n="sitNote">Dónde quiero usar mi voz y cuánto evito hacerlo hoy (0 = no lo evito, 10 = lo evito siempre).</p>
+  <div id="sits"></div>
+  <div class="trow"><input id="sitNew" type="text" data-i18n-placeholder="phSit" placeholder="Otra situación (p. ej. pedir en un café)"><button class="btn ghost sm" id="sitAdd" data-i18n="sitAdd">+ Agregar</button></div>
+  <div class="fl" id="sitPre"></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secProg">4 · Mi avance</h2>
+  <div class="sl"><label class="nm" for="prog" data-i18n="lblProg">Dónde estoy hacia mi meta</label><input type="range" id="prog" min="1" max="10" value="5"><span class="val" id="v_prog">—</span><span class="ends" data-i18n="progEnds">1 = recién empiezo · 10 = ya llegué</span></div>
+  <div class="f"><label class="l" for="works" data-i18n="lblWorks">¿Qué ya me funciona?</label><textarea id="works"></textarea></div>
+  <div class="f"><label class="l" for="next" data-i18n="lblNext">Mi siguiente paso pequeño</label><textarea id="next"></textarea></div>
+  <div class="sl"><label class="nm" for="effort" data-i18n="lblEffort">Esfuerzo o tensión al practicar hoy</label><input type="range" id="effort" min="0" max="10" value="0"><span class="val" id="v_effort">—</span><span class="ends" data-i18n="effEnds">0 = ninguno · 10 = mucho. Si es alto o duele, parar.</span></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secQ">5 · Cuestionarios (opcional)</h2>
+  <p class="note" data-i18n="qNote">Por derechos de autor aquí no se copian los ítems: aplica la versión oficial y anota solo el puntaje total. Los puntajes de instrumentos distintos no se comparan entre sí.</p>
+  <div class="row">
+    <div class="f"><label class="l" for="qInst" data-i18n="lblQInst">Instrumento</label><select id="qInst"><option value=""></option><option value="TWVQ">TWVQ (30–120)</option><option value="TVQ-M">TVQ transmasculino (no validado)</option><option value="VHI-10">VHI-10 (0–40)</option><option value="SES-VMTW">SES-VMTW autoeficacia (0–190)</option><option value="otro" data-i18n="qOther">Otro</option></select></div>
+    <div class="f"><label class="l" for="qScore" data-i18n="lblQScore">Puntaje total</label><input id="qScore" type="number" step="any"></div>
+  </div>
+  <div id="qWarn" class="note" hidden></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secExp">6 · Plazos y expectativas</h2>
+  <p class="note" data-i18n="expNote">Los plazos son orientativos y muy variables: la literatura clínica habla de meses (en torno a 8–18), no de semanas. Nadie debería prometer fechas.</p>
+  <div class="f"><label class="l" for="expect" data-i18n="lblExpect">Qué me han dicho que puedo esperar, y qué espero yo</label><textarea id="expect"></textarea></div>
+  <div class="f" style="max-width:240px"><label class="l" for="months" data-i18n="lblMonths">Plazo que imagino (meses, opcional)</label><input id="months" type="number" min="0" max="60"></div>
+  <div class="l" data-i18n="lblMiles">Mis hitos (los escribo yo)</div>
+  <div id="miles"></div>
+  <div class="trow"><input id="mileNew" type="text" data-i18n-placeholder="phMile" placeholder="Ej.: llamar yo a pedir una hora"><button class="btn ghost sm" id="mileAdd" data-i18n="sitAdd">+ Agregar</button></div>
+</section>
+
+<section class="card noprint">
+  <div class="f"><label class="l" for="note" data-i18n="lblNote">Notas</label><textarea id="note"></textarea></div>
+  <div class="row"><button class="btn" id="btnSave" data-i18n="btnSave">💾 Guardar este registro</button><button class="btn ghost" id="btnPrint" data-i18n="btnPrint">🖨 Imprimir historial</button><span class="note" id="saved" aria-live="polite"></span></div>
+</section>
+
+<section class="card hist">
+  <h2 data-i18n="secHist">Historial de metas y avance</h2>
+  <div id="hist"></div>
+</section>
+</div>
+<script src="meta.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=3"></script>
+</body>
+</html>

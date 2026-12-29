@@ -212,3 +212,9 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 ## Calibración de la nota cómoda
 - `assets/cv-core.js`: `CVPatient.cal.get/set/hz` guarda el perfil `{midi, f0, ts}` por persona en `cv-voice-cal-v1` (sincronizado en la nube).
 - Estudio de canto: botón «🎯 Detectar mi nota cómoda» (4 s de «aaa», mediana de F0, exige estabilidad ≤3 st); al elegir a la persona los ejercicios parten de su nota; el programa automático calibra primero si falta.
+
+## Aplicación del documento de hallazgos (dic 2026)
+- Ruta afirmativa: el puntaje TWVQ/TVQ registra el instrumento y valida 30–120 solo para TWVQ.
+- Protocolo de evaluación: escalas separadas de feminidad y masculinidad (persona, ideal y evaluador/a, sin promediar), tarea de origen del juicio, naturalidad; F0 mín/máx e intensidad relativa por tarea.
+- Anamnesis: sección opcional «Voz afirmativa y contexto» (pronombres, hormonas, binder con aviso, cirugías, síntomas, demandas, compensación, adaptaciones).
+- Nueva herramienta 22 `mi-voz-meta/` («Mi voz, mi meta»): meta propia, voz actual vs ideal en dos escalas, situaciones con evitación, avance, cuestionarios (solo puntaje, sin ítems), plazos orientativos, hitos propios, historial sin tratar el cambio de meta como retroceso; clave `cv-meta-v1` sincronizada y fuente del dashboard.
