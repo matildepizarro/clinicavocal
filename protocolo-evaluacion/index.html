@@ -73,8 +73,18 @@
   <h3>GRBAS <span class="sm" data-i18n="grbasHint">(0 normal · 1 leve · 2 moderado · 3 severo)</span></h3>
   <div class="row" id="grbasBox"></div>
   <h3 data-i18n="genderTitle">Percepción de género de la voz (opcional)</h3>
-  <div class="sl"><span class="nm" data-i18n="genderLbl">Voz percibida</span><input type="range" min="0" max="100" value="50" data-k="genderPerc" id="genderPerc"><span class="val" id="v_genderPerc">—</span><span class="sm" data-i18n="genderEnds">0 masc · 100 fem</span></div>
-  <p class="sm" data-i18n="genderNote">Es una escala del/la evaluador/a para seguimiento. No define la identidad de la persona ni su meta.</p>
+  <p class="sm" data-i18n="genderNote">Son dos escalas separadas (feminidad y masculinidad): una voz puede puntuar alto o bajo en ambas. No definen la identidad de la persona ni su meta.</p>
+  <h4 data-i18n="gPerson">Lo que dice la persona</h4>
+  <div class="sl"><span class="nm" data-i18n="gSelfFem">Mi voz es: femenina</span><input type="range" min="0" max="100" value="50" data-k="selfFem" id="selfFem"><span class="val" id="v_selfFem">—</span><span class="sm" data-i18n="gEndsF">0 nada femenina · 100 muy femenina</span></div>
+  <div class="sl"><span class="nm" data-i18n="gSelfMasc">Mi voz es: masculina</span><input type="range" min="0" max="100" value="50" data-k="selfMasc" id="selfMasc"><span class="val" id="v_selfMasc">—</span><span class="sm" data-i18n="gEndsM">0 nada masculina · 100 muy masculina</span></div>
+  <div class="sl"><span class="nm" data-i18n="gIdealFem">Mi voz ideal: femenina</span><input type="range" min="0" max="100" value="50" data-k="idealFem" id="idealFem"><span class="val" id="v_idealFem">—</span><span class="sm" data-i18n="gEndsF">0 nada femenina · 100 muy femenina</span></div>
+  <div class="sl"><span class="nm" data-i18n="gIdealMasc">Mi voz ideal: masculina</span><input type="range" min="0" max="100" value="50" data-k="idealMasc" id="idealMasc"><span class="val" id="v_idealMasc">—</span><span class="sm" data-i18n="gEndsM">0 nada masculina · 100 muy masculina</span></div>
+  <h4 data-i18n="gRater">Lo que oye el/la evaluador/a (se muestra aparte, no se promedia con lo anterior)</h4>
+  <div class="sl"><span class="nm" data-i18n="gRaterFem">Evaluador/a: femenina</span><input type="range" min="0" max="100" value="50" data-k="raterFem" id="raterFem"><span class="val" id="v_raterFem">—</span><span class="sm" data-i18n="gEndsF">0 nada femenina · 100 muy femenina</span></div>
+  <div class="sl"><span class="nm" data-i18n="gRaterMasc">Evaluador/a: masculina</span><input type="range" min="0" max="100" value="50" data-k="raterMasc" id="raterMasc"><span class="val" id="v_raterMasc">—</span><span class="sm" data-i18n="gEndsM">0 nada masculina · 100 muy masculina</span></div>
+  <div class="f"><label class="l" for="gTask" data-i18n="gTask">Tarea de la que sale el juicio</label><select id="gTask" data-k="gTask"><option value=""></option><option value="read" data-i18n="task_read">Lectura</option><option value="spont" data-i18n="task_spont">Habla espontánea</option><option value="phone" data-i18n="gPhone">Teléfono / videollamada</option></select></div>
+  <div class="sl"><span class="nm" data-i18n="gNatural">Naturalidad de la voz (la persona)</span><input type="range" min="0" max="10" value="5" data-k="selfNatural" id="selfNatural"><span class="val" id="v_selfNatural">—</span><span class="sm" data-i18n="gNatEnds">0 forzada · 10 natural</span></div>
+  <p class="sm" data-i18n="gLegacy">Las evaluaciones antiguas con una sola escala (0 masc · 100 fem) se conservan, pero no se mezclan con las nuevas.</p>
 </section>
 
 <section class="card">
@@ -155,7 +165,7 @@
   var TASKS=[{k:'a',secs:5},{k:'read',secs:45},{k:'spont',secs:40},{k:'range',secs:12}];
   var MPT=['a','s','z'];
 
-  function blank(){return {id:Date.now(),patient:'',date:new Date().toISOString().slice(0,10),profile:'fem',evType:'ini',goals:'',hist:'',capeV:{},capeF:{},grbas:{},genderPerc:null,ac:{},mpt:{a:[],s:[],z:[]},vhi:new Array(10).fill(null),twvq:null,gqSound:null,gqDistress:null,selfCong:null,selfDist:null,exam:'',notes:''}}
+  function blank(){return {id:Date.now(),patient:'',date:new Date().toISOString().slice(0,10),profile:'fem',evType:'ini',goals:'',hist:'',capeV:{},capeF:{},grbas:{},genderPerc:null,selfFem:null,selfMasc:null,idealFem:null,idealMasc:null,raterFem:null,raterMasc:null,gTask:'',selfNatural:null,ac:{},mpt:{a:[],s:[],z:[]},vhi:new Array(10).fill(null),twvq:null,gqSound:null,gqDistress:null,selfCong:null,selfDist:null,exam:'',notes:''}}
   var ev=blank(), saved=false;
   function all(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){return []}}
   function putAll(a){try{localStorage.setItem(STORE,JSON.stringify(a))}catch(e){toast(tt('errStore','No se pudo guardar'))}}
@@ -201,7 +211,7 @@
   function derived(){
     var t=vhiTotal(ev);$('#vhiTot').textContent=t==null?'—':t;
     $('#vhiInt').textContent=t==null?'':(t>11?tt('vhiHigh'):tt('vhiLow'));
-    ['genderPerc','selfCong','selfDist'].forEach(function(k){var el=$('#'+k);if(el)$('#v_'+k).textContent=(ev[k]==null?'—':ev[k])});
+    ['selfFem','selfMasc','idealFem','idealMasc','raterFem','raterMasc','selfNatural','selfCong','selfDist'].forEach(function(k){var el=$('#'+k);if(el)$('#v_'+k).textContent=(ev[k]==null?'—':ev[k])});
     var r=szRatio(ev);$('#szOut').textContent=r?(tt('szLbl')+': '+r.toFixed(2)+' ('+tt('szMax')+')'):'';
   }
 
@@ -233,6 +243,7 @@
       if(s.voicedFrames<25){toast(tt('capFail'))}
       else{
         var o={f0Mean:r(s.f0Mean,1),f0Median:r(s.f0Median,1),f0Sd:r(s.f0Sd,1),f0SdSt:r(s.f0SdSt,2),f0RangeSt:r(s.f0RangeSt,1),voicedPct:r(s.voicedPct,0),cpp:r(s.cpp,1),alpha:r(s.alphaRatio,1),slope:r(s.ltasSlope,2),db:r(s.dbMean,0),ts:Date.now()};
+        if(c.f0.length>20){var fs2=c.f0.slice().sort(function(a,b){return a-b});o.f0Min=r(fs2[Math.floor(fs2.length*0.02)],0);o.f0Max=r(fs2[Math.min(fs2.length-1,Math.floor(fs2.length*0.98))],0)}
         if(c.k==='a'){o.f1=r(s.f1,0);o.f2=r(s.f2,0);o.f3=r(s.f3,0)}
         if(c.k==='range'){var f=c.f0.slice().sort(function(a,b){return a-b});if(f.length>20){var lo=f[Math.floor(f.length*0.02)],hi=f[Math.min(f.length-1,Math.floor(f.length*0.98))];o.lowHz=r(lo,0);o.highHz=r(hi,0);o.spanSt=r(12*Math.log2(hi/lo),1)}}
         ev.ac[c.k]=o;dirty();
@@ -248,7 +259,7 @@
       if(!d){res.innerHTML='';return}
       var h='';
       if(t.k==='range')h+='<b>'+fmt(d.lowHz,' Hz')+' ('+CVFormant.hzToNote(d.lowHz)+') → '+fmt(d.highHz,' Hz')+' ('+CVFormant.hzToNote(d.highHz)+')</b> · '+fmt(d.spanSt,' st')+'<br>';
-      else{h+='F0 '+fmt(d.f0Mean,' Hz')+' ('+CVFormant.hzToNote(d.f0Mean)+') · SD '+fmt(d.f0SdSt,' st')+' · '+tt('lblRange')+' '+fmt(d.f0RangeSt,' st')+'<br>';}
+      else{h+='F0 '+fmt(d.f0Mean,' Hz')+' ('+CVFormant.hzToNote(d.f0Mean)+') · SD '+fmt(d.f0SdSt,' st')+' · '+tt('lblRange')+' '+fmt(d.f0RangeSt,' st')+(d.f0Min!=null?' · min–max '+d.f0Min+'–'+d.f0Max+' Hz':'')+(d.db!=null?' · '+tt('lblInt')+' '+d.db+' dB':'')+'<br>';}
       if(t.k==='a')h+='F1 '+fmt(d.f1)+' · F2 '+fmt(d.f2)+' · F3 '+fmt(d.f3)+' Hz<br>';
       if(t.k!=='range')h+='CPP '+fmt(d.cpp,' dB')+' · α '+fmt(d.alpha,' dB')+' · '+tt('lblSlope')+' '+fmt(d.slope,' dB/kHz')+' · '+tt('lblVoiced')+' '+fmt(d.voicedPct,'%');
       res.innerHTML=h;
@@ -275,7 +286,8 @@
     var m=[];
     CAPE.forEach(function(k){m.push(M('cape'+k,'CAPE-V · '+L('cape_'+k),function(e){return e.capeV&&e.capeV[k]!=null?e.capeV[k]:null},-1,0))});
     GR.forEach(function(k){m.push(M('gr'+k,'GRBAS · '+k.toUpperCase(),function(e){return e.grbas&&e.grbas[k]!=null?e.grbas[k]:null},-1,0))});
-    m.push(M('gender',L('genderLbl'),function(e){return e.genderPerc},0,0));
+    m.push(M('gender_old',L('genderLbl')+' (escala única antigua)',function(e){return e.genderPerc},0,0));
+    [['selfFem','gSelfFem'],['selfMasc','gSelfMasc'],['idealFem','gIdealFem'],['idealMasc','gIdealMasc'],['raterFem','gRaterFem'],['raterMasc','gRaterMasc'],['selfNatural','gNatural']].forEach(function(q){m.push(M(q[0],L(q[1]),function(e){return e[q[0]]},0,0))});
     m.push(M('a_f0','/a/ F0 (Hz)',function(e){return a(e,'a','f0Mean')},0,1));
     m.push(M('a_f1','/a/ F1 (Hz)',function(e){return a(e,'a','f1')},0,0));
     m.push(M('a_f2','/a/ F2 (Hz)',function(e){return a(e,'a','f2')},0,0));
@@ -285,6 +297,9 @@
       var n=L('task_'+k);
       m.push(M(k+'_f0',n+' · F0 (Hz)',function(e){return a(e,k,'f0Mean')},0,1));
       m.push(M(k+'_rng',n+' · '+L('lblRange')+' (st)',function(e){return a(e,k,'f0RangeSt')},0,1));
+      m.push(M(k+'_f0min',n+' · F0 min (Hz)',function(e){return a(e,k,'f0Min')},0,0));
+      m.push(M(k+'_f0max',n+' · F0 max (Hz)',function(e){return a(e,k,'f0Max')},0,0));
+      m.push(M(k+'_int',n+' · '+L('lblInt')+' (dB)',function(e){return a(e,k,'db')},0,0));
       m.push(M(k+'_alpha',n+' · α (dB)',function(e){return a(e,k,'alpha')},0,1));
       m.push(M(k+'_slope',n+' · '+L('lblSlope')+' (dB/kHz)',function(e){return a(e,k,'slope')},0,2));
       m.push(M(k+'_cpp',n+' · CPP (dB)',function(e){return a(e,k,'cpp')},1,1));

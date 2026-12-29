@@ -36,7 +36,8 @@ window.CV_RUTA = (function () {
     rango:{l:'Extensión del rango fonatorio',u:'st',t:'num',min:0,max:48},
     capeSev:{l:'CAPE-V severidad global',u:'0–100',t:'num',min:0,max:100},
     vhi:{l:'VHI-10 (total)',u:'0–40',t:'num',min:0,max:40},
-    tvq:{l:'TWVQ / TVQ (total)',u:'pts',t:'num',min:0,max:200},
+    tvqInst:{l:'Instrumento del puntaje (anótalo siempre)',t:'sel',o:['TWVQ (30–120)','TVQ transmasculino (no validado)','Otro']},
+    tvq:{l:'Puntaje total del cuestionario de voz',u:'TWVQ 30–120',t:'num',min:0,max:200},
     oyentes:{l:'Percepción de oyentes (promedio, opcional)',u:'0–100',t:'num',min:0,max:100},
     cong:{l:'Mi voz suena como yo quiero',u:'0–10',t:'num',min:0,max:10},
     dist:{l:'Malestar que me causa mi voz',u:'0–10',t:'num',min:0,max:10},
@@ -63,7 +64,7 @@ window.CV_RUTA = (function () {
         { m: 20, t: 'Línea base: Protocolo de evaluación (CAPE-V/GRBAS, F0 en lectura y habla espontánea, rango, MPT, VHI-10, TWVQ o equivalente) y Resonancia en vivo (5 vocales).', tool: ['protocolo', 'resonancia'] },
         { m: 5, t: 'Primer contacto con la voz: exploración suave de rango.', items: [ex('ms'), ex('tb')] }],
       home: ['Graba 1 minuto de voz en una situación cotidiana, sin intentar cambiar nada.', 'Anota 3 momentos en que tu voz te molestó o te gustó, y dónde estabas.', 'Hidratación y descansos de voz en días de mucho uso.'],
-      rec: ['pron', 'metas', 'f0Ini', 'f0Esp', 'rango', 'capeSev', 'vhi', 'tvq', 'f2a', 'f3a', 'oyentes'],
+      rec: ['pron', 'metas', 'f0Ini', 'f0Esp', 'rango', 'capeSev', 'vhi', 'tvqInst', 'tvq', 'f2a', 'f3a', 'oyentes'],
       adv: ['Línea base completa guardada.', 'Metas acordadas (máx. 3) y escritas en contexto real.', 'Sin banderas rojas pendientes o con derivación hecha.'],
       care: ['Ronquera de más de 2–4 semanas, dolor al hablar, pérdida brusca de voz o sangrado: derivar a ORL/foniatría antes de entrenar.', 'Malestar emocional intenso o ideas de hacerse daño: derivar de inmediato a salud mental y acompañar; la voz no es lo prioritario ese día.'],
       track: {
@@ -126,7 +127,7 @@ window.CV_RUTA = (function () {
         masc: { t: 'Resonancia más larga: laringe baja cómoda y labios algo protruidos, sin comprimir la garganta.', items: [ex('ova'), ex('mn'), ex('ng'), cu('Vocales /o/ /u/ con labios protruidos suaves', 180, 'Ver bajada de F2/F3 sin apretar.')] },
         neutra: { t: 'Ajuste de resonancia a la meta individual (± % sobre la línea base), con la combinación elegida en la sesión 3.', items: [ex('omi'), ex('oni'), ex('ova'), cu('Alternar dos resonancias elegidas', 180, 'Cambiar de una a otra con fluidez.')] } },
       home: ['Calentamiento + 5 minutos de resonancia guiados con Resonancia en vivo.', 'Escoger 1 tarea de uso real (llamada corta, pedir algo en una tienda).'],
-      rec: ['f0Ini', 'f0Fin', 'resIni', 'resFin', 'f2a', 'f3a', 'tvq', 'cong', 'dist', 'uso'],
+      rec: ['f0Ini', 'f0Fin', 'resIni', 'resFin', 'f2a', 'f3a', 'tvqInst', 'tvq', 'cong', 'dist', 'uso'],
       adv: ['Controla la resonancia en vocales y sílabas con retroalimentación.', 'Punto de control hecho.'],
       care: ['Punto de control: en una cohorte pequeña de mujeres trans, F0 y precisión de resonancia mejoraron ya hacia la sesión 3 y el cuestionario hacia la 4. Si en la sesión 4 no hay cambio en nada, revisa adherencia, meta realista, técnica, ánimo (disforia, ansiedad), salud laríngea y hormonas, y considera derivar (ORL, psicología). Esta regla es una pauta clínica propuesta, no un criterio validado.'],
       track: {
@@ -195,7 +196,7 @@ window.CV_RUTA = (function () {
         { m: 5, t: 'Simulación de llamada telefónica.', items: [cu('Llamada telefónica simulada', 300)] },
         { m: 5, t: 'Comparar con la sesión 1 y ajustar metas.' }],
       home: ['Una llamada o videollamada real a la semana con la voz objetivo.', 'Escuchar la grabación de la sesión 1 y la de hoy.'],
-      rec: ['f0Ini', 'f0Fin', 'f0Esp', 'resIni', 'resFin', 'f2a', 'f3a', 'rango', 'capeSev', 'vhi', 'tvq', 'cong', 'dist', 'oyentes', 'uso'],
+      rec: ['f0Ini', 'f0Fin', 'f0Esp', 'resIni', 'resFin', 'f2a', 'f3a', 'rango', 'capeSev', 'vhi', 'tvqInst', 'tvq', 'cong', 'dist', 'oyentes', 'uso'],
       adv: ['Reevaluación intermedia hecha y comparada con la línea base.', 'Metas ajustadas según los resultados.'],
       care: ['Por videollamada la compresión y la supresión de ruido pueden alterar el sonido: usa siempre el mismo método de medición.'],
       track: { fem: 'Compara F0, F2/F3 y cuestionario con la sesión 1; celebra el cambio concreto.', masc: 'Compara con la línea base y con el cambio por testosterona para no atribuirlo todo a la terapia.', neutra: 'Revisa si las configuraciones elegidas siguen sintiéndose propias.' } },
@@ -253,7 +254,7 @@ window.CV_RUTA = (function () {
         { m: 10, t: 'Comparar con la sesión 1 e imprimir el informe.', tool: ['protocolo'] },
         { m: 5, t: 'Decisión compartida: alta, extender o derivar; programar refuerzos al mes, a los 3 y a los 6 meses.' }],
       home: ['Mantener la rutina de mantenimiento.', 'Llegar a los refuerzos con una grabación reciente.'],
-      rec: ['f0Ini', 'f0Esp', 'resIni', 'f2a', 'f3a', 'rango', 'capeSev', 'vhi', 'tvq', 'cong', 'dist', 'oyentes', 'homeD', 'homeM'],
+      rec: ['f0Ini', 'f0Esp', 'resIni', 'f2a', 'f3a', 'rango', 'capeSev', 'vhi', 'tvqInst', 'tvq', 'cong', 'dist', 'oyentes', 'homeD', 'homeM'],
       adv: ['Metas cumplidas en al menos 2 contextos reales o plan de extensión acordado.', 'Informe comparativo entregado.', 'Refuerzos agendados.'],
       care: ['Si las metas no se cumplen: revisar si fueron realistas, la adherencia y otros factores (salud laríngea, hormonas, ánimo) antes de extender.'],
       track: { fem: 'Comparar F0, F2/F3, cuestionario y percepción de oyentes con la sesión 1.', masc: 'Comparar con la sesión 1 y con el tiempo de testosterona.', neutra: 'Evaluar si la persona puede elegir entre sus configuraciones.' } },
@@ -263,10 +264,10 @@ window.CV_RUTA = (function () {
       home: ['Mantener la rutina.'], rec: ['f0Ini', 'resIni', 'cong', 'dist', 'fatiga', 'homeD', 'homeM', 'notas'], adv: ['Mantiene los logros principales.'], care: ['Si hay pérdida marcada, vuelve a una sesión de trabajo.'], track: { fem: '', masc: '', neutra: '' } },
     { n: 'R2', phase: 'M', title: 'Refuerzo a los 3 meses', goals: ['Confirmar que se mantiene en la vida diaria.'],
       agenda: [{ m: 10, t: 'Grabación reciente y comparación con el alta.' }, { m: 10, t: 'Medición: F0, formantes de /a/, VHI-10 y cuestionario.', tool: ['protocolo', 'resonancia'] }, { m: 10, t: 'Plan para los próximos 3 meses.' }],
-      home: ['Mantener la rutina.'], rec: ['f0Ini', 'resIni', 'f2a', 'f3a', 'vhi', 'tvq', 'cong', 'dist', 'homeD', 'homeM', 'notas'], adv: ['Mantiene los logros.'], care: ['En testosterona, reevaluar la voz por posibles cambios.'], track: { fem: '', masc: '', neutra: '' } },
+      home: ['Mantener la rutina.'], rec: ['f0Ini', 'resIni', 'f2a', 'f3a', 'vhi', 'tvqInst', 'tvq', 'cong', 'dist', 'homeD', 'homeM', 'notas'], adv: ['Mantiene los logros.'], care: ['En testosterona, reevaluar la voz por posibles cambios.'], track: { fem: '', masc: '', neutra: '' } },
     { n: 'R3', phase: 'M', title: 'Refuerzo a los 6 meses', goals: ['Cierre del seguimiento.'],
       agenda: [{ m: 10, t: 'Grabación reciente y comparación con el alta.' }, { m: 15, t: 'Reevaluación breve con el Protocolo de evaluación.', tool: ['protocolo'] }, { m: 5, t: 'Alta del seguimiento o nuevo plan.' }],
-      home: ['Mantener la rutina.'], rec: ['f0Ini', 'resIni', 'f2a', 'f3a', 'capeSev', 'vhi', 'tvq', 'cong', 'dist', 'oyentes', 'notas'], adv: ['Seguimiento cerrado o plan nuevo acordado.'], care: [''], track: { fem: '', masc: '', neutra: '' } }
+      home: ['Mantener la rutina.'], rec: ['f0Ini', 'resIni', 'f2a', 'f3a', 'capeSev', 'vhi', 'tvqInst', 'tvq', 'cong', 'dist', 'oyentes', 'notas'], adv: ['Seguimiento cerrado o plan nuevo acordado.'], care: [''], track: { fem: '', masc: '', neutra: '' } }
   ];
 
   var PHASES = {

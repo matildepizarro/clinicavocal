@@ -172,7 +172,7 @@
       else h+='<input type="text" data-id="'+id+'" value="'+esc(v||'')+'">';
       return h+'</div>';
     }).join('');
-    $('#sRec').querySelectorAll('[data-id]').forEach(function(el){el.addEventListener('change',function(){var id=el.dataset.id,f=R.F[id];var val=el.value;if(f.t==='num'){val=val===''?null:parseFloat(val);if(val!=null&&(val<f.min||val>f.max)){toast(tt('outRange')+' '+f.min+'–'+f.max);el.value='';val=null}}rec(cur).rec[id]=val;saveProg();renderProgress()})});
+    $('#sRec').querySelectorAll('[data-id]').forEach(function(el){el.addEventListener('change',function(){var id=el.dataset.id,f=R.F[id];var val=el.value;if(f.t==='num'){val=val===''?null:parseFloat(val);var mn=f.min,mx=f.max;if(id==='tvq'&&/^TWVQ/.test(rec(cur).rec.tvqInst||'TWVQ')){mn=30;mx=120}if(val!=null&&(val<mn||val>mx)){toast(tt('outRange')+' '+mn+'–'+mx);el.value='';val=null}}rec(cur).rec[id]=val;saveProg();renderProgress()})});
     $('#sAdv').innerHTML=s.adv.map(function(a,i){return '<label class="ck"><input type="checkbox" data-adv="'+i+'"'+(r.adv[i]?' checked':'')+'><span>'+esc(a)+'</span></label>'}).join('');
     $('#sAdv').querySelectorAll('input').forEach(function(el){el.onchange=function(){rec(cur).adv[+el.dataset.adv]=el.checked;saveProg()}});
     var care=s.care.filter(Boolean);$('#sCare').innerHTML=care.length?'<ul style="margin:0;padding-left:18px">'+care.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul>':'—';
