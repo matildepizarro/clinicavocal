@@ -34,7 +34,7 @@
   .rd .v{font:600 24px "IBM Plex Mono",monospace;color:var(--accent)}
   #lab.stage .rd .v{font-size:38px}
   #status{font-size:13.5px;color:var(--muted);min-height:20px;margin:4px 0}
-  #meter{height:10px;border-radius:6px;background:var(--card-2);position:relative;margin:6px 0 2px;overflow:hidden}
+  #meter[hidden]{display:none}#meter{height:10px;border-radius:6px;background:var(--card-2);position:relative;margin:6px 0 2px;overflow:hidden}
   #meter i{position:absolute;top:0;bottom:0;width:4px;left:50%;background:var(--accent);transform:translateX(-50%);transition:left .05s}
   #meter b{position:absolute;top:0;bottom:0;left:45%;width:10%;background:rgba(47,158,110,.25)}
   #result table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -67,6 +67,22 @@
   .starsRow{font-size:34px;text-align:center;margin:6px 0;animation:pop .5s ease}
   .starsRow small{display:block;font-size:14px;color:var(--ink);font-weight:700}
   @keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  .vchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .vchip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
+  .vchip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .stepper{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .stepper button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;font:700 22px inherit;font-family:inherit;width:48px;height:48px;cursor:pointer;color:var(--ink)}
+  .stepper .nm{width:auto;min-width:130px;padding:0 16px;font:700 22px "IBM Plex Mono",monospace;color:var(--accent)}
+  .pbar{height:8px;border-radius:6px;background:var(--card-2);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  #runChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .rchip{border:1.5px solid var(--line);border-radius:10px;padding:4px 9px;font:600 12px inherit;font-family:inherit;background:var(--card);cursor:pointer;color:var(--muted)}
+  .rchip.cur{background:var(--accent);color:#fff;border-color:var(--accent)}.rchip.done{opacity:.55;text-decoration:line-through}
+  #mini{position:fixed;left:8px;right:8px;bottom:64px;border-radius:14px;z-index:9400;background:var(--card);border:2px solid var(--accent);box-shadow:0 -6px 20px rgba(0,0,0,.15);padding:6px 12px 10px}
+  #mini .mrow{display:flex;align-items:center;gap:10px;margin-top:6px}
+  #mini .mt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13px}#mini .mt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mini .mt span{color:var(--muted);font-size:12px}
+  #miniT{font:700 24px "IBM Plex Mono",monospace;color:var(--accent)}
+  body.running{padding-bottom:150px}body.running .sticky-rec{bottom:156px}
+  .rcard .rgo{display:inline-block;margin-top:8px;background:var(--accent);color:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:12.5px}
   .sticky-rec{position:sticky;bottom:8px;z-index:20}
   @media print{.noprint{display:none!important}}
 </style>
@@ -88,13 +104,15 @@
   <div id="micHost" class="noprint"></div>
   <div class="l noprint" data-i18n="lblMode" style="margin-top:8px">Ejercicio del laboratorio</div>
   <div class="modes noprint" id="modes" role="tablist"></div>
+  <div id="rootBox" class="noprint">
+    <div class="l" data-i18n="lblRootPick">Nota base: elige tu tipo de voz o ajústala</div>
+    <div class="vchips" id="vchips"></div>
+    <div class="stepper"><button type="button" id="rMinus" aria-label="−1">−</button><button type="button" id="rName" class="nm" title="🔊"></button><button type="button" id="rPlus" aria-label="+1">+</button></div>
+    <input type="hidden" id="root" value="60"><input type="hidden" id="root2" value="60">
+  </div>
   <div class="row noprint" id="optsAfin">
-    <div class="f"><label class="l" for="root" data-i18n="lblRoot">Nota base</label><select id="root"></select></div>
     <div class="f"><label class="l" for="pat" data-i18n="lblPat">Patrón</label><select id="pat"><option value="hold" data-i18n="pHold">Nota sostenida</option><option value="five" data-i18n="pFive">Escala</option><option value="arp" data-i18n="pArp">Arpegio</option><option value="stac" data-i18n="pStac">Staccato</option><option value="run" data-i18n="pRun">Escala rápida</option><option value="oct" data-i18n="pOct">Octavas</option><option value="third" data-i18n="pThird">Terceras</option></select></div>
     <div class="f"><label class="l" for="bpm" data-i18n="lblBpm">Tempo (bpm)</label><input id="bpm" type="number" min="40" max="140" value="72"></div>
-  </div>
-  <div class="row noprint" id="optsRoot2" hidden>
-    <div class="f"><label class="l" for="root2" data-i18n="lblRoot">Nota base</label><select id="root2"></select></div>
   </div>
   <div class="row noprint" id="optsEco" hidden><div class="f"><label class="l" for="ecoN" data-i18n="lblEcoN">Largo de la melodía</label><select id="ecoN"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></div></div>
   <div class="row noprint" id="optsInter" hidden><div class="f"><label class="l" for="interSel" data-i18n="lblInter">Intervalo</label><select id="interSel"><option value="rand" data-i18n="iRand">Al azar</option><option value="2" data-i18n="iv2">2ª mayor</option><option value="3" data-i18n="iv3">3ª menor</option><option value="4" data-i18n="iv4">3ª mayor</option><option value="5" data-i18n="iv5">4ª justa</option><option value="7" data-i18n="iv7">5ª justa</option><option value="9" data-i18n="iv9">6ª mayor</option><option value="12" data-i18n="iv12">Octava</option></select></div></div>
@@ -128,16 +146,25 @@
   <p class="note" data-i18n="progSub"></p>
   <div class="rt" id="routines"></div>
   <div id="run" hidden>
-    <div class="row"><b id="runTitle"></b><span class="note" id="runCnt"></span></div>
+    <div class="row" style="justify-content:space-between"><b id="runTitle"></b><span class="note" id="runCnt"></span></div>
+    <div class="note" id="runPhase"></div>
     <div id="runT">00:00</div>
+    <div class="pbar"><i id="runBarI"></i></div>
+    <div class="note" id="runTotal" style="margin:4px 0 8px"></div>
+    <div id="runChips"></div>
     <p id="runDesc" style="font-size:15px;line-height:1.55"></p>
     <div class="row">
+      <button class="btn" id="runPlay" style="min-width:150px"></button>
       <button class="btn ghost sm" id="runPrev" data-i18n="runPrev">◀</button>
-      <button class="btn ghost sm" id="runPause" data-i18n="runPause">⏯</button>
       <button class="btn ghost sm" id="runNext" data-i18n="runNext">▶</button>
-      <button class="btn sm" id="runOpen" data-i18n="runOpen">Abrir en el laboratorio</button>
+      <button class="btn ghost sm" id="runOpen" data-i18n="runOpen">Abrir en el laboratorio</button>
       <button class="btn ghost sm" id="runBit" data-i18n="runBit">📋 Enviar a la bitácora</button>
       <button class="btn ghost sm" id="runClose" data-i18n="runClose">Cerrar programa</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="rem"><input type="checkbox" id="runAuto" checked> <span data-i18n="runAuto">Modo automático</span></label>
+      <label class="rem"><span data-i18n="runPauseLbl">Pausa entre pasos</span> <select id="runPrep" style="width:auto"><option value="0">0 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="15">15 s</option></select></label>
+      <label class="rem"><input type="checkbox" id="runSay"> <span data-i18n="runSay">Anunciar los pasos en voz alta</span></label>
     </div>
   </div>
 </section>
@@ -153,6 +180,7 @@
   <ul class="tl"><li data-i18n-html="tech1"></li><li data-i18n-html="tech2"></li><li data-i18n-html="tech3"></li><li data-i18n-html="tech4"></li></ul>
 </section>
 </div>
+<div id="mini" hidden class="noprint"><div class="pbar"><i id="miniBar"></i></div><div class="mrow"><button class="btn sm" id="miniPlay">⏸</button><div class="mt"><b id="miniTitle"></b><span id="miniSub"></span></div><div id="miniT">00:00</div><button class="btn ghost sm" id="miniNext" aria-label="next">⏭</button><button class="btn ghost sm" id="miniClose" aria-label="close">✕</button></div></div>
 <script src="canto.js?v=1"></script>
 <script src="../assets/theme-switcher.js?v=2" defer></script>
 <script src="../assets/a11y-reader.js?v=2" defer></script>
