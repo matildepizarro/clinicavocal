@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Seguimiento con testosterona — voz a lo largo del tiempo</title>
+<meta name="description" content="Línea base, registros mensuales opcionales e hitos a 3, 6, 12, 18 y 24 meses, con la misma tarea y el mismo micrófono." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;user-select:none}
+  .opt input{accent-color:var(--accent)}
+  .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sl{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 44px;gap:10px;align-items:center;margin:8px 0}
+  .sl .ends{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .sl .val{font:600 15px "IBM Plex Mono",monospace;text-align:right}
+  .sit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sit .n{flex:1 1 40%}
+  .sit input[type=range]{flex:1 1 40%}
+  .hist .e{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .hist .e h4{margin:0 0 4px;font-size:15px}
+  .hist .chg{display:inline-block;background:var(--card-2);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--muted)}
+  .safe{border-left:4px solid #d9a02a;background:rgba(217,160,42,.12);padding:10px 14px;border-radius:10px;font-size:14px}
+  .gapb{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+  .gapb b{font-family:"IBM Plex Mono",monospace}
+  .trow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .trow input{flex:1 1 160px}
+  textarea{min-height:64px}
+  @media print{.noprint{display:none!important}}
+
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}
+  .nums .f{flex:1 1 120px}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero">
+  <h1 data-i18n="heroTitle">📈 Seguimiento con testosterona</h1>
+  <p data-i18n="heroSub">Registra cómo cambia la voz y cómo se siente a lo largo del tiempo, siempre comparando a la persona consigo misma. No predice fechas ni diagnostica.</p>
+</header>
+<div class="safe noprint" data-i18n="safe">Cada voz cambia a su ritmo: la dosis y los niveles hormonales no permiten predecir la F0, y no existe una cifra que «deba» alcanzarse. Si hay dolor o ronquera que no cede, o la voz se fuerza para sonar más grave, se avisa a la profesional o al equipo médico.</div>
+
+<section class="card noprint">
+  <div class="row">
+    <div class="f" style="flex:2 1 240px"><label class="l" for="patient" data-i18n="lblPatient">Nombre o ID (y pronombres si lo desea)</label><input id="patient" type="text" list="pl" autocomplete="off"><datalist id="pl"></datalist></div>
+    <div class="f" style="flex:1 1 170px"><label class="l" for="start" data-i18n="lblStart">Fecha de la primera dosis</label><input id="start" type="date"></div>
+    <div class="f" style="flex:1 1 170px"><label class="l" for="late" data-i18n="lblLate">Línea base</label><select id="late"><option value="0" data-i18n="late0">Antes de la primera dosis</option><option value="1" data-i18n="late1">Tardía (ya usaba testosterona)</option></select></div>
+  </div>
+  <div id="mile" class="note"></div>
+</section>
+
+<section class="card noprint">
+  <h2 data-i18n="secNew">Nuevo registro</h2>
+  <div class="row">
+    <div class="f"><label class="l" for="date" data-i18n="lblDate">Fecha</label><input id="date" type="date"></div>
+    <div class="f"><label class="l" for="moment" data-i18n="lblMoment">Momento</label><select id="moment"><option value="base" data-i18n="mo_base">Línea base</option><option value="mensual" data-i18n="mo_month">Registro mensual</option><option value="m3" data-i18n="mo_3">Hito 3 meses</option><option value="m6" data-i18n="mo_6">Hito 6 meses</option><option value="m12" data-i18n="mo_12">Hito 12 meses</option><option value="m18" data-i18n="mo_18">Hito 18 meses</option><option value="m24" data-i18n="mo_24">Hito 24 meses</option></select></div>
+  </div>
+  <div class="f"><label class="l" for="mat" data-i18n="lblMat">Material y micrófono (los mismos de siempre)</label><input id="mat" type="text" data-i18n-placeholder="phMat" placeholder="Ej.: texto «El sol y el viento», micrófono del notebook, a 20 cm"></div>
+  <div id="micHost"></div>
+
+  <h3 data-i18n="hRead">Lectura en voz alta</h3>
+  <div class="trow"><button class="btn" id="capR" data-i18n="capR">🎙 Medir lectura (12 s)</button><span class="note" id="capRs" aria-live="polite"></span></div>
+  <div class="row nums"><div class="f"><label class="l" for="rF0">F0 (Hz)</label><input id="rF0" type="number" step="any"></div><div class="f"><label class="l" for="rMin" data-i18n="lblMin">F0 mínima</label><input id="rMin" type="number" step="any"></div><div class="f"><label class="l" for="rMax" data-i18n="lblMax">F0 máxima</label><input id="rMax" type="number" step="any"></div><div class="f"><label class="l" for="rDb" data-i18n="lblDb">Intensidad relativa (dBFS)</label><input id="rDb" type="number" step="any"></div></div>
+  <h3 data-i18n="hSpont">Habla espontánea</h3>
+  <div class="trow"><button class="btn" id="capS" data-i18n="capS">🎙 Medir habla espontánea (12 s)</button><span class="note" id="capSs" aria-live="polite"></span></div>
+  <div class="row nums"><div class="f"><label class="l" for="sF0">F0 (Hz)</label><input id="sF0" type="number" step="any"></div><div class="f"><label class="l" for="sMin" data-i18n="lblMin">F0 mínima</label><input id="sMin" type="number" step="any"></div><div class="f"><label class="l" for="sMax" data-i18n="lblMax">F0 máxima</label><input id="sMax" type="number" step="any"></div><div class="f"><label class="l" for="sDb" data-i18n="lblDb">Intensidad relativa (dBFS)</label><input id="sDb" type="number" step="any"></div></div>
+  <p class="note" data-i18n="measNote">La lectura y el habla espontánea se guardan por separado: pueden diferir bastante. La intensidad es relativa al equipo, no son dB SPL. El audio no se guarda.</p>
+  <div class="f"><label class="l" for="tess" data-i18n="lblTess">Tesitura cómoda si canta (de la nota más grave a la más aguda)</label><input id="tess" type="text" placeholder="A2 – E4"></div>
+
+  <h3 data-i18n="hSym">¿Cómo ha estado?</h3>
+  <div class="fl" id="syms"></div>
+  <div class="sl"><label class="nm" for="hoarse" data-i18n="lblHoarse">Ronquera</label><input type="range" id="hoarse" min="0" max="10" value="0"><span class="val" id="v_hoarse">0</span></div>
+  <div class="sl"><label class="nm" for="pain" data-i18n="lblPain">Dolor al hablar</label><input type="range" id="pain" min="0" max="10" value="0"><span class="val" id="v_pain">0</span></div>
+  <div class="row"><div class="f"><label class="l" for="qInst" data-i18n="lblQ">Cuestionario (opcional, solo puntaje)</label><select id="qInst"><option value=""></option><option value="TVQ-M">TVQ transmasculino (no validado)</option><option value="VHI-10">VHI-10 (0–40)</option><option value="otro" data-i18n="qOther">Otro</option></select></div><div class="f"><label class="l" for="qScore" data-i18n="lblQScore">Puntaje total</label><input id="qScore" type="number" step="any"></div></div>
+  <div id="qWarn" class="note" hidden></div>
+  <div class="f"><label class="l" for="note" data-i18n="lblNote">Notas</label><textarea id="note"></textarea></div>
+  <div class="row"><button class="btn" id="btnSave" data-i18n="btnSave">💾 Guardar registro</button><button class="btn ghost" id="btnPrint" data-i18n="btnPrint">🖨 Imprimir</button><span class="note" id="saved" aria-live="polite"></span></div>
+</section>
+
+<section class="card" id="alertsCard" hidden>
+  <h2 data-i18n="secAlerts">Para el criterio clínico de la profesional</h2>
+  <p class="note" data-i18n="alertsNote">Son avisos para mirar con atención, no diagnósticos.</p>
+  <ul id="alerts"></ul>
+</section>
+
+<section class="card">
+  <h2 data-i18n="secCmp">Comparación con su propia línea base</h2>
+  <div style="overflow:auto"><table id="cmp" class="tbl"></table></div>
+</section>
+</div>
+<script src="../assets/formant-engine.js?v=1"></script>
+<script src="../assets/voice-analysis.js?v=1"></script>
+<script src="../assets/mic-picker.js?v=1"></script>
+<script src="../assets/cv-capture.js?v=1"></script>
+<script src="seg.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=4"></script>
+</body>
+</html>

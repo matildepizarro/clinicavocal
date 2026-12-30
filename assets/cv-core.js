@@ -23,6 +23,8 @@
     jget('cv-sn-summary', []).forEach(function (r) { add(S, r.patient); });
     (jget('cv-canto-v1', {}).results || []).forEach(function (r) { add(S, r.singer); });
     jget('cv-meta-v1', []).forEach(function (r) { add(S, r.patient); });
+    (jget('cv-transf-v1', {}).logs || []).forEach(function (r) { add(S, r.patient); });
+    (jget('cv-testo-v1', {}).entries || []).forEach(function (r) { add(S, r.patient); });
     return Object.keys(S).map(function (k) { return S[k]; }).sort(function (a, b) { return a.localeCompare(b); });
   }
   var P = {
@@ -50,15 +52,15 @@
   var path = location.pathname.replace(/\/index\.html$/, '/'), here = (path.match(/\/([^\/]+)\/$/) || [, ''])[1];
   var PAGE_KEYS = {
     'bitacora-sesiones': ['sesiones_rosa_v1', 'session_templates_v1'], 'protocolo-evaluacion': ['cv-protocolo-v1', 'cv-formantes-v1'],
-    'resonancia-formantes': ['cv-formantes-v1'], 'ruta-afirmativa': ['cv-ruta-v1'], 'mi-voz-meta': ['cv-meta-v1'], 'banco-frases': ['cv-frases-v1'],
+    'resonancia-formantes': ['cv-formantes-v1'], 'ruta-afirmativa': ['cv-ruta-v1'], 'mi-voz-meta': ['cv-meta-v1'], 'seguimiento-testosterona': ['cv-testo-v1'], 'transferencia-vida-real': ['cv-transf-v1'], 'banco-frases': ['cv-frases-v1'],
     'evaluacion-vocal': ['evaluacion_vocal_v1'], 'esfuerzo-vocal': ['medicion_esfuerzo_v2'], 'anamnesis-vocal': ['anamnesis_vocal_v1'],
     'higiene-vocal': ['higiene_vocal_v1'], 'rango-tonal-afirmativo': ['rango_tonal_afirmativo_v1'], 'biofeedback-vocal': ['bfv_history_v1', 'bfv_target_v1'], 'canto-tecnologico': ['cv-canto-v1', 'cv-voice-cal-v1'],
     'dashboard-longitudinal': DEFAULT_ALL()
   };
-  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1', 'cv-canto-v1', 'cv-voice-cal-v1', 'cv-meta-v1']; }
+  function DEFAULT_ALL() { return ['sesiones_rosa_v1', 'cv-formantes-v1', 'cv-protocolo-v1', 'cv-ruta-v1', 'evaluacion_vocal_v1', 'medicion_esfuerzo_v2', 'anamnesis_vocal_v1', 'rango_tonal_afirmativo_v1', 'bfv_history_v1', 'cv-canto-v1', 'cv-voice-cal-v1', 'cv-meta-v1', 'cv-testo-v1', 'cv-transf-v1']; }
   window.CV_RELOAD_KEYS = PAGE_KEYS[here] || [];
-  if (!window.CVCloud) load('cloud.js?v=4');
-  load('cloud-badge.js?v=4');
+  if (!window.CVCloud) load('cloud.js?v=6');
+  load('cloud-badge.js?v=6');
 
   /* ---------- chip de paciente activo ---------- */
   var chip;
@@ -70,7 +72,7 @@
   }
   var FILL = {
     'bitacora-sesiones': ['#participantId'], 'esfuerzo-vocal': ['#participantId'], 'evaluacion-vocal': ['#idvPaciente', '#grbasPaciente', '#tmfPaciente'],
-    'anamnesis-vocal': ['#fNombre'], 'resonancia-formantes': ['#patient'], 'protocolo-evaluacion': ['#patient'], 'ruta-afirmativa': ['#patient'], 'mi-voz-meta': ['#patient'], 'canto-tecnologico': ['#singer']
+    'anamnesis-vocal': ['#fNombre'], 'resonancia-formantes': ['#patient'], 'protocolo-evaluacion': ['#patient'], 'ruta-afirmativa': ['#patient'], 'mi-voz-meta': ['#patient'], 'seguimiento-testosterona': ['#patient'], 'transferencia-vida-real': ['#patient'], 'canto-tecnologico': ['#singer']
   };
   function fill(force) {
     var n = P.get(), sels = FILL[here]; if (!n || !sels) return;

@@ -184,6 +184,8 @@
           <input type="number" id="targetMin" value="180" min="50" max="400" data-i18n-aria="targetMinAriaLabel" aria-label="Mínimo Hz">
           <input type="number" id="targetMax" value="220" min="50" max="400" data-i18n-aria="targetMaxAriaLabel" aria-label="Máximo Hz">
         </div>
+        <div class="minmax" style="margin-top:6px"><button type="button" class="btn" id="bandDown" data-i18n="bandDown">− 5 Hz</button><button type="button" class="btn" id="bandUp" data-i18n="bandUp">+ 5 Hz</button></div>
+        <p class="note" style="font-size:12.5px;margin:4px 0 0" data-i18n="bandNote">La banda es una guía editable, no una norma: súbela o bájala de a poco según la meta de la persona y su esfuerzo. Ante tensión o dolor, baja la exigencia y para.</p>
       </div>
       <div class="field">
         <label for="micSelect" data-i18n="micSelectLabel">Micrófono</label>
@@ -673,6 +675,8 @@
 </script>
 <script src="../assets/theme-switcher.js?v=2" defer></script>
 <script src="../assets/a11y-reader.js?v=2" defer></script>
-<script src="../assets/cv-core.js?v=3"></script>
+<script src="../assets/cv-core.js?v=4"></script>
+<script>(function(){function mv(d){['targetMin','targetMax'].forEach(function(id){var e=document.getElementById(id);e.value=Math.max(50,Math.min(400,(+e.value||0)+d));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})}
+document.getElementById('bandUp').onclick=function(){mv(5)};document.getElementById('bandDown').onclick=function(){mv(-5)}})();</script>
 </body>
 </html>

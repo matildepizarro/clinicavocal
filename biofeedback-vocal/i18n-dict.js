@@ -46,7 +46,8 @@ window.CV_I18N_DICT = {
     statPctTarget: '% en banda',
     statDuration: 'Duración',
     statResonance: 'Brillo / resonancia (aproximado)',
-    resonanceCaveat: 'Indicador orientativo de brillo tonal (centroide espectral simplificado). No es un análisis formántico clínico ni sustituye una medición de F1/F2; para eso usa la Plataforma de Análisis Acústico.',
+    bandDown: '− 5 Hz', bandUp: '+ 5 Hz', bandNote: 'La banda es una guía editable, no una norma: súbela o bájala de a poco según la meta de la persona y su esfuerzo. Ante tensión o dolor, baja la exigencia y para.',
+    resonanceCaveat: 'Mide el centroide espectral (dónde se concentra la energía), no la resonancia ni los formantes. Compara siempre la misma vocal con la propia línea base; no hay un valor «correcto». Para F1/F2 usa Resonancia en vivo.',
 
     micErrorDenied: 'Permiso de micrófono denegado. Revisa los permisos del sitio en tu navegador y recarga la página.',
     micErrorNotFound: 'No se encontró ningún micrófono disponible en este dispositivo.',
@@ -112,7 +113,8 @@ window.CV_I18N_DICT = {
     statPctTarget: '% na faixa',
     statDuration: 'Duração',
     statResonance: 'Brilho / ressonância (aproximado)',
-    resonanceCaveat: 'Indicador orientativo de brilho tonal (centroide espectral simplificado). Não é uma análise formântica clínica nem substitui uma medição de F1/F2; para isso use a Plataforma de Análise Acústica.',
+    bandDown: '− 5 Hz', bandUp: '+ 5 Hz', bandNote: 'A faixa é um guia editável, não uma norma: suba ou desça aos poucos conforme a meta da pessoa e o esforço. Com tensão ou dor, reduza a exigência e pare.',
+    resonanceCaveat: 'Mede o centroide espectral (onde se concentra a energia), não a ressonância nem os formantes. Compare sempre a mesma vogal com a própria linha de base; não há valor «certo». Para F1/F2 use Ressonância ao vivo.',
 
     micErrorDenied: 'Permissão de microfone negada. Verifique as permissões do site no seu navegador e recarregue a página.',
     micErrorNotFound: 'Nenhum microfone disponível foi encontrado neste dispositivo.',
@@ -178,7 +180,8 @@ window.CV_I18N_DICT = {
     statPctTarget: '% in band',
     statDuration: 'Duration',
     statResonance: 'Brightness / resonance (approximate)',
-    resonanceCaveat: 'An indicative tonal-brightness meter (simplified spectral centroid). It is not a clinical formant analysis and does not replace an F1/F2 measurement; use the Acoustic Analysis Platform for that.',
+    bandDown: '− 5 Hz', bandUp: '+ 5 Hz', bandNote: 'The band is an editable guide, not a norm: raise or lower it gradually according to the person’s goal and effort. With tension or pain, ease off and stop.',
+    resonanceCaveat: 'This measures the spectral centroid (where the energy sits), not resonance or formants. Always compare the same vowel against the person’s own baseline; there is no “correct” value. For F1/F2 use Live resonance.',
 
     micErrorDenied: 'Microphone permission denied. Check the site permissions in your browser and reload the page.',
     micErrorNotFound: 'No microphone was found on this device.',

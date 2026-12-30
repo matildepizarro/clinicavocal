@@ -28,7 +28,7 @@
 ¿Cuántas veces armaste una rutina de ejercicios vocales a mano, cronómetro en una
 ventana y planilla en otra? ¿Cuántas veces quisiste **medir** el rango vocal de tu
 paciente, su vibrato, su esfuerzo fonatorio o su afinación, y terminaste haciendo
-cálculos a ojo? **Consultorio Vocal** es una plataforma clínica completa —veintidós
+cálculos a ojo? **Consultorio Vocal** es una plataforma clínica completa —veinticuatro
 herramientas profesionales bajo un mismo portal— pensada por una fonoaudióloga,
 para fonoaudiólogos, para que tu tiempo de sesión sea para tu paciente y no para
 pelear con planillas.
@@ -41,7 +41,7 @@ en menos de cinco minutos con GitHub Pages.
 > en su propio consultorio, ahora disponible para toda la comunidad
 > fonoaudiológica hispanohablante, lusófona y anglófona.*
 
-### 🧰 Las 22 herramientas
+### 🧰 Las 24 herramientas
 
 | Herramienta | Qué resuelve en tu día a día clínico |
 |---|---|
@@ -60,6 +60,8 @@ en menos de cinco minutos con GitHub Pages.
 | 🎹 **Piano en vivo** | Piano virtual con acordes, escalas, metrónomo, grabación y exportación (MIDI/audio/JSON). «Sala en vivo»: los pacientes oyen lo que tocas en tiempo real desde el móvil con un enlace (WebRTC vía PeerJS; no se transmite voz ni datos clínicos). |
 | 🌈 **Resonancia en vivo** | Formantes F1–F3, tono, espectro LPC y espacio vocálico en tiempo real, con metas individuales sobre la línea base de cada paciente y captura de vocales. Acepta el audio de Meet/Zoom (🎧). |
 | ☁️ **Historial en la nube y /a/ de sesión** | /a/ al inicio y al final de cada sesión (presencial o Meet/Zoom) con análisis tipo Praat; pacientes, historial y audios cifrados en tu navegador y guardados en tu propio proyecto Supabase; sincroniza también las demás herramientas. Guía: `docs/NUBE_SUPABASE.md`. |
+| 📈 **Seguimiento con testosterona** | Línea base, registros mensuales e hitos (3–24 meses): F0 en lectura y habla espontánea medida con el micrófono, rango, síntomas y avisos para la profesional. |
+| 🪜 **Transferencia a la vida real** | Escalera propia de situaciones, esfuerzo y ansiedad sin puntaje de fallo, guiones de teléfono. |
 | 🧭 **Mi voz, mi meta** | La persona define su meta con sus palabras, compara su voz actual con la ideal en dos escalas separadas (feminidad y masculinidad) y registra situaciones, avance y plazos. |
 | 🎤 **Estudio de canto en vivo** | Laboratorio para cantantes con retroalimentación visual en tiempo real (afinación con patrones, eco de melodías, intervalos, ataque limpio, aguante, vibrato, messa di voce, brillo y pasaje) y 6 programas de sesión (calentamiento, técnica, SOVT, teleconsulta, juegos de oído y cierre); funciona con micrófono o con el audio de Meet/Zoom. |
 | 📝 **Banco de frases y textos** | Frases y textos por contexto y nivel, modo de práctica con cronómetro y palabras por minuto, favoritas y frases propias. |
@@ -141,6 +143,8 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
 ├── sesion-nube/                            ← Historial en la nube y /a/ de sesión (Supabase, cifrado)
+├── seguimiento-testosterona/               ← Seguimiento con testosterona
+├── transferencia-vida-real/                ← Transferencia a la vida real
 ├── mi-voz-meta/                            ← Mi voz, mi meta
 ├── canto-tecnologico/                      ← Estudio de canto en vivo
 ├── banco-frases/                           ← Banco de frases y textos
@@ -215,7 +219,7 @@ Quantas vezes você montou uma rotina de exercícios vocais na mão, cronômetro
 em uma janela e planilha em outra? Quantas vezes quis **medir** a extensão
 vocal do seu paciente, o vibrato, o esforço fonatório ou a afinação, e acabou
 fazendo cálculos no olho? **Consultorio Vocal** é uma plataforma clínica
-completa — vinte e duas ferramentas profissionais em um único portal — pensada por
+completa — vinte e quatro ferramentas profissionais em um único portal — pensada por
 uma fonoaudióloga, para fonoaudiólogos, para que seu tempo de sessão seja
 para o seu paciente, e não para brigar com planilhas.
 
@@ -227,7 +231,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 > usa no próprio consultório, agora disponível para toda a comunidade
 > fonoaudiológica de língua portuguesa, espanhola e inglesa.*
 
-### 🧰 As 22 ferramentas
+### 🧰 As 24 ferramentas
 
 | Ferramenta | O que resolve no seu dia a dia clínico |
 |---|---|
@@ -246,6 +250,8 @@ na internet em menos de cinco minutos com o GitHub Pages.
 | 🎹 **Piano ao vivo** | Piano virtual com acordes, escalas, metrônomo, gravação e exportação (MIDI/áudio/JSON). «Sala ao vivo»: os pacientes ouvem o que você toca em tempo real pelo celular com um link (WebRTC via PeerJS; sem voz nem dados clínicos). |
 | 🌈 **Ressonância ao vivo** | Formantes F1–F3, tom, espectro LPC e espaço vocálico em tempo real, com metas individuais sobre a linha de base de cada paciente. Aceita áudio do Meet/Zoom (🎧). |
 | ☁️ **Histórico na nuvem e /a/ da sessão** | /a/ no início e no fim de cada sessão (presencial ou Meet/Zoom) com análise tipo Praat; pacientes, histórico e áudios cifrados no navegador e guardados no seu próprio projeto Supabase. Guia: `docs/NUBE_SUPABASE.md`. |
+| 📈 **Acompanhamento com testosterona** | Linha de base, registros mensais e marcos (3–24 meses): F0 em leitura e fala espontânea, faixa, sintomas e avisos para a profissional. |
+| 🪜 **Transferência para a vida real** | Escada própria de situações, esforço e ansiedade sem nota de falha, roteiros de telefone. |
 | 🧭 **Minha voz, minha meta** | A pessoa define sua meta com suas palavras, compara a voz atual com a ideal em duas escalas separadas e registra situações, avanço e prazos. |
 | 🎤 **Estúdio de canto ao vivo** | Laboratório para cantores com retorno visual em tempo real (afinação com padrões, vibrato, messa di voce, brilho e passagem) e 5 programas de sessão; funciona com microfone ou com o áudio do Meet/Zoom. |
 | 📝 **Banco de frases e textos** | Frases e textos por contexto e nível, modo de prática com cronômetro e palavras por minuto, favoritas e frases próprias. |
@@ -324,6 +330,8 @@ HTML, CSS e JavaScript estático, funciona em qualquer hospedagem estática
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
 ├── sesion-nube/                            ← Historial en la nube y /a/ de sesión (Supabase, cifrado)
+├── seguimiento-testosterona/               ← Seguimiento con testosterona
+├── transferencia-vida-real/                ← Transferencia a la vida real
 ├── mi-voz-meta/                            ← Mi voz, mi meta
 ├── canto-tecnologico/                      ← Estudio de canto en vivo
 ├── banco-frases/                           ← Banco de frases y textos
@@ -392,7 +400,7 @@ How many times have you built a vocal-exercise routine by hand, a stopwatch in
 one window and a spreadsheet in another? How many times did you want to
 **measure** a patient's vocal range, their vibrato, their phonatory effort or
 their pitch accuracy, and ended up eyeballing it? **Consultorio Vocal** is a
-complete clinical platform — twenty-two professional tools under one portal —
+complete clinical platform — twenty-four professional tools under one portal —
 designed by a speech-language pathologist, for speech-language pathologists,
 so your session time goes to your patient instead of fighting spreadsheets.
 
@@ -405,7 +413,7 @@ the web in under five minutes with GitHub Pages.
 > speech-language-pathology community — Spanish-, Portuguese- and
 > English-speaking alike.*
 
-### 🧰 The 22 tools
+### 🧰 The 24 tools
 
 | Tool | What it solves in your clinical day-to-day |
 |---|---|
@@ -424,6 +432,8 @@ the web in under five minutes with GitHub Pages.
 | 🎹 **Live Piano** | Virtual piano with chords, scales, metronome, recording and export (MIDI/audio/JSON). "Live room": patients hear what you play in real time on their phone via a link (WebRTC through PeerJS; no voice or clinical data is sent). |
 | 🌈 **Live Resonance** | Formants F1–F3, pitch, LPC spectrum and vowel space in real time, with individual goals over each patient’s baseline. Accepts Meet/Zoom audio (🎧). |
 | ☁️ **Cloud history and session /a/** | /a/ at the start and end of each session (in person or Meet/Zoom) with Praat-style analysis; patients, history and audio encrypted in the browser and stored in your own Supabase project. Guide: `docs/NUBE_SUPABASE.md`. |
+| 📈 **Testosterone follow-up** | Baseline, monthly entries and milestones (3–24 months): F0 in reading and spontaneous speech measured with the mic, range, symptoms and clinician prompts. |
+| 🪜 **Real-life transfer** | Own ladder of situations, effort and anxiety with no failure score, phone scripts. |
 | 🧭 **My voice, my goal** | The person defines their goal in their own words, compares current and ideal voice on two separate scales and tracks situations, progress and timelines. |
 | 🎤 **Live singing studio** | A lab for singers with real-time visual feedback (pitch patterns, vibrato, messa di voce, ring and passaggio) and 5 session programs; works with the microphone or Meet/Zoom audio. |
 | 📝 **Phrase and text bank** | Phrases and texts by context and level, practice mode with timer and words per minute, favorites and custom phrases. |
@@ -504,6 +514,8 @@ directly in a browser.
 ├── piano-en-vivo/                          ← Piano en vivo (index.html + sala.html)
 ├── resonancia-formantes/                   ← Resonancia en vivo (formantes F1–F3)
 ├── sesion-nube/                            ← Historial en la nube y /a/ de sesión (Supabase, cifrado)
+├── seguimiento-testosterona/               ← Seguimiento con testosterona
+├── transferencia-vida-real/                ← Transferencia a la vida real
 ├── mi-voz-meta/                            ← Mi voz, mi meta
 ├── canto-tecnologico/                      ← Estudio de canto en vivo
 ├── banco-frases/                           ← Banco de frases y textos
