@@ -24,6 +24,8 @@
 <script src="../assets/formant-engine.js?v=1"></script>
 <script src="../assets/voice-analysis.js?v=1"></script>
 <script src="../assets/cloud.js?v=1"></script>
+<script src="../assets/cv-norms.js?v=1"></script>
+<script src="../assets/cv-report.js?v=1"></script>
 <style>
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
   .tabs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:999px;font:600 14px inherit;font-family:inherit;cursor:pointer}
@@ -37,6 +39,11 @@
   .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s}
   .rd{font:600 34px "IBM Plex Mono",monospace;color:var(--accent)}
   .rec canvas{width:100%;height:190px;border-radius:10px;background:#fff;margin-top:8px}
+  .lect{margin-top:10px}.lect .lt{font-weight:700;font-size:.82rem;margin-bottom:4px}
+  table.nq{width:100%;border-collapse:collapse;font-size:.8rem}table.nq td{padding:6px 5px;border-top:1px solid rgba(128,128,128,.2);vertical-align:top}
+  .nqref,.nqm{opacity:.72;font-size:.74rem}.nqv{font-weight:800;white-space:nowrap}.nqb{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:700}
+  #lectDia ul{margin:6px 0 10px 18px}
+  @media print{.tabs,.btn,#refSel{display:none!important}}
   .mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:8px}
   .mt div{background:var(--card-2);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--muted)}
   .mt b{display:block;font:600 16px "IBM Plex Mono",monospace;color:var(--ink)}
@@ -85,6 +92,9 @@
       <div class="f" style="flex:2 1 200px"><label class="l" for="npNote" data-i18n="lblNote">Notas</label><input id="npNote" type="text" autocomplete="off"></div>
       <div class="f" style="flex:0 0 auto"><button class="btn" id="btnSavePat" data-i18n="btnSavePat">Guardar paciente</button></div>
     </div>
+    <div class="row" style="margin-top:10px"><div class="f"><label class="l" for="refSel">Referencia para interpretar</label><select id="refSel"><option value="grave">Voz habitualmente grave (adulta, ref. masculina)</option><option value="aguda">Voz habitualmente aguda (adulta, ref. femenina)</option><option value="custom">Mi banda meta de F0</option><option value="none">Sin referencia de F0</option></select></div>
+      <div class="f" id="refCust" hidden><label class="l" for="refLo">F0 meta (Hz)</label><div class="row"><input id="refLo" type="number" min="60" max="600" placeholder="180" style="width:80px"><input id="refHi" type="number" min="60" max="600" placeholder="220" style="width:80px"></div></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn ghost" id="btnPdfSes">📄 PDF de la sesión</button></div></div>
     <div class="note" id="srcNote"></div>
     <div id="micHost"></div>
   </div>
@@ -95,16 +105,17 @@
       <div class="note" data-i18n="recGuide">Respira, di una /a/ larga y pareja, a tu volumen y tono cómodos, unos 4 a 6 segundos.</div>
       <div class="row"><button class="btn big" data-rec="inicio" data-i18n="btnRec">🎙️ Grabar /a/</button><button class="btn ghost" data-stop="inicio" hidden data-i18n="btnStop">⏹ Terminar</button><button class="btn ghost" data-play="inicio" hidden>▶</button></div>
       <div class="meter"><i></i></div><div class="rd">—</div>
-      <canvas hidden></canvas><div class="mt"></div><div class="hint"></div><div class="st"></div>
+      <canvas hidden></canvas><div class="mt"></div><div class="hint"></div><div class="lect"></div><div class="st"></div>
     </div>
     <div class="rec" id="rec-fin">
       <h3 data-i18n="recEnd">⏹ /a/ del FINAL</h3>
       <div class="note" data-i18n="recGuide2">Igual que al inicio, para poder comparar. Hazla al terminar la sesión.</div>
       <div class="row"><button class="btn big" data-rec="fin" data-i18n="btnRec">🎙️ Grabar /a/</button><button class="btn ghost" data-stop="fin" hidden data-i18n="btnStop">⏹ Terminar</button><button class="btn ghost" data-play="fin" hidden>▶</button></div>
       <div class="meter"><i></i></div><div class="rd">—</div>
-      <canvas hidden></canvas><div class="mt"></div><div class="hint"></div><div class="st"></div>
+      <canvas hidden></canvas><div class="mt"></div><div class="hint"></div><div class="lect"></div><div class="st"></div>
     </div>
   </div>
+  <div class="card" id="lectDia" hidden><h2>🧭 Lectura rápida de hoy</h2><div id="lectTxt"></div><div class="scroll-x" id="lectCmp"></div></div>
   <div class="note" style="margin-top:12px" data-i18n="approxNote">Jitter, shimmer y HNR son estimaciones propias para comparar a una misma persona entre sesiones; no son equivalentes a los de Praat ni reemplazan un análisis clínico. Usa siempre el mismo micrófono y la misma distancia.</div>
 </section>
 
@@ -114,7 +125,7 @@
     <div class="row">
       <div class="f" style="flex:2 1 220px"><label class="l" for="hpat" data-i18n="lblPat">Paciente</label><select id="hpat"></select></div>
       <div class="f"><label class="l" for="hmet" data-i18n="lblMetric">Medida</label><select id="hmet"></select></div>
-      <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnCsv" data-i18n="btnCsv">⬇ CSV</button> <button class="btn ghost sm" id="btnPrint" data-i18n="btnPrint">🖨️ Imprimir</button></div>
+      <div class="f" style="flex:0 0 auto"><button class="btn ghost sm" id="btnCsv" data-i18n="btnCsv">⬇ CSV</button> <button class="btn ghost sm" id="btnPrint" data-i18n="btnPrint">📄 PDF</button></div>
     </div>
     <canvas id="hchart" style="width:100%;height:230px;margin-top:10px"></canvas>
     <div class="note" id="hlegend"></div>
@@ -335,6 +346,16 @@
   }
   var HINT={clip:'hClip',short:'hShort',novoice:'hNoVoice',unstable:'hUnstable',quiet:'hQuiet'};
   var HINTES={clip:'Se saturó: baja la ganancia o aléjate del micrófono.',short:'Tramo estable corto: sostén la /a/ más tiempo.',novoice:'No se detectó voz estable.',unstable:'El tono varió mucho: intenta una /a/ más pareja.',quiet:'Volumen bajo: acércate o sube la ganancia.'};
+  var LAST={inicio:null,fin:null};
+  function refOpt(){var v=$('#refSel').value;return{ref:v,lo:$('#refLo').value,hi:$('#refHi').value}}
+  function renderLect(m,res){var box=$('#rec-'+m),L=$('.lect',box);if(!L||!window.CVNorms)return;L.innerHTML=res?'<div class="lt">Lectura rápida (referencia orientativa tipo Praat)</div>'+CVNorms.html(CVNorms.read(res,refOpt())):''}
+  function renderDia(){var a=LAST.inicio,b=LAST.fin,card=$('#lectDia');if(!window.CVNorms||!(a||b)){if(card)card.hidden=true;return}card.hidden=false;
+    $('#lectTxt').innerHTML='<ul>'+CVNorms.summary(a,b,refOpt()).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>';
+    var c=a&&b?CVNorms.compare(a,b,refOpt()):null;$('#lectCmp').innerHTML=c&&c.rows.length?'<table class="h"><thead><tr><th>Medida</th><th>Inicio</th><th>Final</th><th>Cambio</th><th>Qué significa</th></tr></thead><tbody>'+c.rows.map(function(r){var col=CVNorms.COLORS[r.tone]||'#888';return '<tr><td><b>'+r.label+'</b></td><td>'+r.a.toFixed(r.dec)+'</td><td>'+r.b.toFixed(r.dec)+'</td><td style="color:'+col+';font-weight:700">'+(r.d>0?'+':'')+r.d.toFixed(r.dec)+' '+r.unit+'</td><td>'+r.text+'</td></tr>'}).join('')+'</tbody></table>':''}
+  function rerender(){['inicio','fin'].forEach(function(m){renderLect(m,LAST[m])});renderDia()}
+  try{var _r=JSON.parse(localStorage.getItem('cv-norm-ref')||'{}');if(_r.ref)$('#refSel').value=_r.ref;$('#refLo').value=_r.lo||'';$('#refHi').value=_r.hi||''}catch(e){}
+  $('#refCust').hidden=$('#refSel').value!=='custom';
+  ['refSel','refLo','refHi'].forEach(function(i){$('#'+i).onchange=function(){$('#refCust').hidden=$('#refSel').value!=='custom';try{localStorage.setItem('cv-norm-ref',JSON.stringify(refOpt()))}catch(e){}rerender()}});
   function fmt(v,d){return isFinite(v)?(+v).toFixed(d==null?1:d):'—'}
   function showRes(moment,x,fs,res,savedState){
     var box=$('#rec-'+moment),cv=$('canvas',box);cv.hidden=false;V.draw(cv,x,fs,res);
@@ -344,6 +365,7 @@
     $('.hint',box).textContent=(res.flags||[]).map(function(f){return tt(HINT[f],HINTES[f])}).join(' ');
     $('[data-play]',box).hidden=false;
     box.classList.toggle('saved',!!savedState);
+    LAST[moment]=res;renderLect(moment,res);renderDia();
   }
   function stState(moment,txt,cls){var e=$('.st',$('#rec-'+moment));e.textContent=txt;e.className='st '+(cls||'')}
   function finishRec(moment,x,fs){
@@ -377,7 +399,7 @@
   }
   function showRecs(){
     ['inicio','fin'].forEach(function(m){
-      var box=$('#rec-'+m);box.classList.remove('saved');$('canvas',box).hidden=true;$('.mt',box).innerHTML='';$('.hint',box).textContent='';$('.st',box).textContent='';$('.rd',box).textContent='—';$('[data-play]',box).hidden=true;players[m]=null;
+      var box=$('#rec-'+m);box.classList.remove('saved');$('canvas',box).hidden=true;$('.mt',box).innerHTML='';$('.hint',box).textContent='';$('.st',box).textContent='';$('.rd',box).textContent='—';$('[data-play]',box).hidden=true;players[m]=null;LAST[m]=null;renderLect(m,null);
       if(!CUR.sid)return;var id='r_'+CUR.sid+'_'+m,r=cache.filter(function(x){return x.id===id&&!x.deleted})[0];if(!r)return;
       getWav(id).then(function(w){var res=V.analyze(w.x,w.fs);players[m]={x:w.x,fs:w.fs};showRes(m,w.x,w.fs,res,true);stState(m,r.dirty?('💾 '+tt('savedLocal','Guardado en este equipo')):('☁️ '+tt('savedCloud','Guardado en la nube (cifrado)')),r.dirty?'warn':'ok')}).catch(function(e){$('.st',box).textContent=e.message})
     });
@@ -416,13 +438,37 @@
     ['inicio','fin'].forEach(function(m){
       var rr=r[m],box=document.createElement('div');box.className='rec';box.innerHTML='<h3>'+(m==='inicio'?tt('recStartS','Inicio'):tt('recEndS','Final'))+'</h3>'+(rr?'<canvas style="display:block"></canvas><div class="mt"></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-p>▶</button><button class="btn ghost sm" data-d>🗑</button></div><div class="st"></div>':'<div class="note">—</div>');$('#dRecs').appendChild(box);
       if(!rr)return;
-      getWav(rr.id).then(function(w){var res=V.analyze(w.x,w.fs);V.draw($('canvas',box),w.x,w.fs,res);var mm=rr.doc.metrics||{};$('.mt',box).innerHTML=[['F0',mm.f0Median,0],['F2',mm.f2,0],['CPP',mm.cpp,1],['HNR',mm.hnr,1],['Jitter',mm.jitter,2],['Shimmer',mm.shimmer,2]].map(function(q){return '<div>'+q[0]+'<b>'+(q[1]==null?'—':(+q[1]).toFixed(q[2]))+'</b></div>'}).join('');$('[data-p]',box).onclick=function(){playBuf(w.x,w.fs)}}).catch(function(e){$('.st',box).textContent=e.message});
+      getWav(rr.id).then(function(w){var res=V.analyze(w.x,w.fs);V.draw($('canvas',box),w.x,w.fs,res);var mm=rr.doc.metrics||{};$('.mt',box).innerHTML=[['F0',mm.f0Median,0],['F2',mm.f2,0],['CPP',mm.cpp,1],['HNR',mm.hnr,1],['Jitter',mm.jitter,2],['Shimmer',mm.shimmer,2]].map(function(q){return '<div>'+q[0]+'<b>'+(q[1]==null?'—':(+q[1]).toFixed(q[2]))+'</b></div>'}).join('');var L=document.createElement('div');L.className='lect';L.innerHTML=window.CVNorms?'<div class="lt">Lectura rápida</div>'+CVNorms.html(CVNorms.read(mm,refOpt())):'';box.insertBefore(L,$('.st',box));$('[data-p]',box).onclick=function(){playBuf(w.x,w.fs)}}).catch(function(e){$('.st',box).textContent=e.message});
       $('[data-d]',box).onclick=function(){if(confirm(tt('delRec','¿Eliminar esta grabación?')))delRow(rr.id).then(function(){renderHist();showDetail(sid)})};
     });
     d.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   $('#hpat').onchange=function(){CUR.pid=$('#hpat').value;$('#hdetail').hidden=true;renderHist()};$('#hmet').onchange=renderHist;
-  $('#btnPrint').onclick=function(){window.print()};
+  function patOf(pid){return cache.filter(function(x){return x.id===pid})[0]}
+  function mrows(r){return r.map(function(x){return x.status==='ok'?{t:x.label,bold:true}:{t:x.label,bold:true}})}
+  function addRead(R,m,title){var rows=CVNorms.read(m,refOpt());if(!rows.length)return;R.h(title);
+    R.table(['Parámetro','Valor','Referencia','Lectura'],rows.map(function(r){var c={ok:[16,140,100],warn:[217,140,20],alert:[200,50,60],info:[79,70,229]}[r.status];var dec=r.unit==='%'?2:r.unit==='dB'?1:r.key==='f0Sd'?1:0;return [{t:r.label,bold:true},{t:(+r.value).toFixed(dec)+' '+r.unit,color:c,bold:true},r.ref,r.meaning]}),{widths:[30,20,38,72],size:8.2})}
+  function pdfSession(){
+    var pid=$('#pat').value,p=patOf(pid);if(!pid||!(LAST.inicio||LAST.fin)){alert('Graba al menos una /a/ de esta sesión para generar el informe.');return}
+    var sess=cache.filter(function(x){return x.id===CUR.sid})[0],d=sess&&sess.doc||{};
+    CVReport.create({title:'Informe de voz sostenida /a/',subtitle:'Inicio y final de la sesión '+(d.n||''),tool:'Historial en la nube',patient:p?patLabel(p):'',date:d.date||Date.now(),meta:[['Modalidad',$('#mode').value],['Referencia',$('#refSel').selectedOptions[0].textContent]]}).then(function(R){
+      R.h('Lectura rápida del día');R.callout(CVNorms.summary(LAST.inicio,LAST.fin,refOpt()).join(' '),'info','Interpretación');
+      if(LAST.inicio)addRead(R,LAST.inicio,'/a/ del inicio');if(LAST.fin)addRead(R,LAST.fin,'/a/ del final');
+      if(LAST.inicio&&LAST.fin){var c=CVNorms.compare(LAST.inicio,LAST.fin,refOpt());if(c.rows.length){R.h('Cambio inicio -> final');R.table(['Medida','Inicio','Final','Cambio','Qué significa'],c.rows.map(function(r){var col={ok:[16,140,100],warn:[217,140,20],info:[79,70,229]}[r.tone];return [{t:r.label,bold:true},r.a.toFixed(r.dec),r.b.toFixed(r.dec),{t:(r.d>0?'+':'')+r.d.toFixed(r.dec)+' '+r.unit,color:col,bold:true},r.text]}),{widths:[22,18,18,26,76],size:8.2})}}
+      R.note('Jitter, shimmer, HNR y CPP son estimaciones propias para comparar a una misma persona; no equivalen exactamente a Praat. Umbrales: jitter local 1,04 %, shimmer local 3,81 %, HNR 20 dB (manual de Praat).');R.disclaimer();
+      R.save(CVReport.file('Voz_a_sesion'+(d.n||''),p&&p.doc&&(p.doc.code||p.doc.name)))}).catch(function(e){alert(e.message)})}
+  function pdfHist(){
+    var pid=$('#hpat').value,p=patOf(pid),ss=pid?sessionsOf(pid):[];if(!ss.length){alert('No hay sesiones para este paciente.');return}
+    var rows=ss.map(function(s){var r=recsOf(s.id);return {s:s,i:r.inicio,f:r.fin}});
+    CVReport.create({title:'Evolución de la voz sostenida /a/',subtitle:ss.length+' sesión(es) con grabación inicial y final',tool:'Historial en la nube',patient:p?patLabel(p):'',date:Date.now(),meta:[['Referencia',$('#refSel').selectedOptions[0].textContent]]}).then(function(R){
+      var last=rows.filter(function(r){return r.i||r.f}).pop();
+      if(last){R.h('Lectura de la última sesión (N.º '+last.s.doc.n+')');R.callout(CVNorms.summary(last.i&&last.i.doc.metrics,last.f&&last.f.doc.metrics,refOpt()).join(' '),'info','Interpretación')}
+      [['f0Median','F0 (Hz)',0],['hnr','HNR (dB)',1],['jitter','Jitter (%)',2],['shimmer','Shimmer (%)',2],['cpp','CPP (dB)',1]].forEach(function(mi){
+        var A=[],B=[];rows.forEach(function(r,i){var a=r.i&&r.i.doc.metrics&&r.i.doc.metrics[mi[0]],b=r.f&&r.f.doc.metrics&&r.f.doc.metrics[mi[0]];if(a!=null)A.push([r.s.doc.n,a]);if(b!=null)B.push([r.s.doc.n,b])});
+        if(!A.length&&!B.length)return;R.h(mi[1]);R.chart({series:[{name:'Inicio',pts:A},{name:'Final',pts:B}],xlabel:'Sesión N.º',h:46})});
+      R.h('Tabla de sesiones');R.table(['N.º','Fecha','Modalidad','F0 ini','F0 fin','HNR ini','HNR fin','Jitter ini','Jitter fin'],rows.map(function(r){var g=function(x,k,d){var v=x&&x.doc.metrics&&x.doc.metrics[k];return v==null?'-':(+v).toFixed(d)};return [String(r.s.doc.n),r.s.doc.date||'',r.s.doc.mode||'',g(r.i,'f0Median',0),g(r.f,'f0Median',0),g(r.i,'hnr',1),g(r.f,'hnr',1),g(r.i,'jitter',2),g(r.f,'jitter',2)]}),{widths:[8,22,20,16,16,16,16,18,18],size:8});
+      R.disclaimer();R.save(CVReport.file('Evolucion_voz_a',p&&p.doc&&(p.doc.code||p.doc.name)))}).catch(function(e){alert(e.message)})}
+  $('#btnPrint').onclick=pdfHist;$('#btnPdfSes').onclick=pdfSession;
   $('#btnCsv').onclick=function(){var pid=$('#hpat').value,p=cache.filter(function(x){return x.id===pid})[0],lines=[['paciente','sesion','fecha','modalidad','momento'].concat(METS.map(function(m){return m[0]})).join(';')];
     sessionsOf(pid).forEach(function(s){var r=recsOf(s.id);['inicio','fin'].forEach(function(m){if(!r[m])return;var mm=r[m].doc.metrics||{};lines.push([p?patLabel(p).replace(/;/g,','):'',s.doc.n,s.doc.date,s.doc.mode,m].concat(METS.map(function(q){return mm[q[0]]==null?'':String(mm[q[0]]).replace('.',',')})).join(';'))})});
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='historial-voz.csv';a.click()};
