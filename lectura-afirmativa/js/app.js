@@ -6,7 +6,7 @@ const NN=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯
 const nm=m=>NN[m%12]+(Math.floor(m/12)-1),fq=m=>440*2**((m-69)/12);
 let ctx,stream,an,buf,raf,words=[],cw=0,cs=0,rec,sess=0,heard=0,vFr=0,vWord=-1,hold,cal=null,hist=[],lastV=0,gate=.012,gN,flat=[],wst=[],g=0,armed=true,trace=[],wordT=[],t0=0,bad=0,test=null,tests=[],P={dip:.62,rise:1.3,gap:110,sil:350},det;
 const DISP=()=>{try{return !!(window.CVAudioSource&&CVAudioSource.mode&&CVAudioSource.mode()==='display')}catch(e){return false}};
-let lastAdv=0,sylMs=230,lastP=-1,stab=0;
+let lastOn=0,lastAdv=0,sylMs=230,lastP=-1,stab=0;
 const AC=()=>{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state=='suspended')ctx.resume();return ctx};
 // ---- silabeo
 const V='aeiouáéíóúü',INS=['pl','pr','bl','br','fl','fr','cl','cr','gl','gr','tr','dr','ch','ll','rr','kr','kl'];
@@ -47,14 +47,17 @@ async function openMic(){stop(1);const id=$('#dev').value,au={echoCancellation:f
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador no permite usar el micrófono aquí. Abre la página con https:// en Chrome, Edge, Firefox o Safari.');return false}
  const get=a=>navigator.mediaDevices.getUserMedia({audio:a});
  try{try{stream=await get(id&&id!='def'?{...au,deviceId:{exact:id}}:au)}catch(e){if(e.name=='OverconstrainedError'||e.name=='NotFoundError')stream=await get(au);else throw e}}catch(e){console.warn(e);msg(micErr(e));return false}
- AC();const src=ctx.createMediaStreamSource(stream);gN=ctx.createGain();gN.gain.value=+$('#gain').value;an=ctx.createAnalyser();an.fftSize=2048;src.connect(gN);gN.connect(an);buf=new Float32Array(2048);const hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;lp.type='lowpass';lp.frequency.value=4000;an2=ctx.createAnalyser();an2.fftSize=2048;b2=new Float32Array(2048);gN.connect(hp);hp.connect(lp);lp.connect(an2);cancelAnimationFrame(raf);loop();if(S.adv||DISP())advStart();await devs();return true}
+ AC();const src=ctx.createMediaStreamSource(stream);gN=ctx.createGain();gN.gain.value=+$('#gain').value;an=ctx.createAnalyser();an.fftSize=2048;src.connect(gN);gN.connect(an);buf=new Float32Array(2048);const hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;lp.type='lowpass';lp.frequency.value=4000;an2=ctx.createAnalyser();an2.fftSize=2048;b2=new Float32Array(2048);gN.connect(hp);hp.connect(lp);lp.connect(an2);drive();if(S.adv||DISP())advStart();await devs();return true}
 async function devs(){const cur=$('#dev').value,l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput'),s=$('#dev');s.innerHTML='';{const o0=el('option','','Predeterminado');o0.value='';s.append(o0)}l.forEach((d,i)=>{const o=el('option','',d.label||'Micrófono '+(i+1));o.value=d.deviceId;s.append(o)});if(cur&&l.some(d=>d.deviceId==cur))s.value=cur}
-function detect(b,sr,th=.15){const n=b.length,mx=Math.min(Math.floor(sr/75),n>>1),mn=Math.floor(sr/450),d=new Float32Array(mx+2);
+function detect(b0,sr0,th=.15){let b=b0,sr=sr0;if(sr>26000){const k=Math.round(sr/24000),m=Math.min(1024,Math.floor(b0.length/k)),o=new Float32Array(m),off=b0.length-m*k;for(let i=0;i<m;i++){let a=0;for(let j=0;j<k;j++)a+=b0[off+i*k+j];o[i]=a/k}b=o;sr=sr0/k}const n=b.length,mx=Math.min(Math.floor(sr/75),n>>1),mn=Math.floor(sr/450),d=new Float32Array(mx+2);
  for(let t=1;t<=mx;t++){let s=0;for(let i=0;i<n-mx;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
  let run=0;for(let t=1;t<=mx;t++){run+=d[t];d[t]=d[t]*t/(run||1)}
  for(let t=mn;t<mx;t++)if(d[t]<th){while(t+1<mx&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t+1],sh=(a-c)/(2*(a-2*d[t]+c))||0;return sr/(t+sh)}return-1}
 function setGate(){gate=gU=Math.max(.0015,S.floor*(1+(11-S.sens)*.5));$('#gt').style.left=Math.min(1,gate/.15)*100+'%'}
-function loop(){raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);an2.getFloatTimeDomainData(b2);let s=0;for(const v of b2)s+=v*v;const rms=Math.sqrt(s/b2.length),now=performance.now();
+let tkW=null,tkBusy=false;
+function drive(){undrive();try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),'+(DISP()?40:25)+')'],{type:'text/javascript'}));tkW=new Worker(u);tkW.onmessage=()=>{if(tkBusy)return;tkBusy=true;try{loop()}catch(e){console.warn(e)}tkBusy=false}}catch(e){const f=()=>{raf=requestAnimationFrame(f);loop()};f()}}
+function undrive(){cancelAnimationFrame(raf);if(tkW){tkW.terminate();tkW=null}}
+function loop(){if(!an)return;an.getFloatTimeDomainData(buf);an2.getFloatTimeDomainData(b2);let s=0;for(const v of b2)s+=v*v;const rms=Math.sqrt(s/b2.length),now=performance.now();
  $('#lv').style.width=Math.min(1,rms/.15)*100+'%';let f=-1;const A0=!!(window.Adv&&Adv.on);if(A0)for(const p of Adv.drain().f){p.tn=now;curP=p;if(S.run&&fr.length){const tr=p.t-t0;while(fp<fr.length-1&&fr[fp+1][0]<=tr)fp++;if(fr[fp]&&fr[fp][0]<=tr+20)fr[fp][2]=(p.c>=.5&&p.f>=60&&p.f<=450)?p.f:0}}
  const adv=A0&&!(rms>gate*3&&(!curP||now-curP.tn>2500));
  if(cal&&cal.ph=='n')cal.n.push(rms);
@@ -69,7 +72,8 @@ function loop(){raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);a
   if(S.run&&cw<words.length){words[cw].d[cs].push(m);paint(cw,cs);trace.push([now-t0,st])}}
  else if(now-lastV>350){hist=[];$('#needle').style.opacity=.25;$('#nn').textContent='—';$('#nf').textContent='Sin voz detectada';$('#ns').textContent='—';$('#ns').style.color=''}
  // sílabas por energía
- if(S.run&&cw<words.length){fr.push([now-t0,feat,adv?0:(f>0?med(hist):0),adv?1:0]);if(det.push(now,feat,gate)){if(armed)armed=false;else if(g<flat.length-1&&(!S.strict||flat[g+1][0]==flat[g][0]))goG(g+1)}
+ if(S.run&&cw<words.length){fr.push([now-t0,feat,adv?0:(f>0?med(hist):0),adv?1:0]);if(det.push(now,feat,gate)){lastOn=now;if(armed)armed=false;else if(g<flat.length-1&&(!S.strict||flat[g+1][0]==flat[g][0]))goG(g+1)}
+  else if(DISP()&&!S.strict&&!armed&&rms>gate*1.5&&now-lastV<120&&now-lastOn>sylMs*1.7&&g<flat.length-1&&flat[g+1][0]==flat[g][0]&&now-lastAdv>sylMs*1.2){lastOn=now;goG(g+1)}
   
   
   if(S.run&&g<flat.length){const cu=flat[g],cwi=cu[0],W=words[cwi],sil=now-lastV;if(vWord!==cwi){vWord=cwi;vFr=0}if(rms>gate)vFr++;
@@ -88,8 +92,8 @@ function startSROld(){const SR=window.SpeechRecognition||window.webkitSpeechReco
  rec=new SR();rec.lang='es-CL';rec.continuous=true;rec.interimResults=true;sess=cw;
  rec.onresult=e=>{const hw=[];for(let i=0;i<e.results.length;i++)hw.push(...e.results[i][0].transcript.trim().split(/\s+/));let p=sess;for(const h of hw){const hn=norm(h);if(!hn)continue;for(let k=p;k<Math.min(p+3,words.length);k++)if(sim(hn,words[k].n)){p=k+1;break}}if(p>cw)advance(p)};
  rec.onend=()=>{if(S.run){sess=cw;try{rec.start()}catch{}}};rec.onerror=e=>{if(e.error=='not-allowed')msg('Permiso de reconocimiento de voz denegado.');else if(S.local&&(e.error=='language-not-supported'||e.error=='service-not-allowed')){S.local=false;$('#loc').checked=false;try{rec.processLocally=false}catch{}msg('El reconocimiento en el dispositivo no está disponible; uso el del navegador.')}else if(e.error=='phrases-not-supported'){try{rec.phrases=[]}catch{}}else if(e.error=='network')msg('El reconocimiento del navegador necesita internet. Prueba Whisper local.')};try{rec.start()}catch{}}
-async function start(){if(!stream&&!(await openMic()))return;if(cw>=words.length)load();S.run=true;heard=cw;vFr=0;vWord=-1;det.reset();armed=true;$('#go').textContent='■ Detener';$('#go').classList.add('rec');msg('Escuchando… lee a tu ritmo.');startSR()}
-function stop(keep){window.Whisper&&Whisper.stop();if(S.run){S.run=false;try{rec&&rec.abort()}catch{}}$('#go').textContent='▶ Comenzar a leer';$('#go').classList.remove('rec');if(!keep){}else{window.Adv&&Adv.stop();cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function start(){if(!stream&&!(await openMic()))return;if(cw>=words.length)load();S.run=true;heard=cw;vFr=0;vWord=-1;det.p=DISP()?{...P,dip:Math.max(P.dip,.78),rise:Math.min(P.rise,1.18),gap:90,sil:420}:P;lastOn=performance.now();det.reset();armed=true;$('#go').textContent='■ Detener';$('#go').classList.add('rec');msg('Escuchando… lee a tu ritmo.');startSR()}
+function stop(keep){window.Whisper&&Whisper.stop();if(S.run){S.run=false;try{rec&&rec.abort()}catch{}}$('#go').textContent='▶ Comenzar a leer';$('#go').classList.remove('rec');if(!keep){}else{window.Adv&&Adv.stop();undrive();stream&&stream.getTracks().forEach(t=>t.stop());stream=null}}
 function finish(){S.run=false;window.Whisper&&Whisper.stop();align();try{rec.abort()}catch{}$('#go').textContent='▶ Comenzar a leer';$('#go').classList.remove('rec');msg('¡Terminaste! Mira tu resumen.');drawCv();
  let tot=0,ok=0,lo=[],hi=[];words.forEach(w=>w.sy.forEach((s,i)=>{const c=cls(w.d[i]);if(!c)return;tot++;if(c=='ok')ok++;else(c=='lo'?lo:hi).push(s)}));
  const b=$('#sumb');b.innerHTML='';b.append(el('div','note',tot?Math.round(ok/tot*100)+'% en tu rango':'Sin datos de tono'));b.append(el('div','sub',tot+' sílabas con voz detectada'));

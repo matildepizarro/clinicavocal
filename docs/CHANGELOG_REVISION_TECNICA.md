@@ -226,3 +226,11 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 - Grabadora universal `assets/cv-recorder.js` (botón ⏺ en las 28 herramientas): graba el micrófono elegido o el audio 🎧, escucha y exporta cada toma en WAV; el audio no se guarda ni se sube.
 - Herramienta 28 `laboratorio-entonacion/`: frases propias en español por tipo, contorno de F0 en semitonos, rango, variación y dirección del final, WAV, CSV; clave `cv-entona-v1`.
 - Herramienta 29 `registro-competencias/` (`cv-comp-v1`): autoevaluación por áreas, formación/supervisión y conteos de casos; sin datos de pacientes ni dashboard.
+
+## Lectura afirmativa: rendimiento y audio de videollamada
+- El análisis ya no usa `requestAnimationFrame` (se pausaba si la pestaña quedaba en segundo plano, p. ej. junto a Meet/Zoom): ahora lo mueve un temporizador en un Worker.
+- Detección de tono (YIN) decimada a ≤24 kHz y 1024 muestras: ~8 veces menos CPU.
+- Motor avanzado (SwiftF0 + Silero): lotes de 1024 muestras, máx. 2 inferencias pendientes (antes 256 y 6), hilos extra si hay aislamiento.
+- Whisper: búfer circular Float32Array en vez de arreglo JS que crecía por muestra.
+- Audio de llamada: detector de sílabas más tolerante (audio comprimido por Meet/Zoom) y avance por ritmo estimado dentro de una palabra si hay voz sostenida.
+- Service worker `va-v16`.
