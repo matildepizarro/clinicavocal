@@ -28,7 +28,7 @@
 ¿Cuántas veces armaste una rutina de ejercicios vocales a mano, cronómetro en una
 ventana y planilla en otra? ¿Cuántas veces quisiste **medir** el rango vocal de tu
 paciente, su vibrato, su esfuerzo fonatorio o su afinación, y terminaste haciendo
-cálculos a ojo? **Consultorio Vocal** es una plataforma clínica completa —veintiocho
+cálculos a ojo? **Consultorio Vocal** es una plataforma clínica completa —veintinueve
 herramientas profesionales bajo un mismo portal— pensada por una fonoaudióloga,
 para fonoaudiólogos, para que tu tiempo de sesión sea para tu paciente y no para
 pelear con planillas.
@@ -41,7 +41,7 @@ en menos de cinco minutos con GitHub Pages.
 > en su propio consultorio, ahora disponible para toda la comunidad
 > fonoaudiológica hispanohablante, lusófona y anglófona.*
 
-### 🧰 Las 28 herramientas
+### 🧰 Las 29 herramientas
 
 | Herramienta | Qué resuelve en tu día a día clínico |
 |---|---|
@@ -63,6 +63,7 @@ en menos de cinco minutos con GitHub Pages.
 | 📈 **Seguimiento con testosterona** | Línea base, registros mensuales e hitos (3–24 meses): F0 en lectura y habla espontánea medida con el micrófono, rango, síntomas y avisos para la profesional. |
 | 🪜 **Transferencia a la vida real** | Escalera propia de situaciones, esfuerzo y ansiedad sin puntaje de fallo, guiones de teléfono. |
 | 🎼 **Laboratorio de entonación** | Contorno de F0, rango y variación por tipo de frase con frases propias en español, dirección del final, exporta WAV; sin puntaje de género. |
+| 🎓 **Registro de competencias** | Autoevaluación por áreas, formación, supervisión y conteo de casos (sin datos de pacientes); imprime o exporta CSV. |
 | 🩺 **Seguimiento de glotoplastia** | Antes de decidir, preoperatorio, 1 semana, 1 mes, 6 meses y control tardío; sin grabaciones con esfuerzo en el posoperatorio temprano. |
 | 🎶 **Voz cantada y binder** | Registro de dolor, respiración, resistencia y rango con o sin binder, con ejercicios suaves; nunca pide dejarlo. |
 | 🤝 **Bienestar y derivación** | Protocolo escrito de la clínica y registro de derivaciones con consentimiento; no calcula riesgo. |
@@ -150,6 +151,7 @@ HTML, CSS y JavaScript estático, funciona en cualquier hosting estático
 ├── seguimiento-testosterona/               ← Seguimiento con testosterona
 ├── transferencia-vida-real/                ← Transferencia a la vida real
 ├── laboratorio-entonacion/                 ← Laboratorio de entonación
+├── registro-competencias/                  ← Registro de competencias
 ├── seguimiento-glotoplastia/               ← Seguimiento de glotoplastia
 ├── voz-binder/                             ← Voz cantada y binder
 ├── bienestar-derivacion/                   ← Bienestar y derivación
@@ -227,7 +229,7 @@ Quantas vezes você montou uma rotina de exercícios vocais na mão, cronômetro
 em uma janela e planilha em outra? Quantas vezes quis **medir** a extensão
 vocal do seu paciente, o vibrato, o esforço fonatório ou a afinação, e acabou
 fazendo cálculos no olho? **Consultorio Vocal** é uma plataforma clínica
-completa — vinte e oito ferramentas profissionais em um único portal — pensada por
+completa — vinte e nove ferramentas profissionais em um único portal — pensada por
 uma fonoaudióloga, para fonoaudiólogos, para que seu tempo de sessão seja
 para o seu paciente, e não para brigar com planilhas.
 
@@ -239,7 +241,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 > usa no próprio consultório, agora disponível para toda a comunidade
 > fonoaudiológica de língua portuguesa, espanhola e inglesa.*
 
-### 🧰 As 28 ferramentas
+### 🧰 As 29 ferramentas
 
 | Ferramenta | O que resolve no seu dia a dia clínico |
 |---|---|
@@ -261,6 +263,7 @@ na internet em menos de cinco minutos com o GitHub Pages.
 | 📈 **Acompanhamento com testosterona** | Linha de base, registros mensais e marcos (3–24 meses): F0 em leitura e fala espontânea, faixa, sintomas e avisos para a profissional. |
 | 🪜 **Transferência para a vida real** | Escada própria de situações, esforço e ansiedade sem nota de falha, roteiros de telefone. |
 | 🎼 **Laboratório de entonação** | Contorno de F0, faixa e variação por tipo de frase, direção do final, exporta WAV; sem nota de gênero. |
+| 🎓 **Registro de competências** | Autoavaliação por áreas, formação, supervisão e contagem de casos (sem dados de pacientes). |
 | 🩺 **Acompanhamento de glotoplastia** | Antes de decidir, pré-operatório, 1 semana, 1 mês, 6 meses e controle tardio. |
 | 🎶 **Voz cantada e binder** | Registro de dor, respiração, resistência e faixa com ou sem binder, com exercícios suaves. |
 | 🤝 **Bem-estar e encaminhamento** | Protocolo escrito e registro de encaminhamentos com consentimento; não calcula risco. |
@@ -345,6 +348,7 @@ HTML, CSS e JavaScript estático, funciona em qualquer hospedagem estática
 ├── seguimiento-testosterona/               ← Seguimiento con testosterona
 ├── transferencia-vida-real/                ← Transferencia a la vida real
 ├── laboratorio-entonacion/                 ← Laboratorio de entonación
+├── registro-competencias/                  ← Registro de competencias
 ├── seguimiento-glotoplastia/               ← Seguimiento de glotoplastia
 ├── voz-binder/                             ← Voz cantada y binder
 ├── bienestar-derivacion/                   ← Bienestar y derivación
@@ -416,7 +420,7 @@ How many times have you built a vocal-exercise routine by hand, a stopwatch in
 one window and a spreadsheet in another? How many times did you want to
 **measure** a patient's vocal range, their vibrato, their phonatory effort or
 their pitch accuracy, and ended up eyeballing it? **Consultorio Vocal** is a
-complete clinical platform — twenty-eight professional tools under one portal —
+complete clinical platform — twenty-nine professional tools under one portal —
 designed by a speech-language pathologist, for speech-language pathologists,
 so your session time goes to your patient instead of fighting spreadsheets.
 
@@ -429,7 +433,7 @@ the web in under five minutes with GitHub Pages.
 > speech-language-pathology community — Spanish-, Portuguese- and
 > English-speaking alike.*
 
-### 🧰 The 28 tools
+### 🧰 The 29 tools
 
 | Tool | What it solves in your clinical day-to-day |
 |---|---|
@@ -451,6 +455,7 @@ the web in under five minutes with GitHub Pages.
 | 📈 **Testosterone follow-up** | Baseline, monthly entries and milestones (3–24 months): F0 in reading and spontaneous speech measured with the mic, range, symptoms and clinician prompts. |
 | 🪜 **Real-life transfer** | Own ladder of situations, effort and anxiety with no failure score, phone scripts. |
 | 🎼 **Intonation lab** | F0 contour, range and variation by phrase type, ending direction, WAV export; no gender score. |
+| 🎓 **Competence log** | Self-assessment by area, training, supervision and case counts (no patient data). |
 | 🩺 **Glottoplasty follow-up** | Before deciding, pre-op, 1 week, 1 month, 6 months and a late check. |
 | 🎶 **Singing voice and binder** | Log of pain, breathing, endurance and range with or without a binder, with gentle exercises. |
 | 🤝 **Wellbeing and referral** | Written clinic protocol and referral log with consent; does not calculate risk. |
@@ -537,6 +542,7 @@ directly in a browser.
 ├── seguimiento-testosterona/               ← Seguimiento con testosterona
 ├── transferencia-vida-real/                ← Transferencia a la vida real
 ├── laboratorio-entonacion/                 ← Laboratorio de entonación
+├── registro-competencias/                  ← Registro de competencias
 ├── seguimiento-glotoplastia/               ← Seguimiento de glotoplastia
 ├── voz-binder/                             ← Voz cantada y binder
 ├── bienestar-derivacion/                   ← Bienestar y derivación

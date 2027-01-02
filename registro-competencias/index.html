@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Registro de competencias — formación, supervisión y casos</title>
+<meta name="description" content="La persona arma su propia escalera de situaciones, desde una frase hasta una conversación, y anota cómo le fue a su manera." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;user-select:none}
+  .opt input{accent-color:var(--accent)}
+  .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sl{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 44px;gap:10px;align-items:center;margin:8px 0}
+  .sl .ends{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .sl .val{font:600 15px "IBM Plex Mono",monospace;text-align:right}
+  .sit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sit .n{flex:1 1 40%}
+  .sit input[type=range]{flex:1 1 40%}
+  .hist .e{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .hist .e h4{margin:0 0 4px;font-size:15px}
+  .hist .chg{display:inline-block;background:var(--card-2);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--muted)}
+  .safe{border-left:4px solid #d9a02a;background:rgba(217,160,42,.12);padding:10px 14px;border-radius:10px;font-size:14px}
+  .gapb{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+  .gapb b{font-family:"IBM Plex Mono",monospace}
+  .trow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .trow input{flex:1 1 160px}
+  textarea{min-height:64px}
+  @media print{.noprint{display:none!important}}
+
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}
+  .nums .f{flex:1 1 120px}
+
+  .stp{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.stp .n{flex:1}.stp select{max-width:150px}
+  .scr textarea{min-height:56px}
+
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  .cmp{display:grid;grid-template-columns:minmax(200px,2fr) 3fr 30px;gap:10px;align-items:center;margin:8px 0}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero"><h1 data-i18n="heroTitle">🎓 Registro de competencias</h1><p data-i18n="heroSub">Tu propio registro de formación, supervisión y casos atendidos en voz y acompañamiento afirmativo. Es personal y opcional.</p></header>
+<div class="safe noprint" data-i18n="safe">No guarda datos de pacientes: los casos se anotan solo como conteos. El marco del RCSLT es de 2018-2019 y cita WPATH 7: sirve de orientación, no de norma chilena.</div>
+<section class="card noprint"><h2 data-i18n="secSelf">1 · Mi autoevaluación por áreas</h2><p class="note" data-i18n="selfNote">0 = aún no lo trabajo · 4 = lo hago con seguridad y puedo enseñarlo. Son áreas redactadas por la clínica.</p><div id="areas"></div><div class="trow"><button class="btn" id="areasSave" data-i18n="save">💾 Guardar</button><span class="note" id="aSaved"></span></div></section>
+<section class="card noprint"><h2 data-i18n="secAct">2 · Formación y supervisión</h2>
+<div class="row"><div class="f"><label class="l" for="aDate" data-i18n="lblDate">Fecha</label><input id="aDate" type="date"></div><div class="f"><label class="l" for="aType" data-i18n="lblType">Tipo</label><select id="aType"><option value="course" data-i18n="ty_course">Curso o taller</option><option value="read" data-i18n="ty_read">Lectura de un artículo o guía</option><option value="sup" data-i18n="ty_sup">Supervisión</option><option value="peer" data-i18n="ty_peer">Revisión entre colegas</option><option value="conf" data-i18n="ty_conf">Congreso o charla</option></select></div><div class="f" style="max-width:120px"><label class="l" for="aHrs" data-i18n="lblHrs">Horas</label><input id="aHrs" type="number" min="0" step="0.25"></div></div>
+<div class="f"><label class="l" for="aTopic" data-i18n="lblTopic">Tema o título (con tus palabras)</label><input id="aTopic" type="text"></div>
+<div class="f"><label class="l" for="aWho" data-i18n="lblWho">Quién lo dictó o supervisó (opcional)</label><input id="aWho" type="text"></div>
+<div class="f"><label class="l" for="aLearn" data-i18n="lblLearn">Qué me llevo y qué cambio en mi práctica</label><textarea id="aLearn"></textarea></div>
+<button class="btn" id="aAdd" data-i18n="add">+ Agregar</button> <span class="note" id="aMsg"></span></section>
+<section class="card noprint"><h2 data-i18n="secCases">3 · Casos atendidos (solo conteos)</h2><p class="note" data-i18n="casesNote">Sin nombres ni datos que identifiquen. Suma un caso cuando empieces un acompañamiento nuevo.</p><div id="cases"></div></section>
+<section class="card"><h2 data-i18n="secSum">Resumen</h2><div id="sum"></div><div style="overflow:auto"><table class="tbl" id="log"></table></div><div class="trow noprint"><button class="btn ghost" id="print" data-i18n="print">🖨 Imprimir resumen</button><button class="btn ghost" id="csv" data-i18n="csv">⬇ CSV</button></div></section>
+</div>
+<script src="comp.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=8"></script>
+<script src="../assets/cv-recorder.js?v=1"></script>
+</body>
+</html>

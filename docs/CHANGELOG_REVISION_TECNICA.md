@@ -225,3 +225,4 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 - Dashboard: «Respaldo y borrado por persona» (`dashboard-longitudinal/backup.js`): respaldo por persona o completo, restauración/fusión y borrado con doble confirmación en este equipo.
 - Grabadora universal `assets/cv-recorder.js` (botón ⏺ en las 28 herramientas): graba el micrófono elegido o el audio 🎧, escucha y exporta cada toma en WAV; el audio no se guarda ni se sube.
 - Herramienta 28 `laboratorio-entonacion/`: frases propias en español por tipo, contorno de F0 en semitonos, rango, variación y dirección del final, WAV, CSV; clave `cv-entona-v1`.
+- Herramienta 29 `registro-competencias/` (`cv-comp-v1`): autoevaluación por áreas, formación/supervisión y conteos de casos; sin datos de pacientes ni dashboard.
