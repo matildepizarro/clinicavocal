@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Bienestar y derivación — protocolo y registro</title>
+<meta name="description" content="La persona arma su propia escalera de situaciones, desde una frase hasta una conversación, y anota cómo le fue a su manera." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;user-select:none}
+  .opt input{accent-color:var(--accent)}
+  .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sl{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 44px;gap:10px;align-items:center;margin:8px 0}
+  .sl .ends{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .sl .val{font:600 15px "IBM Plex Mono",monospace;text-align:right}
+  .sit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sit .n{flex:1 1 40%}
+  .sit input[type=range]{flex:1 1 40%}
+  .hist .e{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .hist .e h4{margin:0 0 4px;font-size:15px}
+  .hist .chg{display:inline-block;background:var(--card-2);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--muted)}
+  .safe{border-left:4px solid #d9a02a;background:rgba(217,160,42,.12);padding:10px 14px;border-radius:10px;font-size:14px}
+  .gapb{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+  .gapb b{font-family:"IBM Plex Mono",monospace}
+  .trow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .trow input{flex:1 1 160px}
+  textarea{min-height:64px}
+  @media print{.noprint{display:none!important}}
+
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}
+  .nums .f{flex:1 1 120px}
+
+  .stp{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.stp .n{flex:1}.stp select{max-width:150px}
+  .scr textarea{min-height:56px}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero"><h1 data-i18n="heroTitle">🤝 Bienestar y derivación</h1><p data-i18n="heroSub">Un protocolo escrito y un registro de derivaciones. Esta herramienta no calcula riesgo ni interpreta la voz.</p></header>
+<div class="safe noprint" data-i18n="safe">No se aplica ningún cribado sin un plan de respuesta y una persona responsable. La psicoterapia no es requisito para atender. Ante riesgo urgente, se actúa según el protocolo de abajo, sin esperar a completar esta ficha.</div>
+<section class="card noprint"><h2 data-i18n="secProto">1 · Protocolo de la clínica (editable, con fecha)</h2>
+<p class="note" data-i18n="protoNote">Redáctalo con tu equipo y firma quién es la persona responsable. Los teléfonos vienen como ejemplo: verifica que estén vigentes.</p>
+<div class="f"><label class="l" for="resp" data-i18n="lblResp">Persona responsable y contacto</label><input id="resp" type="text"></div>
+<div class="f"><label class="l" for="toWho" data-i18n="lblTo">¿A quién se deriva? (psicología, psiquiatría, medicina general, otorrino, red de apoyo)</label><textarea id="toWho"></textarea></div>
+<div class="f"><label class="l" for="when" data-i18n="lblWhen">¿En qué plazo?</label><textarea id="when"></textarea></div>
+<div class="f"><label class="l" for="urgent" data-i18n="lblUrgent">Qué hacer ante un riesgo urgente</label><textarea id="urgent"></textarea></div>
+<div class="f"><label class="l" for="minors" data-i18n="lblMinors">Si se atiende a menores: consentimiento, asentimiento, familia, acoso escolar</label><textarea id="minors"></textarea></div>
+<div class="f"><label class="l" for="pdate" data-i18n="lblPDate">Fecha de la última revisión del protocolo</label><input id="pdate" type="date"></div>
+<button class="btn" id="pSave" data-i18n="pSave">💾 Guardar protocolo</button> <span class="note" id="pSaved" aria-live="polite"></span></section>
+<section class="card noprint"><h2 data-i18n="secRef">2 · Registrar una derivación</h2>
+<div class="row"><div class="f"><label class="l" for="patient" data-i18n="lblPatient">Nombre o ID</label><input id="patient" type="text" list="pl" autocomplete="off"><datalist id="pl"></datalist></div><div class="f"><label class="l" for="rDate" data-i18n="lblDate">Fecha</label><input id="rDate" type="date"></div></div>
+<div class="row"><div class="f"><label class="l" for="rTo" data-i18n="lblRTo">Derivada a</label><input id="rTo" type="text"></div><div class="f"><label class="l" for="rCat" data-i18n="lblRCat">Motivo</label><select id="rCat"><option value="med" data-i18n="cat_med">Médico (dolor, respiración, laringe)</option><option value="psy" data-i18n="cat_psy">Salud mental</option><option value="social" data-i18n="cat_soc">Apoyo social o legal</option><option value="other" data-i18n="cat_oth">Otro</option></select></div><div class="f"><label class="l" for="rFollow" data-i18n="lblFollow">Revisar el</label><input id="rFollow" type="date"></div></div>
+<label class="opt"><input type="checkbox" id="rCons"> <span data-i18n="lblCons">La persona dio su consentimiento para la derivación</span></label>
+<div class="f" style="margin-top:8px"><label class="l" for="rNote" data-i18n="lblNote">Notas (sin detalles clínicos innecesarios)</label><textarea id="rNote"></textarea></div>
+<button class="btn" id="rSave" data-i18n="rSave">💾 Guardar derivación</button> <span class="note" id="rSaved" aria-live="polite"></span></section>
+<section class="card"><h2 data-i18n="secList">3 · Derivaciones y seguimiento</h2><div id="list"></div></section></div>
+<script src="bd.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=6"></script>
+</body>
+</html>

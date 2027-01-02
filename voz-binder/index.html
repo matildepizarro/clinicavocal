@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Voz cantada y binder — registro y ejercicios suaves</title>
+<meta name="description" content="La persona arma su propia escalera de situaciones, desde una frase hasta una conversación, y anota cómo le fue a su manera." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;user-select:none}
+  .opt input{accent-color:var(--accent)}
+  .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sl{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 44px;gap:10px;align-items:center;margin:8px 0}
+  .sl .ends{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .sl .val{font:600 15px "IBM Plex Mono",monospace;text-align:right}
+  .sit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sit .n{flex:1 1 40%}
+  .sit input[type=range]{flex:1 1 40%}
+  .hist .e{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .hist .e h4{margin:0 0 4px;font-size:15px}
+  .hist .chg{display:inline-block;background:var(--card-2);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--muted)}
+  .safe{border-left:4px solid #d9a02a;background:rgba(217,160,42,.12);padding:10px 14px;border-radius:10px;font-size:14px}
+  .gapb{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+  .gapb b{font-family:"IBM Plex Mono",monospace}
+  .trow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .trow input{flex:1 1 160px}
+  textarea{min-height:64px}
+  @media print{.noprint{display:none!important}}
+
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}
+  .nums .f{flex:1 1 120px}
+
+  .stp{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.stp .n{flex:1}.stp select{max-width:150px}
+  .scr textarea{min-height:56px}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero"><h1 data-i18n="heroTitle">🎶 Voz cantada y binder</h1><p data-i18n="heroSub">Registro de cómo responde la voz al cantar y hablar cuando se usa binder. Nunca se pide dejarlo: se cuidan las pausas, la respiración y la comodidad.</p></header>
+<div class="safe noprint" data-i18n="safe">Si hay dolor o dificultad para respirar importante, se deriva a medicina. Los ejercicios son suaves; si algo duele o marea, para.</div>
+<section class="card noprint"><div class="f"><label class="l" for="patient" data-i18n="lblPatient">Nombre o ID (y pronombres si lo desea)</label><input id="patient" type="text" list="pl" autocomplete="off"><datalist id="pl"></datalist></div></section>
+<section class="card noprint"><h2 data-i18n="secLog">Registro de hoy</h2>
+<div class="row"><div class="f"><label class="l" for="date" data-i18n="lblDate">Fecha</label><input id="date" type="date"></div><div class="f"><label class="l" for="hrs" data-i18n="lblHrs">Horas de binder hoy</label><input id="hrs" type="number" min="0" max="24" step="0.5"></div><div class="f"><label class="l" for="cond" data-i18n="lblCond">Condición de esta práctica</label><select id="cond"><option value="na" data-i18n="c_na">No lo comparo</option><option value="con" data-i18n="c_con">Con binder</option><option value="sin" data-i18n="c_sin">Sin binder</option></select></div></div>
+<div id="sl"></div>
+<div class="row"><div class="f"><label class="l" for="end" data-i18n="lblEnd">Resistencia: minutos cantando hasta cansarse</label><input id="end" type="number" min="0" max="240"></div><div class="f"><label class="l" for="rng" data-i18n="lblRng">Rango cómodo (nota más grave – más aguda)</label><input id="rng" type="text" placeholder="A2 – E4"></div></div>
+<div class="f"><label class="l" for="brk" data-i18n="lblBrk">Quiebres o cambios de registro que noté</label><input id="brk" type="text"></div>
+<div class="f"><label class="l" for="post" data-i18n="lblPost">Postura y respiración (lo que noté)</label><input id="post" type="text"></div>
+<div id="refer" class="safe" hidden data-i18n="refer">⚠ Dolor o dificultad respiratoria importante: conviene una evaluación médica pronto. No se pide dejar el binder; se revisan horas y pausas con el equipo de salud.</div>
+<div class="f"><label class="l" for="note" data-i18n="lblNote">Notas</label><textarea id="note"></textarea></div>
+<div class="row"><button class="btn" id="save" data-i18n="btnSave">💾 Guardar</button><a class="btn ghost" href="../canto-tecnologico/index.html" data-i18n="toCanto">🎤 Ir al Estudio de canto</a><span class="note" id="saved" aria-live="polite"></span></div></section>
+<section class="card noprint"><h2 data-i18n="secEx">Ejercicios suaves (borrador: revisar y ajustar con la clínica)</h2>
+<details><summary data-i18n="ex1t">Alineación y espacio para respirar</summary><p data-i18n="ex1">De pie, pies al ancho de caderas, rodillas sueltas. Imagina un hilo que alarga la coronilla sin subir el mentón. Deja caer los hombros. Inspira por la nariz y siente las costillas de abajo abrirse hacia los lados y la espalda. Suelta el aire despacio, sin empujar. Repite 5 veces, a tu ritmo.</p></details>
+<details><summary data-i18n="ex2t">Aire en pausas</summary><p data-i18n="ex2">Inspira 4 tiempos, sostén 2, suelta 6 con un soplo suave «ffff». Si te mareas o sientes presión, para y respira normal. Úsalo en las pausas del día, sin prisa.</p></details>
+<details><summary data-i18n="ex3t">Tracto semiocluido</summary><p data-i18n="ex3">Con una pajilla en un vaso con un poco de agua, sopla haciendo burbujas suaves y agrega un sonido continuo muy suave que suba y baje poco. 1 minuto, descansa, repite 3 veces. Debe sentirse cómodo; si duele o cansa, para.</p></details></section>
+<section class="card"><h2 data-i18n="secHist">Mi registro</h2><div id="hist"></div></section></div>
+<script src="binder.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=6"></script>
+</body>
+</html>
