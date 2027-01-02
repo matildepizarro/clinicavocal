@@ -202,11 +202,29 @@
     </div>
   </div>
 
+  <div class="card" id="backupCard">
+    <h2 style="margin-top:0" data-i18n="bkTitle">Respaldo y borrado por persona</h2>
+    <p class="muted" data-i18n="bkNote">Todo se guarda en este equipo (y en la nube si la activaste). Descarga un respaldo antes de cambiar de equipo o de borrar. Antes de usar datos reales, prefiere códigos en vez de nombres y pide consentimiento.</p>
+    <label for="bkName" data-i18n="bkPerson">Persona (nombre o código)</label>
+    <input id="bkName" type="text" list="bkList" autocomplete="off"><datalist id="bkList"></datalist>
+    <p class="muted" id="bkCount"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn" id="bkExp" data-i18n="bkExp">⬇ Descargar respaldo de esta persona</button>
+      <button class="btn ghost" id="bkDel" data-i18n="bkDel">🗑 Borrar a esta persona de este equipo</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn ghost" id="bkAll" data-i18n="bkAll">⬇ Respaldo completo</button>
+      <label class="btn ghost" style="cursor:pointer"><span data-i18n="bkImp">⬆ Restaurar o fusionar respaldo</span><input type="file" id="bkFile" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="muted" id="bkMsg" aria-live="polite"></p>
+  </div>
+
   <footer data-i18n="footerNote">Herramienta de cruce de datos ya existentes — no reemplaza el juicio clínico.</footer>
 </div>
 
 <script src="../assets/shared.js?v=2"></script>
 <script src="sources.js?v=1"></script>
+<script src="backup.js?v=1"></script>
 <script>
 (function(){
   'use strict';

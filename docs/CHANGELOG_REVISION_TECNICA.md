@@ -221,3 +221,5 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 - Herramientas 23 y 24: `seguimiento-testosterona/` (línea base, hitos 3–24 meses, F0 lectura/espontánea medida con `assets/cv-capture.js`, avisos para la profesional) y `transferencia-vida-real/` (escalera propia, registros sin puntaje de fallo, guiones de teléfono). Claves `cv-testo-v1` y `cv-transf-v1` sincronizadas y en el dashboard.
 - Biofeedback: botones ±5 Hz para la banda y aviso de que el brillo es el centroide espectral.
 - Herramientas 25–27: `seguimiento-glotoplastia/` (`cv-glot-v1`), `voz-binder/` (`cv-binder-v1`, ejercicios suaves en borrador para revisión de la clínica) y `bienestar-derivacion/` (`cv-deriv-v1`, protocolo y registro de derivaciones; no alimenta el dashboard ni calcula riesgo).
+- Portal: `assets/portal-organizer.js` agrupa las herramientas en 5 categorías con orden (categoría, flujo de sesión, A–Z, más usadas, novedades), filtro por categoría y búsqueda; insignia «Nuevo».
+- Dashboard: «Respaldo y borrado por persona» (`dashboard-longitudinal/backup.js`): respaldo por persona o completo, restauración/fusión y borrado con doble confirmación en este equipo.
