@@ -4,15 +4,15 @@
   'use strict';
   var CATS = [
     ['eval', ['evaluacion', 'anamnesis', 'protocolo', 'esfuerzo', 'rango-tonal', 'resonancia', 'praat', 'nube']],
-    ['afirm', ['meta', 'ruta', 'transf', 'frases', 'lectura', 'testo', 'glot', 'binder']],
+    ['afirm', ['meta', 'ruta', 'transf', 'frases', 'lectura', 'testo', 'glot', 'binder', 'entona']],
     ['train', ['vocalizador', 'respiracion', 'biofeedback', 'canto', 'piano', 'sesion-diaria', 'higiene']],
     ['seg', ['bitacora', 'dashboard', 'bien']],
     ['res', ['biblioteca']]
   ];
   // flujo típico de una persona en proceso: conocerla → medir → meta → practicar → llevar a la vida → seguir
-  var FLOW = ['anamnesis', 'meta', 'evaluacion', 'protocolo', 'resonancia', 'rango-tonal', 'praat', 'esfuerzo', 'ruta', 'higiene', 'respiracion', 'vocalizador', 'biofeedback', 'canto', 'piano', 'sesion-diaria', 'lectura', 'frases', 'transf', 'binder', 'testo', 'glot', 'bitacora', 'nube', 'dashboard', 'bien', 'biblioteca'];
-  var NEWEST = ['bien', 'binder', 'glot', 'transf', 'testo', 'meta', 'canto', 'nube', 'ruta', 'frases']; // de más reciente a más antigua
-  var BADGE = { bien: 1, binder: 1, glot: 1, transf: 1, testo: 1, meta: 1 };
+  var FLOW = ['anamnesis', 'meta', 'evaluacion', 'protocolo', 'resonancia', 'rango-tonal', 'praat', 'esfuerzo', 'ruta', 'higiene', 'respiracion', 'vocalizador', 'biofeedback', 'canto', 'piano', 'sesion-diaria', 'lectura', 'frases', 'entona', 'transf', 'binder', 'testo', 'glot', 'bitacora', 'nube', 'dashboard', 'bien', 'biblioteca'];
+  var NEWEST = ['entona', 'bien', 'binder', 'glot', 'transf', 'testo', 'meta', 'canto', 'nube', 'ruta', 'frases']; // de más reciente a más antigua
+  var BADGE = { entona: 1, bien: 1, binder: 1, glot: 1, transf: 1, testo: 1, meta: 1 };
   var cat = {}; CATS.forEach(function (c) { c[1].forEach(function (id) { cat[id] = c[0]; }); });
   function $(s, r) { return (r || document).querySelector(s); }
   function T(k, f) { try { var v = window.CV_I18N && CV_I18N.t(k); return v && v !== k ? v : f; } catch (e) { return f; } }

@@ -1,0 +1,19 @@
+/* Frases propias del Laboratorio de entonación (español, lenguaje neutro). k = tipo; cada frase es corta y cotidiana.
+   h = pista neutral de lo que suele pasar con el tono (no es una norma). BORRADOR: probar con hablantes antes de usar con pacientes. */
+window.ENT_TYPES = [
+  { k: 'yn', es: 'Pregunta de sí o no', pt: 'Pergunta de sim ou não', en: 'Yes/no question',
+    h: { es: 'En muchas variedades del español, estas preguntas terminan subiendo un poco. Prueba con final más alto y con final plano, y compara cómo se siente.', pt: 'Em muitas variedades, estas perguntas terminam subindo um pouco. Teste com final mais alto e com final plano, e compare como se sente.', en: 'In many varieties of Spanish these questions end with a slight rise. Try a higher ending and a flat ending and compare how each feels.' },
+    p: ['¿Vas a venir mañana?', '¿Tienes un minuto para conversar?', '¿Ya llegaron las llaves?', '¿Podemos empezar ahora?', '¿Te queda algo de café?', '¿Ya tienes todo para salir?', '¿Hay una mesa libre cerca de la ventana?'] },
+  { k: 'wh', es: 'Pregunta abierta', pt: 'Pergunta aberta', en: 'Open question',
+    h: { es: 'Suelen tener el punto más alto en la palabra que pregunta y bajar hacia el final. Explora cuánto quieres subir en esa palabra.', pt: 'Costumam ter o ponto mais alto na palavra que pergunta e descer no final. Explore quanto quer subir nessa palavra.', en: 'They usually peak on the question word and fall towards the end. Explore how far you want to rise on that word.' },
+    p: ['¿Dónde dejamos las llaves?', '¿Qué hora nos conviene?', '¿Cómo te fue en la reunión?', '¿Cuándo sale el próximo bus?', '¿Por qué cambiaron el horario?', '¿Quién trae el postre?', '¿Cuánto falta para llegar?'] },
+  { k: 'st', es: 'Afirmación', pt: 'Afirmação', en: 'Statement',
+    h: { es: 'Suelen terminar bajando. Mira si tu final baja, queda plano o sube, y elige lo que te resulte cómodo y natural.', pt: 'Costumam terminar descendo. Veja se o seu final desce, fica plano ou sobe, e escolha o que for confortável e natural.', en: 'They usually end falling. See whether your ending falls, stays flat or rises, and choose what feels comfortable and natural.' },
+    p: ['Mañana llego temprano a la oficina.', 'La reunión es a las tres de la tarde.', 'Hoy cocino algo sencillo.', 'Las llaves están sobre la mesa.', 'El bus sale en diez minutos.', 'Me gusta caminar por la mañana.', 'Ya terminé de revisar el informe.'] },
+  { k: 'en', es: 'Enumeración', pt: 'Enumeração', en: 'List',
+    h: { es: 'En una lista, cada elemento suele terminar un poco más alto que el anterior y el último baja. Observa el «escalón» entre elementos.', pt: 'Numa lista, cada item costuma terminar um pouco mais alto que o anterior e o último desce. Observe o «degrau» entre itens.', en: 'In a list, each item tends to end a little higher than the previous one and the last one falls. Look at the “steps” between items.' },
+    p: ['Necesito pan, leche, queso y fruta.', 'Traje cuadernos, lápices, tijeras y pegamento.', 'Vamos a ir al mercado, a la panadería y a la farmacia.', 'El lunes, el miércoles y el viernes tengo clases.', 'En la mesa hay platos, vasos, cubiertos y servilletas.'] },
+  { k: 'ex', es: 'Exclamación y emoción', pt: 'Exclamação e emoção', en: 'Exclamation and emotion',
+    h: { es: 'La emoción suele ampliar el rango y la intensidad. Prueba decirla con poca y con mucha expresividad, sin forzar la voz.', pt: 'A emoção costuma ampliar a faixa e a intensidade. Teste dizê-la com pouca e com muita expressividade, sem forçar a voz.', en: 'Emotion tends to widen the range and intensity. Try saying it with little and with a lot of expressiveness, without straining.' },
+    p: ['¡Qué alegría verte por aquí!', '¡No me lo puedo creer!', '¡Por fin terminamos el informe!', '¡Qué rico huele esto!', '¡Gracias, de verdad me ayudaste mucho!', '¡Mira cuánto hemos avanzado!'] }
+];

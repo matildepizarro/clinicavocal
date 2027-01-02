@@ -12,6 +12,7 @@
     rango: { es: 'Rango tonal', pt: 'Extensão tonal', en: 'Pitch range' },
     biofeedback: { es: 'Biofeedback vocal', pt: 'Biofeedback vocal', en: 'Vocal biofeedback' },
     testo: { es: 'Seguimiento con testosterona', pt: 'Acompanhamento com testosterona', en: 'Testosterone follow-up' },
+    entona: { es: 'Laboratorio de entonación', pt: 'Laboratório de entonação', en: 'Intonation lab' },
     binder: { es: 'Voz cantada y binder', pt: 'Voz cantada e binder', en: 'Singing voice and binder' },
     glot: { es: 'Seguimiento de glotoplastia', pt: 'Acompanhamento de glotoplastia', en: 'Glottoplasty follow-up' },
     transf: { es: 'Transferencia a la vida real', pt: 'Transferência para a vida real', en: 'Real-life transfer' },
@@ -19,7 +20,7 @@
     canto: { es: 'Estudio de canto', pt: 'Estúdio de canto', en: 'Singing studio' },
     nube: { es: 'Vocal /a/ (sesión en la nube)', pt: 'Vogal /a/ (sessão na nuvem)', en: 'Vowel /a/ (cloud session)' }
   };
-  var COLORS = { bitacora: '#4fa3a5', resonancia: '#d9638f', protocolo: '#c9892f', ruta: '#7a8f3c', rango: '#3c7fc9', biofeedback: '#a05bd0', nube: '#e0566a', canto: '#d96a2b', meta: '#8a6fd1', testo: '#2f8f83', transf: '#c0728a', glot: '#5b7fc4', binder: '#b07a2e' };
+  var COLORS = { bitacora: '#4fa3a5', resonancia: '#d9638f', protocolo: '#c9892f', ruta: '#7a8f3c', rango: '#3c7fc9', biofeedback: '#a05bd0', nube: '#e0566a', canto: '#d96a2b', meta: '#8a6fd1', testo: '#2f8f83', transf: '#c0728a', glot: '#5b7fc4', binder: '#b07a2e', entona: '#3f8fb5' };
   function lab(k) { return LAB[k][L]; }
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
   function key(s) { return (s || '').toString().trim().toLowerCase(); }
@@ -83,6 +84,9 @@
     ((jget('cv-testo-v1', {})).entries || []).forEach(function (r) {
       var m = [{ series: 'F0 lectura (Hz)', value: num(r.rF0) }, { series: 'F0 habla espontánea (Hz)', value: num(r.sF0) }, { series: 'Rango lectura (st)', value: num(r.rRange) }, { series: 'Ronquera (0–10)', value: num(r.hoarse) }, { series: 'Dolor al hablar (0–10)', value: num(r.pain) }];
       out.push(ev('testo', r.patient, iso(r.date), r.moment, (r.syms || []).length + ' síntomas', m));
+    });
+    (jget('cv-entona-v1', [])).forEach(function (r) {
+      out.push(ev('entona', r.patient, iso(r.ts), r.type, (r.phrase || '').slice(0, 60), [{ series: 'Entonación · rango (st)', value: num(r.rangeSt) }, { series: 'Entonación · variación (st)', value: num(r.sd) }, { series: 'Entonación · F0 mediana (Hz)', value: num(r.f0) }]));
     });
     (jget('cv-binder-v1', [])).forEach(function (r) {
       out.push(ev('binder', r.patient, iso(r.date), 'Binder', (r.hrs != null ? r.hrs + ' h' : ''), [{ series: 'Binder · dolor (0–10)', value: num(r.pain) }, { series: 'Binder · dificultad respiratoria (0–10)', value: num(r.breath) }, { series: 'Binder · resistencia cantando (min)', value: num(r.end) }, { series: 'Binder · horas', value: num(r.hrs) }].filter(function (m) { return m.value != null; })));

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script src="../assets/auth-gate.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title data-i18n="pageTitle">Laboratorio de entonación — la melodía del habla</title>
+<meta name="description" content="La persona arma su propia escalera de situaciones, desde una frase hasta una conversación, y anota cómo le fue a su manera." />
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%23e0a5c8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/shared.css?v=2">
+<link rel="stylesheet" href="../assets/lab.css?v=1">
+<script>(function(){
+  try{ document.documentElement.setAttribute('data-pastel-theme', localStorage.getItem('cv-pastel-theme')||'rosa'); }catch(e){}
+  try{ var l=localStorage.getItem('cv-lang'); if(l==='pt')document.documentElement.setAttribute('lang','pt-BR'); else if(l==='en')document.documentElement.setAttribute('lang','en'); }catch(e){}
+})();</script>
+<script src="i18n-dict.js"></script>
+<script src="../assets/i18n-engine.js?v=2"></script>
+<style>
+  .fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .opt{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;user-select:none}
+  .opt input{accent-color:var(--accent)}
+  .opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .sl{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 44px;gap:10px;align-items:center;margin:8px 0}
+  .sl .ends{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .sl .val{font:600 15px "IBM Plex Mono",monospace;text-align:right}
+  .sit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .sit .n{flex:1 1 40%}
+  .sit input[type=range]{flex:1 1 40%}
+  .hist .e{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+  .hist .e h4{margin:0 0 4px;font-size:15px}
+  .hist .chg{display:inline-block;background:var(--card-2);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--muted)}
+  .safe{border-left:4px solid #d9a02a;background:rgba(217,160,42,.12);padding:10px 14px;border-radius:10px;font-size:14px}
+  .gapb{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+  .gapb b{font-family:"IBM Plex Mono",monospace}
+  .trow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+  .trow input{flex:1 1 160px}
+  textarea{min-height:64px}
+  @media print{.noprint{display:none!important}}
+
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}
+  .nums .f{flex:1 1 120px}
+
+  .stp{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.stp .n{flex:1}.stp select{max-width:150px}
+  .scr textarea{min-height:56px}
+
+  canvas#cv{width:100%;height:220px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .ph{font:600 1.35rem var(--serif,Georgia,serif);text-align:center;padding:14px 8px;line-height:1.35}
+  .met{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}.met div{background:var(--card-2);border-radius:12px;padding:8px 12px;min-width:110px}.met b{display:block;font:600 1.1rem 'IBM Plex Mono',monospace}.met span{font-size:12px;color:var(--muted)}
+  .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}.tbl th:first-child,.tbl td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<a href="../index.html" class="cv-back-link noprint"><span class="cv-back-arrow" aria-hidden="true">←</span><span class="cv-back-text" data-i18n="backToPortal">Volver al portal</span></a>
+<div class="wrap">
+<header class="hero"><h1 data-i18n="heroTitle">🎼 Laboratorio de entonación</h1><p data-i18n="heroSub">Mira la melodía de tu habla: cuánto sube y baja el tono, y cómo terminan las frases. Es para explorar y elegir, no hay una melodía «correcta».</p></header>
+<div class="safe noprint" data-i18n="safe">Aquí no hay puntaje de género ni de «passing». Una entonación más plana o más variada es una opción, no un objetivo obligatorio. Si la voz se cansa, se tensa o duele, para.</div>
+<section class="card noprint">
+  <div class="row"><div class="f" style="flex:2 1 220px"><label class="l" for="patient" data-i18n="lblPatient">Nombre o ID (y pronombres si lo desea)</label><input id="patient" type="text" list="pl" autocomplete="off"><datalist id="pl"></datalist></div>
+  <div class="f"><label class="l" for="ptype" data-i18n="lblType">Tipo de frase</label><select id="ptype"></select></div>
+  <div class="f" style="max-width:140px"><label class="l" for="dur" data-i18n="lblDur">Duración</label><select id="dur"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="8">8 s</option></select></div></div>
+  <div id="micHost"></div>
+</section>
+<section class="card noprint">
+  <div class="note" id="typeHint"></div>
+  <div class="ph" id="phrase" aria-live="polite"></div>
+  <div class="trow" style="justify-content:center"><button class="btn ghost" id="prev" data-i18n="prev">← Otra frase</button><button class="btn ghost" id="next" data-i18n="next">Otra frase →</button><button class="btn ghost" id="say" data-i18n="say">🔈 Escucharla</button></div>
+  <div class="row" style="margin-top:8px"><div class="f"><label class="l" for="own" data-i18n="lblOwn">O escribe tu propia frase</label><input id="own" type="text"></div></div>
+  <div class="trow"><button class="btn" id="go" data-i18n="go">🎙 Grabar la frase</button><span class="note" id="st" aria-live="polite"></span></div>
+</section>
+<section class="card" id="resCard" hidden>
+  <h2 data-i18n="secRes">Tu toma</h2>
+  <canvas id="cv" width="900" height="220" role="img" aria-label="Contorno de F0"></canvas>
+  <div class="met" id="met"></div>
+  <div class="note" id="cmp"></div>
+  <div class="trow"><button class="btn ghost" id="play" data-i18n="play">▶ Escuchar mi toma</button><button class="btn ghost" id="wavb" data-i18n="wavb">⬇ Exportar WAV</button><button class="btn" id="save" data-i18n="save">💾 Guardar resultado</button><span class="note" id="saved" aria-live="polite"></span></div>
+</section>
+<section class="card">
+  <h2 data-i18n="secHist">Mis resultados por tipo de frase</h2>
+  <div style="overflow:auto"><table class="tbl" id="hist"></table></div>
+  <div class="trow noprint"><button class="btn ghost sm" id="csv" data-i18n="csv">⬇ CSV</button></div>
+  <p class="note" data-i18n="draftNote">Las frases son un borrador propio de la clínica: pruébalas con hablantes del español de tu zona y ajústalas antes de usarlas con pacientes.</p>
+</section>
+</div>
+<script src="../assets/formant-engine.js?v=1"></script>
+<script src="../assets/voice-analysis.js?v=1"></script>
+<script src="../assets/mic-picker.js?v=1"></script>
+<script src="../assets/cv-capture.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="ent.js?v=1"></script>
+<script src="../assets/theme-switcher.js?v=2" defer></script>
+<script src="../assets/a11y-reader.js?v=2" defer></script>
+<script src="../assets/cv-core.js?v=7"></script>
+<script src="../assets/cv-recorder.js?v=1"></script>
+</body>
+</html>

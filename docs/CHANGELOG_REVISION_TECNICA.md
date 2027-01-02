@@ -223,3 +223,5 @@ diferida de PDF) se probaron además con interacciones reales simuladas
 - Herramientas 25–27: `seguimiento-glotoplastia/` (`cv-glot-v1`), `voz-binder/` (`cv-binder-v1`, ejercicios suaves en borrador para revisión de la clínica) y `bienestar-derivacion/` (`cv-deriv-v1`, protocolo y registro de derivaciones; no alimenta el dashboard ni calcula riesgo).
 - Portal: `assets/portal-organizer.js` agrupa las herramientas en 5 categorías con orden (categoría, flujo de sesión, A–Z, más usadas, novedades), filtro por categoría y búsqueda; insignia «Nuevo».
 - Dashboard: «Respaldo y borrado por persona» (`dashboard-longitudinal/backup.js`): respaldo por persona o completo, restauración/fusión y borrado con doble confirmación en este equipo.
+- Grabadora universal `assets/cv-recorder.js` (botón ⏺ en las 28 herramientas): graba el micrófono elegido o el audio 🎧, escucha y exporta cada toma en WAV; el audio no se guarda ni se sube.
+- Herramienta 28 `laboratorio-entonacion/`: frases propias en español por tipo, contorno de F0 en semitonos, rango, variación y dirección del final, WAV, CSV; clave `cv-entona-v1`.

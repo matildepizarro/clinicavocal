@@ -18,7 +18,7 @@ const pages = [
   '/anamnesis-vocal/index.html',
   '/biblioteca-educativa/index.html',
   '/biofeedback-vocal/index.html',
-  '/lectura-afirmativa/index.html', '/piano-en-vivo/index.html', '/resonancia-formantes/index.html', '/protocolo-evaluacion/index.html', '/ruta-afirmativa/index.html', '/banco-frases/index.html', '/canto-tecnologico/index.html', '/mi-voz-meta/index.html', '/seguimiento-glotoplastia/index.html', '/voz-binder/index.html', '/bienestar-derivacion/index.html', '/seguimiento-testosterona/index.html', '/transferencia-vida-real/index.html', '/sesion-nube/index.html',
+  '/lectura-afirmativa/index.html', '/piano-en-vivo/index.html', '/resonancia-formantes/index.html', '/protocolo-evaluacion/index.html', '/ruta-afirmativa/index.html', '/banco-frases/index.html', '/canto-tecnologico/index.html', '/mi-voz-meta/index.html', '/laboratorio-entonacion/index.html', '/seguimiento-glotoplastia/index.html', '/voz-binder/index.html', '/bienestar-derivacion/index.html', '/seguimiento-testosterona/index.html', '/transferencia-vida-real/index.html', '/sesion-nube/index.html',
   '/rango-tonal-afirmativo/index.html',
   '/dashboard-longitudinal/index.html'
 ];
